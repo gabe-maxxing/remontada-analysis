@@ -1,0 +1,37 @@
+<!doctype html><html lang=nl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Barça • Tactiekbord</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:3vw;background:#091324;color:#f6f7fa;font:15px system-ui}header,nav,section,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header{border-top:5px solid;border-image:linear-gradient(90deg,#1765e8 50%,#bb1648 50%) 1;padding-top:18px}strong,small{font:bold 12px monospace;letter-spacing:1.5px;color:#ffcf56}button,select{cursor:pointer;background:#192940;border:1px solid #35445a;color:white;padding:11px 14px;border-radius:8px;font:bold 14px system-ui}button:hover,select:hover{border-color:white}button:disabled{opacity:.4}button.on{color:#08172a;background:#ffcf56}h1{font-size:clamp(23px,4vw,47px);letter-spacing:-.04em;margin:20px 0 4px}p,footer{color:#b4c4d9;line-height:1.6;margin:6px 0 18px}main{display:grid;grid-template-columns:2.3fr 1fr;gap:18px;margin:20px 0}article,aside{background:#112039;border-radius:14px;padding:16px;min-width:0}svg{width:100%;margin:12px 0;border-radius:9px;background:#105148}input[type=range]{width:100%;accent-color:#ffcf56;margin:18px 0}h2{font-size:23px;margin:10px 0}footer,label,#legend{font-size:13px}a{color:#8cdcff}#names{font-size:13px;line-height:1.8}#names span{display:inline-block;margin-right:8px}#legend{color:#d8e6ee} @media(max-width:760px){main{grid-template-columns:1fr}button{padding:9px}article{padding:10px}nav{gap:5px}}
+</style>
+<header><strong>REMONTADA ANALYSIS &nbsp; / &nbsp; BARÇA</strong><select id=match aria-label=Wedstrijd><option>El Clásico · 2010</option><option>Champions League-finale · 2011</option></select></header>
+<h1 id=title></h1><p id=date></p><nav id=goals></nav>
+<main><article><div class=row><strong id=time></strong><label><input id=frame type=checkbox checked> Posities bij schot</label></div>
+<svg viewBox="-4 -4 128 88" aria-label="Veld met aanval van links naar rechts">
+<g stroke="#c1eee0" opacity=".65" stroke-width=".28" fill="none"><path d="M0 0H120V80H0Z M60 0V80 M0 18H18V62H0 M0 30H6V50H0 M120 18H102V62H120 M120 30H114V50H120 M0 36H-2V44H0 M120 36H122V44H120 M18 32A10 10 0 0 1 18 48 M102 32A10 10 0 0 0 102 48"/><circle cx="60" cy="40" r="10"/><path stroke-width="1" d="M12 40h.5M60 40h.5M108 40h.5"/></g><g id=paths></g><g id=dots></g></svg>
+<div id=legend>━━ Pass　┄┄ Met bal　<span style="color:#ffcf56">➜ Gekozen actie</span></div>
+<input id=step type=range min=0 aria-label="Actie in de aanval">
+<section><button id=start>Begin</button><button id=prev aria-label=Vorige>◀</button><button id=next aria-label=Volgende>▶</button><button id=end>Goal</button><span id=count></span></section></article>
+<aside><small id=kind></small><h2 id=action></h2><p id=note></p><div id=names></div></aside></main>
+<footer><img alt="StatsBomb" src="data:image/png;base64,LOGOB64" style="background:white;padding:8px;width:175px;border-radius:4px;display:block;margin-bottom:8px">Schuif door de balacties van de aanvallende ploeg. Elke aanval gaat naar rechts. De lijnen verbinden gemeten begin- en eindpunten. Acties van de tegenpartij en bewegingen zonder bal ontbreken. De stippen tonen alleen de spelers die bij het schot geregistreerd zijn. Tik op een stip voor de naam.<br>Bron &nbsp; <a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a> · wedstrijden 69299 en 18236.</footer>
+<script>
+const data=DATASET,$=id=>document.getElementById(id),bar=$('step'),tips=[
+['Volg de laatste drie passes. Xavi geeft de bal aan Messi en duikt zelf de zestien in. Via Iniesta krijgt hij hem terug.','Kijk hoe Xavi het spel naar links verlegt. Villa haalt de achterlijn en Pedro komt voor doel.','Pedro speelt Messi aan. Let op de ruimte achter de verdediging waar Messi de bal voor Villa neerlegt.','Vergelijk met de 3–0. Opnieuw vindt Messi Villa, dit keer na een veel kortere opbouw.','Volg de bal van Alves via Iniesta naar Bojan. Jeffrén komt voor doel om de lage voorzet af te werken.'],
+['Kijk hoe ver Xavi met de bal oprukt voor hij Pedro op rechts aanspeelt.','Rooney speelt Giggs aan en krijgt de bal meteen terug in het strafschopgebied.','Iniesta vindt Messi centraal. Kijk bij het schot hoeveel ruimte er voor de zestien ligt.','Na balverlies herovert Barça de bal. Busquets legt af en Villa krult de bal van buiten de zestien binnen.']]
+let m,g,a
+function init(){m=$('match').selectedIndex;$('title').textContent=m?'Barcelona 3–1 Manchester United':'Barcelona 5–0 Real Madrid';$('date').textContent=m?'Wembley · 28 mei 2011 · Champions League-finale':'Camp Nou · 29 november 2010 · La Liga';$('goals').innerHTML=data[m].map((x,i)=>'<button onclick="pick('+i+')">'+(x.m===91?'90+1':x.m)+'′ '+x.s.at(-1)[3].split(' ').at(-1)+'</button>').join('');pick(m?2:3)}
+function pick(i){g=i;a=data[m][g];[...$('goals').children].forEach((b,j)=>b.className=j===g?'on':'');bar.max=a.s.length-1;bar.value=bar.max;draw()}
+function draw(){
+let n=+bar.value,last=n===+bar.max,[k,p,q,name,to,t]=a.s[n],show=last&&$('frame').checked
+$('prev').disabled=!n;$('next').disabled=last;$('count').textContent=(n+1)+' / '+a.s.length
+$('time').textContent=t+'  •  '+(m&&g===1?'UNITED':'BARÇA')+' →'
+$('kind').textContent={pass:'PASS',carry:'MET BAL',shot:'DOELPUNT'}[k]
+$('action').textContent=name+(to?' → '+to:'')
+$('note').textContent=last?tips[m][g]:'Actie '+(n+1)+' van '+a.s.length+' in de opbouw naar de goal van '+a.s.at(-1)[3]+'.'
+$('paths').innerHTML=a.s.slice(0,n+1).map(([type,[x,y],[u,v]],i)=>{
+let c=i===n?'#ffcf56':'#fff',angle=Math.atan2(v-y,u-x)*180/Math.PI
+return `<g opacity="${i===n?1:i<n-6?.19:.78}"><path d="M${x} ${y}L${u} ${v}" stroke="${c}" stroke-width="${i===n?.9:.4}" stroke-dasharray="${type==='carry'?'1 .8':'none'}"/><circle cx="${x}" cy="${y}" r="${i===n?1.1:.48}" fill="${c}"/><path transform="translate(${u} ${v}) rotate(${angle})" fill="${c}" d="M0 0l-2 -1v2Z"/></g>`}).join('')
+let team=b=>b!==!!(m&&g===1),color=b=>team(b)?'#479cff':'#ff8297'
+$('dots').innerHTML=show?a.f.map(([[x,y],s,j,b],i)=>`<g onclick="document.getElementById('who').textContent=this.firstElementChild.textContent" style="cursor:pointer"><title>${j} · ${s}</title><circle cx="${x}" cy="${y}" r="1.85" fill="${team(b)?'#095ad1':'#be2342'}" stroke="${i===a.f.length-1?'#ffcf56':'white'}" stroke-width=".35"/><text x="${x}" y="${y+.67}" text-anchor="middle" fill="white" font-size="1.95" font-weight="bold">${j}</text></g>`).join(''):''
+$('names').innerHTML=show?'<b id=who>Rugnummers bij het schot</b>'+[true,false].map(z=>'<p style="margin:9px 0 2px;color:'+color(z)+'">● '+(team(z)?'Barcelona':m?'Manchester United':'Real Madrid')+'</p>'+a.f.filter(x=>x[3]===z).map(([,s,j])=>'<span>'+j+' '+s+'</span>').join('')).join(''):''
+}
+$('match').onchange=init;bar.oninput=$('frame').onchange=draw;for(let [id,f] of Object.entries({start:()=>0,end:()=>bar.max,prev:()=>+bar.value-1,next:()=>+bar.value+1}))$(id).onclick=()=>{bar.value=f();draw()};init()
+</script></html>

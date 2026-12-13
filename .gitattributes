@@ -1,0 +1,3 @@
+*.kao text eol=lf
+generated/*.py linguist-generated=true
+*.png binary

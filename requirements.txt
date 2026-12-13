@@ -1,0 +1,6 @@
+ultralytics==8.4.236
+supervision==0.26.1
+numpy==2.3.5
+opencv-python==5.1.0.95
+Pillow==13.0.0
+lap==0.5.14

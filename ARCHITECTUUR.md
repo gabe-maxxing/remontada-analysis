@@ -1,0 +1,64 @@
+# Architectuur van Remontada Analysis
+
+Twee lokale analysepaden in Kaoly beantwoorden elk een andere vraag. `barca.kao` reconstrueert de balacties vóór de vijf goals in Barcelona–Real Madrid van 29 november 2010. `trace.kao` volgt zichtbare personen in een aangeleverd videofragment. Alle programma’s lezen en schrijven bestanden in de werkmap. Ze koppelen wedstrijdklok, videoseconden en spelersidentiteiten niet automatisch aan elkaar.
+
+```mermaid
+flowchart TB
+  subgraph Events["barca.kao · wedstrijdanalyse"]
+    S["data.kao · download en SHA-256"] --> E["StatsBomb 69299.json"]
+    S --> L["Events en opstellingen · 69299 en 18236"]
+    L --> X["board.kao + HTML, CSS, JS en SVG"]
+    X --> Y["Barca.html · lokaal tactiekbord"]
+    E --> A["Selecteer balacties per doelpunt"]
+    A --> G["goals.json"]
+    G --> R["Pillow"]
+    R --> P["Vijf tactische kaarten in PNG"]
+  end
+  subgraph Video["trace.kao · beeldanalyse"]
+    V["CLIP"] --> F["OpenCV · frames van 960 px breed"]
+    F --> D["YOLO11n · detecties"]
+    F --> C["Camerabeweging en segmentgrenzen"]
+    D -->|Personen| B["ByteTrack"]
+    C -->|Reset| B
+    B --> T["Voetpunten en korte sporen"]
+    C -->|Beeldtransformatie| T
+    K["PITCH · optionele ijkpunten"] --> T
+    D -->|Balkandidaten| J["tracks.json"]
+    T --> J
+    J --> Z["map.kao · optionele PNG van veldposities"]
+    T --> O["OpenCV · markeringen en optionele veldkaart"]
+    O --> M["FFmpeg · review.mp4"]
+  end
+```
+
+## Techstack
+
+| Onderdeel | Rol |
+| --- | --- |
+| Kaoly 1.2 en Python 3.12 | Kaoly vertaalt de `.kao`-broncode naar Python. De runtime roept de libraries lokaal aan. |
+| StatsBomb Open Data en Pillow | Geregistreerde balacties selecteren en met DejaVu Sans Bold op een veld tekenen. |
+| Ultralytics YOLO11n en PyTorch | Per frame personen en mogelijke sportballen detecteren met de COCO-klassen 0 en 32. |
+| Supervision en ByteTrack | Persoonsdetecties aan tijdelijke ID’s koppelen. |
+| OpenCV en NumPy | Beelden lezen, camerabeweging schatten, coördinaten omrekenen en sporen tekenen. |
+| FFmpeg en libx264 | De gemarkeerde beelden als stille H.264-video opslaan. |
+
+## Uitvoering
+
+De `.kao`-bestanden bevatten de analysecode. De map `generated/` bevat de overeenkomstige compileruitvoer. Elke stap is een lokaal proces. Er is geen database, webserver of online inferentie vereist. Alleen het ophalen van data, pakketten en modelgewichten vereist netwerktoegang. `check.kao` test de gegenereerde rapporten en de meegeleverde voorbeeldmetingen.
+
+## Wedstrijdgegevens
+
+`data.kao` controleert de vier StatsBomb-bestanden met SHA-256. `board.kao` koppelt de spelers aan de opstellingen en voegt de geselecteerde acties en de momentopnames bij de schoten toe aan `assets/board.template.html`. De onafhankelijke weergave in HTML, CSS, JavaScript en SVG werkt offline. Het gegenereerde bord bevat wedstrijddata en is voor lokaal gebruik.
+
+Als `data/events/69299.json` beschikbaar is, selecteert `barca.kao` per doelpunt de passes, balverplaatsingen en schoten van de scorende ploeg binnen hetzelfde balbezit, tot en met het schot. Anders leest het een bestaande selectie uit `goals.json`. Het schrijft de selectie en vijf kaarten naar de werkmap.
+
+Elke actie bevat `id`, `clock`, `actor`, `kind`, `start` en `end`. De lijnen verbinden twee geregistreerde punten op de StatsBomb-schaal van 120 × 80. Goud markeert de laatste pass. De kaarten geven geen uitsluitsel over looplijnen zonder bal.
+
+## Videotracking
+
+- **Invoer** — `CLIP` wijst naar een lokale video met constante beeldsnelheid. `FRAMES` begrenst de analyse tot standaard 150 frames. `MODEL` selecteert de modelgewichten. `CUTS` bevat optionele frame-indexen van camerawissels, geteld vanaf nul.
+- **Camerabeweging** — OpenCV volgt beeldpunten vooruit en achteruit. RANSAC schat de perspectieftransformatie tussen opeenvolgende frames. Bij een handmatige camerawissel, een grote beeldsprong of een onbetrouwbare schatting begint een nieuw segment. De tracker, de sporen en de veldkalibratie worden dan gewist.
+- **Projectie** — Het midden van de onderrand van een detectiekader benadert het voetpunt. Met minstens vier overeenkomstige puntenparen uit `PITCH` projecteert de code dit punt op een veld van 105 × 68 meter. De kalibratie kan geleidelijk afwijken. Controleer ze na elke camerawissel.
+- **Uitvoer** — `tracks.json` bewaart per frame de tijd in seconden, het segment, zichtbare personen en mogelijke ballen. `xy` gebruikt pixels in het geschaalde beeld. Zonder kalibratie is `metres` gelijk aan `null`. `review.mp4` toont sporen vanaf de derde opeenvolgende waarneming.
+
+Een tracking-ID kan verspringen en kan ook bij een scheidsrechter horen. De software herkent geen teams of spelersnamen. `ball_candidates` bevat losse detectiekaders. Balbezit en passes vereisen afzonderlijke verificatie.
