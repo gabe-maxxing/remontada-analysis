@@ -6,3 +6,6 @@ tests/*.py linguist-generated=true
 *.pdf binary
 *.mp3 binary
 *.mid binary
+*.whl binary
+*.mp4 binary
+*.zip binary
