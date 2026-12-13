@@ -108,7 +108,7 @@ remontada select examples/tracks.json --recall --out my-recall.json
 
 我用 Kaoly、Pillow 和 FFmpeg 预处理了这段 20.5 秒的竖屏视频。下面的提示词可以直接粘贴到 Mac 版 Compound 中。最后的润色仍待在 Compound 中完成。
 
-**[观看视频并复制提示词](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [下载预处理后的 MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [制作流程和致谢](../../examples/compound/) · [提示词文件](../../examples/compound/prompt.txt)
+**[观看视频并复制提示词](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [下载预处理后的 MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [制作流程和致谢](../../examples/compound/) · [提示词文件](../../examples/compound/prompt.txt) · [Compound 剪辑包](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>复制 Compound 提示词</summary>

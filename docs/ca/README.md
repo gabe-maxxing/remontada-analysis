@@ -108,7 +108,7 @@ A Wembley, el 2011, onze companys van rebre passades de Messi. Cadascun té un t
 
 He preparat aquest tall vertical de 20,5 segons amb Kaoly, Pillow i FFmpeg. He deixat a punt la instrucció següent per fer l’acabat final amb Compound per a Mac. Aquest pas encara està pendent.
 
-**[Mira el vídeo i copia el prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Descarrega l’MP4 de partida](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparació i crèdits](../../examples/compound/) · [Fitxer d’instruccions](../../examples/compound/prompt.txt)
+**[Mira el vídeo i copia el prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Descarrega l’MP4 de partida](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparació i crèdits](../../examples/compound/) · [Fitxer d’instruccions](../../examples/compound/prompt.txt) · [Paquet de muntatge per a Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>Copia la instrucció per a Compound</summary>

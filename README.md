@@ -108,7 +108,7 @@ At Wembley in 2011, eleven teammates received Messi’s passes. Each has a disti
 
 I preprocessed this 20.5-second vertical cut in Kaoly, Pillow and FFmpeg. I prepared the prompt below for the finishing pass in Compound on Mac. That step is still pending.
 
-**[Watch the cut and copy the prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Download the input MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparation and credits](examples/compound/) · [Prompt file](examples/compound/prompt.txt)
+**[Watch the cut and copy the prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Download the input MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparation and credits](examples/compound/) · [Prompt file](examples/compound/prompt.txt) · [Compound edit kit](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>Copy the Compound prompt</summary>

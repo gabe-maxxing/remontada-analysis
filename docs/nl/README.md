@@ -108,7 +108,7 @@ Op Wembley ontvingen in 2011 elf ploegmaats een pass van Messi. In de compositie
 
 Ik heb deze verticale montage van 20,5 seconden voorbereid met Kaoly, Pillow en FFmpeg. De prompt hieronder staat klaar om in Compound op de Mac te plakken. De afwerking in Compound moet nog gebeuren.
 
-**[Bekijk de video en kopieer de prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Download de voorbereide MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Voorbereiding en credits](../../examples/compound/) · [Promptbestand](../../examples/compound/prompt.txt)
+**[Bekijk de video en kopieer de prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Download de voorbereide MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Voorbereiding en credits](../../examples/compound/) · [Promptbestand](../../examples/compound/prompt.txt) · [Montagepakket voor Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>Kopieer de prompt voor Compound</summary>

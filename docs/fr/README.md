@@ -108,7 +108,7 @@ Sur 120 clips synthétiques où les joueurs se croisent, le sélecteur avec tous
 
 J’ai préparé cet extrait vertical de 20,5 secondes avec Kaoly, Pillow et FFmpeg. La consigne ci-dessous est prête à être utilisée dans Compound sur Mac. Les finitions dans Compound restent à faire.
 
-**[Voir le montage et copier le prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Télécharger le MP4 de départ](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Préparation et crédits](../../examples/compound/) · [Fichier de consignes](../../examples/compound/prompt.txt)
+**[Voir le montage et copier le prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Télécharger le MP4 de départ](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Préparation et crédits](../../examples/compound/) · [Fichier de consignes](../../examples/compound/prompt.txt) · [Kit de montage pour Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>Copier la consigne pour Compound</summary>

@@ -108,7 +108,7 @@ En Wembley, en 2011, once compañeros recibieron pases de Messi. Cada uno tiene 
 
 Preparé este corte vertical de 20,5 segundos con Kaoly, Pillow y FFmpeg. Dejé lista la siguiente instrucción para el acabado final en Compound para Mac. Ese paso sigue pendiente.
 
-**[Ver el vídeo y copiar el prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Descargar el MP4 de partida](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparación y créditos](../../examples/compound/) · [Archivo de instrucciones](../../examples/compound/prompt.txt)
+**[Ver el vídeo y copiar el prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Descargar el MP4 de partida](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparación y créditos](../../examples/compound/) · [Archivo de instrucciones](../../examples/compound/prompt.txt) · [Paquete de edición para Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>Copiar la instrucción para Compound</summary>

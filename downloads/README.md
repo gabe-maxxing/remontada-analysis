@@ -1,5 +1,6 @@
 # Downloads · v0.6.0
 
+- [Compound edit kit](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip) · [One-page brief](../examples/compound/Compound-brief.pdf) · [Project architecture in Dutch](Remontada-architectuur.pdf)
 - [Compound input and copyable prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/) · [20.5-second vertical MP4](../examples/compound/para-leo-vertical.mp4) · [Prompt](../examples/compound/prompt.txt)
 - [Hybrid selection](../benchmark/HYBRID.md) · [Crossing results](../benchmark/hybrid_eval.json)
 - [Recovering missed handovers](../benchmark/RECALL.md) · [Paired results by clip](../benchmark/recall_val.json)

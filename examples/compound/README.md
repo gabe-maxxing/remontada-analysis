@@ -6,6 +6,12 @@
 
 I wanted to hear Messi’s passes at Wembley. I turned his 97 completed passes into a piece for 11 voices, one per teammate. This excerpt plays the final 46 notes, from Busquets at pass 52 to Afellay at pass 97. Use headphones to hear where each pass landed across the pitch. The cue times follow the composition.
 
+## Editor handoff
+
+[Download the complete kit](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip) · [Read the handoff](HANDOFF.md) · [One-page brief](Compound-brief.pdf) · [46 musical cues](cues.csv)
+
+Unzip the kit and open `index.html`. The folder includes the vertical input, the prompt, a visual guide and a 24-bit stereo backup for audio repair. The MP4 already contains the music.
+
 ## Finish the sleeve
 
 I prepared the input master in [Kaoly](../../tools/compound.kao), using Pillow for the sleeve and FFmpeg for the stereo mix and video. The file here is the result of that preprocessing. The finishing pass in Compound is still pending.
