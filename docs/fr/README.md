@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Chaque passe, une note. Écoutez les 97 passes réussies de Messi à Wembley, revivez l’action qui a permis à Villa de marquer le quatrième but ou découvrez ce qui se passe quand un système de suivi perd un joueur de vue.
 
-[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.3.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
+[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.4.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
 
 ## Langage et technologies
 
@@ -29,15 +29,26 @@ Cliquez sur **Start review** pour comparer les trajectoires en commençant par l
 
 [Téléchargez l’exemple interactif](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html) et ouvrez `ids.html` sur votre ordinateur. Enregistrez vos étiquettes avec **Download JSON** avant de fermer l’onglet. Pour reprendre l’examen du même rapport, cliquez sur **Load JSON**.
 
+### Pourquoi neuf images peuvent avoir des poids différents
+
+Les ID `1.24` et `1.47` apparaissent chacun sur neuf images. Leur valeur informative moyenne (`information_value`) est de **0,230** et **0,135** respectivement. Une position répétée apporte peu d’information. Le poids de chaque observation dépend du déplacement entre les images, de la visibilité et de la proximité des autres trajectoires.
+
+Le modèle combine ces indices avec la couverture, les interruptions et le mouvement pour estimer dans quelle mesure un ID suit la même personne. Les scores `identity_weight` sont de **0,765** et **0,077**. Un autre modèle compare la fin d’une trajectoire au début de la suivante et attribue au raccord un `selection_score` de **0,942**. Ces scores ne sont pas étalonnés. L’identité du joueur reste à vérifier.
+
 Pour obtenir le classement en **Kaoly** (`.kao`), utilisez ce code.
 
 ```kao
-from remontada import rank_ids
+from remontada.selection import select_ids
 import json
 from pathlib import Path
 let report = json.loads(Path('examples/tracks.json').read_text())
-let result = rank_ids(report)
-show(result['tracks'][0])
+let result = select_ids(report)
+for track in result['tracks']:
+    if track['id'] in ('1.24', '1.47'):
+        show(track['id'], track['information_value'], track['identity_weight'])
+for link in result['links']:
+    if link['selected']:
+        show(link['source'], link['target'], link['selection_score'])
 ```
 
 Depuis une copie locale du dépôt, utilisez Python 3.10 ou une version ultérieure dans un environnement virtuel. Le compilateur Kaoly est privé. Le paquet contient les sources originales et le code Python généré. Les commandes suivantes fonctionnent donc sans le compilateur.
@@ -45,14 +56,25 @@ Depuis une copie locale du dépôt, utilisez Python 3.10 ou une version ultérie
 ```sh
 python -m pip install .
 remontada rank examples/tracks.json --out my-ranking.json
+remontada select examples/tracks.json --out my-selection.json
 remontada review examples/tracks.json --out my-review.html
 ```
 
 Comparez le résultat avec [le classement fourni](../../examples/ranking.json). Le **test de référence sur SportsMOT** constitue une expérience distincte. On soumet à ByteTrack les cadres annotés qui délimitent les joueurs, après en avoir supprimé certains et décalé d’autres. L’expérience utilise 15 séquences de football pour l’entraînement et 15 pour la validation. Elle mesure le comportement du classement face à des erreurs contrôlées. Dans l’exemple aux 37 identifiants, aucune annotation vérifiée ne permet de savoir qui est qui.
 
-À **80 % des observations conservées**, la part des observations appartenant à une autre personne que la personne majoritaire de chaque ID est passée de **6,82 % à 4,25 %** par rapport au classement par durée. Sur les 775 raccords proposés, 653 étaient corrects et 122 erronés.
+### 96,98 % de précision et 69,32 % de rappel sur SportsMOT
 
-Sur les séquences de validation, le seuil choisi à partir des séquences d’entraînement a signalé **376 rapprochements sur 775** à vérifier. Parmi eux figuraient **92 des 122 erreurs** et 284 rapprochements corrects. Les 30 autres erreurs sont passées inaperçues.
+Avec les seules données de mouvement, la version 0.4 a sélectionné **529 raccords** sur les 15 mêmes séquences de validation que la prépublication. On compte **513 raccords corrects** et **16 erreurs**. Le modèle a retrouvé 513 des 740 raccords possibles. Les résultats cumulés dépassent les deux objectifs (95 % de précision et au moins 25 % de rappel). La précision reste inférieure à 95 % pour une des vidéos sources.
+
+Sur 120 clips synthétiques où les joueurs se croisent, le sélecteur avec tous ses indices optionnels atteint **60,91 % de précision et 29,08 % de rappel**. Ces erreurs nous ont conduits à ajouter un contrôle facultatif du mouvement et des maillots. Les [résultats sur de nouvelles simulations](../../benchmark/VERIFICATION.md) concernent uniquement ce générateur. La précision visuelle en match réel reste à mesurer.
+
+[Sélecteur en Kaoly](../../src/remontada/selection.kao) · [Évaluations et méthodes](../../benchmark/SUITE.md)
+
+#### Résultats précédents
+
+**v0.2** · À **80 % des observations conservées**, la part des observations appartenant à une autre personne que la personne majoritaire de chaque ID est passée de **6,82 % à 4,25 %** par rapport au classement par durée. Sur les 775 raccords proposés, 653 étaient corrects et 122 erronés.
+
+**v0.3** · Sur les séquences de validation, le seuil choisi à partir des séquences d’entraînement a signalé **376 rapprochements sur 775** à vérifier. Parmi eux figuraient **92 des 122 erreurs** et 284 rapprochements corrects. Les 30 autres erreurs sont passées inaperçues.
 
 [Code source du classement](../../src/remontada/identity.kao) · [Prépublication en anglais](../../paper/identity.pdf) · [Reproduire le test](../../benchmark/README.md) · [SportsMOT, par Cui et ses collègues](https://github.com/MCG-NJU/SportsMOT) (CC BY-NC 4.0)
 
@@ -65,6 +87,21 @@ Sur les séquences de validation, le seuil choisi à partir des séquences d’e
 <a href="../../examples/para-leo/antes-del-gol.svg"><img width="38%" src="../../examples/para-leo/antes-del-gol.png" alt="Deux passes de Messi à Villa lors du Clásico de 2010."></a>
 
 [Dédicace en espagnol](../../examples/para-leo/) · [Étude du match de Wembley](../../WEMBLEY.md) · [MP4, MP3, MIDI et illustrations](../../downloads/README.md) · [Sources en Kaoly](../../src/remontada/)
+
+### Para Leo · Les 46 dernières notes
+
+J’ai préparé cet extrait vertical de 20,5 secondes avec Kaoly, Pillow et FFmpeg. La consigne ci-dessous est prête à être utilisée dans Compound sur Mac. Les finitions dans Compound restent à faire.
+
+**[Voir le montage et copier le prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Télécharger le MP4 de départ](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Préparation et crédits](../../examples/compound/) · [Fichier de consignes](../../examples/compound/prompt.txt)
+
+<details>
+<summary>Copier la consigne pour Compound</summary>
+
+```text
+Finish para-leo-vertical.mp4 as a 9:16 tribute to Leo Messi in the style of a printed record sleeve. Warm the paper slightly, add a faint print texture to the blank margins and keep the navy disc crisp. Preserve all 615 frames in order, the pass colours, names, credits and original stereo mix in sync. Hold the existing “Gràcies, Leo.” ending. Add no footage, captions, logos, voice or music. Export 20.5 seconds at 1080 × 1920, 30 fps, H.264 with stereo AAC.
+```
+
+</details>
 
 Editing workflow inspired by [Compound](https://compound.mov/).
 
@@ -128,6 +165,8 @@ CLIP=/path/to/attack.mp4 FRAMES=150 python generated/trace.py
 ```
 
 Sauvegardez vos résultats avant de relancer le script. Celui-ci écrit une vidéo muette `review.mp4` et le fichier `tracks.json` dans le répertoire de travail. Les identifiants ne valent que pour un seul plan et peuvent aussi désigner des arbitres. Chaque détection du ballon reste à confirmer. L’appartenance à une équipe, le nom des joueurs, la possession du ballon et la synchronisation avec le chronomètre du match exigent des vérifications distinctes.
+
+Ajoutez `--enrich` à `generated/trace.py` pour compenser les mouvements de caméra, décrire la couleur des maillots, les regrouper provisoirement et estimer les chevauchements. Le [module d’apprentissage](../../src/remontada/feedback.kao) utilise vos réponses **Same** et **Different** pour présenter en priorité les cas incertains. La sélection reste inchangée.
 
 Pour **projeter les positions sur le terrain**, fournissez au moins quatre paires de points de repère par image de calibrage. Répartissez-les sur le terrain en évitant les alignements. À chaque position en pixels sur l’image redimensionnée à 960 px de large, associez une position en mètres à partir du coin supérieur gauche d’un terrain de 105 × 68 m. Le fichier `sample.json` fourni ne vaut que pour la séquence de Roboflow. Dans `CUTS`, indiquez le numéro de la première image de chaque nouveau plan. La numérotation commence à zéro. Recalibrez après chaque changement de plan et vérifiez les éventuelles dérives et permutations d’identifiants.
 

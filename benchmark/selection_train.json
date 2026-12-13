@@ -1,0 +1,20 @@
+{
+  "model_sha256": "668e9334326481030b2f54339f761ee74fcbeffed95e256fbeffbc34285a90ea",
+  "threshold": 0.8822210142604177,
+  "training_margin_points": 3,
+  "total": {
+    "count": 585,
+    "tp": 574,
+    "fp": 11,
+    "fn": 272,
+    "precision": 0.9811965811965812,
+    "recall": 0.6784869976359338,
+    "f1": 0.8022361984626135
+  },
+  "sources": [
+    "v_1yHWGw8DH4A",
+    "v_HdiyOtliFiw",
+    "v_gQNyhv8y0QY",
+    "v_iIxMOsCGH58"
+  ]
+}

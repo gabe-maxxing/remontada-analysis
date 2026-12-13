@@ -1,0 +1,187 @@
+"""Separate observation value, track consistency and handover selection."""
+from collections import defaultdict
+from functools import lru_cache
+import json
+from math import exp, log1p, sqrt
+from pathlib import Path
+from .identity import TRACK, PAIR, _features, _groups, _model, _score, _predict, _select
+
+VERSION = 'remontada-select-0.4.0'
+WEIGHTS = Path(__file__).with_name('selection.json')
+TRACK_INPUTS = TRACK + ('information','effective_support','weakest_end')
+LINK_INPUTS = PAIR + ('adjacent','brief_gap','near_start','near_end','inside_gap',
+                       'other_at_start','other_at_end','endpoint_error','prediction_error',
+                       'max_prediction','min_prediction','heading_agreement',
+                       'min_info','max_info','min_length','max_length','speed_change')
+
+
+define _valid_vector(values,lo,hi):
+    return isinstance(values,(list,tuple)) and lo<=len(values)<=hi and all(
+        type(x) in (float,int) and -1e10<=x<=1e10 for x in values)
+
+
+define _normal(values):
+    norm = sqrt(sum(x*x for x in values))
+    return [x/norm for x in values] if norm else None
+
+
+define _signals(report):
+    """Use a common shot-local coordinate system. Ignore unknown metadata."""
+    frames,extra = [],defaultdict(list)
+    sizes,translated = {},{}
+    for frame in report['frames']:
+        shot = frame['shot']
+        if translated.setdefault(shot,'camera' in frame)!=('camera' in frame):
+            raise ValueError('Provide camera offsets for the whole shot or none')
+        camera = frame.get('camera',(0,0))
+        if not _valid_vector(camera,2,2):
+            raise ValueError('Invalid camera translation')
+        points = []
+        for p in frame['people']:
+            team,embedding = p.get('team'),p.get('embedding')
+            confidence,cover = p.get('team_confidence',0.0),p.get('occlusion',0.0)
+            if team not in (None,'A','B') or any(type(x) not in (float,int) or not 0<=x<=1 for x in (confidence,cover)):
+                raise ValueError('Expected A, B or unknown and reliability values in [0,1]')
+            if embedding is not None:
+                if not _valid_vector(embedding,2,2048) or sizes.setdefault(shot,len(embedding))!=len(embedding):
+                    raise ValueError('Expected consistent finite appearance vectors per shot')
+                embedding = _normal(embedding)
+            vote = confidence if team=='A' else -confidence if team=='B' else 0
+            extra[shot,str(p['id'])].append((embedding,vote,cover))
+            points.append(dict(p,xy=[x-d for x,d in zip(p['xy'],camera)]))
+        frames.append(dict(frame,people=points))
+    return dict(report,frames=frames),extra
+
+
+define _information(obs,signals,fps):
+    # A repeated position adds little evidence. Both neighbours matter.
+    positions = [o[1] for o in obs]
+    novelty = [1-exp(-abs(b-a)/.004) for a,b in zip(positions,positions[1:])]
+    values = []
+    for i,(_,z,c,d) in enumerate(obs):
+        sides = novelty[max(0,i-1):i+1]
+        change = sum(sides)/len(sides) if sides else 0
+        visibility = 1-signals[i][2]
+        values.append((.05+.95*change)*c*visibility*(.5+.5*d/(d+.012)))
+    total = sum(values)
+    return values, (total/len(obs),total/(total+5*fps/25),min(values[0],values[-1]))
+
+
+define _end(obs,signals):
+    """Weighted local velocity, extrapolated position and visible kit evidence."""
+    weights = [(1-cov)*c for (t,z,c,d),(_,vote,cov) in zip(obs,signals)]
+    n = sum(weights)
+    if n==0:
+        weights = [1.0]*len(obs)
+        n = len(obs)
+    t0 = obs[0][0]
+    t = sum(w*(o[0]-t0) for w,o in zip(weights,obs))/n
+    z = sum(w*o[1] for w,o in zip(weights,obs))/n
+    var = sum(w*(o[0]-t0-t)**2 for w,o in zip(weights,obs))
+    v = sum(w*(o[0]-t0-t)*(o[1]-z) for w,o in zip(weights,obs))/var if var else 0j
+    origin = z-v*t
+    noise = sum(w*abs(o[1]-origin-v*(o[0]-t0)) for w,o in zip(weights,obs))/n
+    vecs = [(w,e) for w,(e,_,cov) in zip(weights,signals) if e and cov<1 and w]
+    color = _normal([sum(w*x for (w,_),x in zip(vecs,col)) for col in zip(*(e for _,e in vecs))]) if vecs else None
+    vote = sum(w*s[1] for w,s in zip(weights,signals) if s[2]<1)/n
+    return origin,v,noise,color,vote,signals[0][2]
+
+
+define _proximity(peers,z,exclude):
+    return min((abs(pos-z) for key,pos in peers if key!=exclude),default=.15)
+
+
+define _pair(e,observations,other,ends,info):
+    a,b = e['source'],e['target']
+    left,right = observations[a],observations[b]
+    t,x,_,d1 = left[-1]
+    u,y,_,d2 = right[0]
+    dt = u-t
+    start,v,noise,c1,k1,o1 = ends[a][1]
+    end,w,jitter,c2,k2,o2 = ends[b][0]
+    delta = end-start
+    forward = abs(delta-v*dt)
+    backward = abs(delta-w*dt)
+    midway = abs(delta-(v+w)*dt/2)
+    near = min((_proximity(other.get(t+i,()),x+(y-x)*(i/dt),None)
+                for i in range(1,dt)),default=.15) if dt<=90 else .15
+    before = _proximity(other.get(t,()),end-w*dt,a)
+    after = _proximity(other.get(u,()),start+v*dt,b)
+    heading = (v.conjugate()*w).real/(abs(v)*abs(w)+1e-6)
+    err = .002+noise+jitter
+    features = (int(dt==1),int(2<=dt<=4),log1p(min(.15,d1)*100),log1p(min(.15,d2)*100),
+                log1p(near*100),log1p(before*100),log1p(after*100),log1p(abs(delta)/err),
+                log1p(midway/err),log1p(max(forward,backward)*100),log1p(min(forward,backward)*100),heading,
+                *sorted((info[a],info[b])),*sorted((log1p(len(left)),log1p(len(right)))),
+                log1p(abs(abs(v)-abs(w))*100))
+    similarity = sum(i*j for i,j in zip(c1,c2)) if c1 and c2 else None
+    team = k1*k2
+    overlap = max(o1,o2)
+    # SportsMOT replays contain no pixels. These bounded terms are explicit priors.
+    appearance = 0 if similarity is None else max(-2,min(.6,3*(similarity-.75)))
+    adjustment = (appearance+min(2.5*team,.45))*(1-overlap)-.8*overlap
+    details = dict(appearance=similarity,team_agreement=team,occlusion=overlap,
+                   predicted_error=midway,visual_adjustment=adjustment)
+    return features,details
+
+
+define _design(report):
+    # Validate raw observations before handling optional appearance metadata.
+    _groups(report)
+    stable,signals = _signals(report)
+    groups,fps = _groups(stable)
+    tracks,edges = _features(stable)
+    index,context = {},{}
+    for shot,group in groups.items():
+        others,ends,info = defaultdict(list),{},{}
+        for key,obs in group.items():
+            for t,z,_,_ in obs:
+                others[t].append((key,z))
+            cues = signals[shot,key]
+            values,features = _information(obs,cues,fps)
+            info[key] = features[0]
+            ends[key] = (_end(obs[:8],cues[:8]),_end(obs[-8:][::-1],cues[-8:][::-1]))
+            index[shot,key] = (features,values)
+        context[shot] = (group,others,ends,info)
+    rows,links = [],[]
+    for track,x in tracks:
+        ext,values = index[track['shot'],track['id']]
+        rows.append((track,x+ext,values))
+    for e,x in edges:
+        ext,cues = _pair(e,*context[e['shot']])
+        links.append((e,x+ext,cues))
+    return rows,links
+
+
+@lru_cache(maxsize=1)
+define _policy():
+    policy = json.loads(WEIGHTS.read_text(encoding='utf-8'))
+    if (policy['version']!=VERSION or tuple(policy['track']['features'])!=TRACK_INPUTS
+            or tuple(policy['pair']['features'])!=LINK_INPUTS):
+        raise ValueError('Incompatible selection model')
+    return policy
+
+
+define _apply(report,policy):
+    out = _score(_features(report),_model())
+    tracks,edges = _design(report)
+    lookup = {(t['shot'],t['id']):t for t in out['tracks']}
+    for t,x,values in tracks:
+        row = lookup[t['shot'],t['id']]
+        row.update(identity_weight=_predict(x,policy['track']),information_value=x[-3],
+                   effective_observations=sum(values),observation_weights=values)
+    for i,t in enumerate(sorted(out['tracks'],key=lambda t:(-t['identity_weight'],t['shot'],t['id'])),1):
+        t['identity_rank'] = i
+    pairs = {(e['shot'],e['source'],e['target']):e for e in out['links']}
+    for e,x,cues in edges:
+        row = pairs[e['shot'],e['source'],e['target']]
+        model = dict(policy['pair'],bias=policy['pair']['bias']+cues['visual_adjustment'])
+        row.update(cues,selection_score=_predict(x,model))
+    _select(out['links'],'selection_score',policy['threshold'],'selected')
+    out.update(selection_model=policy['version'],selection_threshold=policy['threshold'])
+    return out
+
+
+define select_ids(report):
+    """Return original scores and a separate high-precision selection. Never join IDs."""
+    return _apply(report,_policy())

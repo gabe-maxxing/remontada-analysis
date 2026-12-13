@@ -26,7 +26,7 @@
   <div class="review-group">
    <select id="reviewFilter" aria-label="Review queue">
     <option value="all">All suggestions</option>
-    <option value="low">Below cutoff</option>
+    <option value="low">Below cutoff · v0.3</option>
     <option value="pending">Undecided</option>
    </select>
    <button id="reviewPrev" disabled>Previous</button>
@@ -58,7 +58,7 @@ function setupReview(data, openPair) {
   const el = name => document.getElementById('review' + name);
   const schema = 'remontada-review-v1';
   const {reportId, model, reviewCutoff} = data;
-  const queue = data.links.filter(link => link.suggested).sort((a, b) => a.score - b.score);
+  const queue = data.links.filter(link => link.suggested).sort((a, b) => a.selection_score - b.selection_score);
   const key = ({shot, source, target}) => JSON.stringify([shot, source, target]);
   const suggestions = new Map(queue.map(link => [key(link), link]));
   const labels = new Map([['same', el('Same')], ['different', el('Different')], ['unsure', el('Unsure')]]);
@@ -85,11 +85,11 @@ function setupReview(data, openPair) {
     el('Pair').textContent = current ? current.source + ' → ' + current.target + ' · Same person?'
       : matches.length ? 'Start with the lowest score.' : 'No suggestions in this queue.';
     const score = el('Score');
-    score.textContent = current ? 'Score ' + current.score.toFixed(3) +
+    score.textContent = current ? 'Selection ' + current.selection_score.toFixed(3) + (current.selected ? ' · selected' : ' · outside selection') + ' · v0.3 score ' + current.score.toFixed(3) +
       (current.score < reviewCutoff ? ' · below cutoff' : ' · meets cutoff') : '';
     score.className = current && current.score < reviewCutoff ? 'rose' : 'gold';
     const position = index < 0 ? matches.length + ' in queue' : (index + 1) + ' of ' + matches.length;
-    el('Hint').textContent = position + ' · Lowest scores first · Review cutoff ≈ ' + reviewCutoff.toFixed(3);
+    el('Hint').textContent = position + ' · Lowest selection scores first · v0.3 cutoff ≈ ' + reviewCutoff.toFixed(3);
     for (const [label, button] of labels) {
       button.disabled = !current;
       button.setAttribute('aria-pressed', decisions.get(current) === label);

@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Luister naar Messi’s 97 geslaagde passes op Wembley, volg de aanval die Villa vrijspeelde voor de 4–0 of bekijk wat er gebeurt wanneer de trackingsoftware een speler uit het oog verliest.
 
-[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.3.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
+[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.4.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.4.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
 
 ## Programmeertaal en techstack
 
@@ -29,15 +29,26 @@ Klik op **Start review** om de sporen te vergelijken, te beginnen bij de laagste
 
 [Download het interactieve voorbeeld](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html) en open `ids.html` lokaal. Bewaar je labels met **Download JSON** vóór je het tabblad sluit. Via **Load JSON** kun je later verdergaan met hetzelfde rapport.
 
+### Waarom negen beelden per ID toch een ander gewicht opleveren
+
+De ID’s `1.24` en `1.47` komen elk in negen beelden voor. Hun gemiddelde informatiewaarde (`information_value`) is respectievelijk **0,230** en **0,135**. Een herhaalde positie voegt weinig toe. Het gewicht van een waarneming hangt af van de beweging ten opzichte van de omliggende beelden, de zichtbaarheid en de afstand tot andere sporen.
+
+Het model combineert die informatie met de dekking, onderbrekingen en beweging om te schatten hoe consequent elke ID dezelfde persoon volgt. De scores voor `identity_weight` zijn **0,765** en **0,077**. Een tweede model vergelijkt het einde van het ene spoor met het begin van het volgende en geeft de koppeling een `selection_score` van **0,942**. De scores zijn ongekalibreerd. De identiteit van de speler is nog niet bevestigd.
+
 Zo maak je de rangschikking in **Kaoly** (`.kao`).
 
 ```kao
-from remontada import rank_ids
+from remontada.selection import select_ids
 import json
 from pathlib import Path
 let report = json.loads(Path('examples/tracks.json').read_text())
-let result = rank_ids(report)
-show(result['tracks'][0])
+let result = select_ids(report)
+for track in result['tracks']:
+    if track['id'] in ('1.24', '1.47'):
+        show(track['id'], track['information_value'], track['identity_weight'])
+for link in result['links']:
+    if link['selected']:
+        show(link['source'], link['target'], link['selection_score'])
 ```
 
 Voer de volgende opdrachten uit in de projectmap met Python 3.10 of hoger in een virtuele omgeving. De Kaoly-compiler is privé. Het pakket bevat de originele broncode en de gegenereerde Python-bestanden, zodat je de opdrachten zonder compiler kunt uitvoeren.
@@ -45,14 +56,25 @@ Voer de volgende opdrachten uit in de projectmap met Python 3.10 of hoger in een
 ```sh
 python -m pip install .
 remontada rank examples/tracks.json --out my-ranking.json
+remontada select examples/tracks.json --out my-selection.json
 remontada review examples/tracks.json --out my-review.html
 ```
 
 Vergelijk je resultaat met [de voorbeeldrangschikking](../../examples/ranking.json). De **SportsMOT-benchmark** is een apart experiment. We laten ByteTrack de gemarkeerde spelers volgen nadat we een deel van de detectiekaders hebben weggelaten of verschoven. Met 15 voetbalfragmenten voor training en 15 voor validatie testen we hoe de rangschikking reageert op gecontroleerde fouten. Voor het voorbeeld met 37 ID’s zijn de spelersidentiteiten niet geverifieerd.
 
-Bij **80% dekking** daalde het aandeel waarnemingen dat bij een andere persoon hoorde dan de meest voorkomende persoon binnen elke ID van **6,82% naar 4,25%** ten opzichte van sorteren op lengte. Van de 775 voorgestelde koppelingen waren er 653 juist en 122 fout.
+### 96,98% precisie en 69,32% recall op SportsMOT
 
-Met de drempel uit de trainingsfragmenten kwamen **376 van de 775** koppelingen uit de validatie op de controlelijst. Daar zaten **92 van de 122 fouten** en 284 juiste koppelingen tussen. De overige 30 fouten bleven buiten beeld.
+Op dezelfde 15 validatiefragmenten als in de preprint selecteerde v0.4 met alleen bewegingsgegevens **529 koppelingen**. Daarvan waren er **513 juist** en **16 fout**. Het model vond 513 van de 740 mogelijke vervolgen terug. Over alle fragmenten samen haalden we beide doelen ruimschoots (95% precisie en minstens 25% recall). Bij één bronvideo bleef de precisie onder 95%.
+
+Bij 120 gesimuleerde fragmenten met kruisende spelers haalde de selectie met alle optionele signalen **60,91% precisie en 29,08% recall**. Op basis van die fouten bouwden we een aparte controle voor beweging en shirtkleur. De [resultaten op nieuwe simulaties](../../benchmark/VERIFICATION.md) gelden alleen voor die simulator. De visuele nauwkeurigheid in echte wedstrijden is nog onbekend.
+
+[Selectie in Kaoly](../../src/remontada/selection.kao) · [Alle benchmarks en methodes](../../benchmark/SUITE.md)
+
+#### Eerdere resultaten
+
+**v0.2** · Bij **80% dekking** daalde het aandeel waarnemingen dat bij een andere persoon hoorde dan de meest voorkomende persoon binnen elke ID van **6,82% naar 4,25%** ten opzichte van sorteren op lengte. Van de 775 voorgestelde koppelingen waren er 653 juist en 122 fout.
+
+**v0.3** · Met de drempel uit de trainingsfragmenten kwamen **376 van de 775** koppelingen uit de validatie op de controlelijst. Daar zaten **92 van de 122 fouten** en 284 juiste koppelingen tussen. De overige 30 fouten bleven buiten beeld.
 
 [Broncode van de rangschikking](../../src/remontada/identity.kao) · [Engelstalige preprint](../../paper/identity.pdf) · [Benchmark herhalen](../../benchmark/README.md) · [SportsMOT van Cui en collega’s](https://github.com/MCG-NJU/SportsMOT) (CC BY-NC 4.0)
 
@@ -65,6 +87,21 @@ Op Wembley ontvingen in 2011 elf ploegmaats een pass van Messi. In de compositie
 <a href="../../examples/para-leo/antes-del-gol.svg"><img width="38%" src="../../examples/para-leo/antes-del-gol.png" alt="Twee passes van Messi naar Villa in de Clásico van 2010."></a>
 
 [Spaanse opdracht aan Messi](../../examples/para-leo/) · [Wembley-onderzoek](../../WEMBLEY.md) · [MP4, MP3, MIDI en illustraties](../../downloads/README.md) · [Kaoly-broncode](../../src/remontada/)
+
+### Para Leo · De laatste 46 noten
+
+Ik heb deze verticale montage van 20,5 seconden voorbereid met Kaoly, Pillow en FFmpeg. De prompt hieronder staat klaar om in Compound op de Mac te plakken. De afwerking in Compound moet nog gebeuren.
+
+**[Bekijk de video en kopieer de prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Download de voorbereide MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Voorbereiding en credits](../../examples/compound/) · [Promptbestand](../../examples/compound/prompt.txt)
+
+<details>
+<summary>Kopieer de prompt voor Compound</summary>
+
+```text
+Finish para-leo-vertical.mp4 as a 9:16 tribute to Leo Messi in the style of a printed record sleeve. Warm the paper slightly, add a faint print texture to the blank margins and keep the navy disc crisp. Preserve all 615 frames in order, the pass colours, names, credits and original stereo mix in sync. Hold the existing “Gràcies, Leo.” ending. Add no footage, captions, logos, voice or music. Export 20.5 seconds at 1080 × 1920, 30 fps, H.264 with stereo AAC.
+```
+
+</details>
 
 Editing workflow inspired by [Compound](https://compound.mov/).
 
@@ -128,6 +165,8 @@ CLIP=/path/to/attack.mp4 FRAMES=150 python generated/trace.py
 ```
 
 Bewaar eerdere resultaten voor je het script opnieuw uitvoert. Het schrijft een stille `review.mp4` en `tracks.json` in de werkmap. ID’s gelden binnen één camerashot. Ook scheidsrechters kunnen een ID krijgen. De software markeert mogelijke balposities. Voor de ploeg, spelersnaam, het balbezit en de koppeling met de wedstrijdklok zijn aanvullende gegevens nodig.
+
+Voeg `--enrich` toe aan `generated/trace.py` om camerabeweging te compenseren, shirtkleuren te beschrijven, shirts voorlopig te groeperen en overlap te schatten. De [feedbackmodule](../../src/remontada/feedback.kao) leert uit je antwoorden **Same** en **Different** om twijfelgevallen eerst te tonen. De selectie blijft ongewijzigd.
 
 Voor een **veldprojectie** geef je per ijkbeeld minstens vier overeenkomstige punten op. Spreid ze over het veld en vermijd punten op één rechte lijn. Koppel de beeldpixels na schaling naar 960 pixels breed aan de afstanden in meters vanaf de linkerbovenhoek van een veld van 105 × 68 meter. De meegeleverde `sample.json` geldt alleen voor het Roboflow-fragment. Zet in `CUTS` het eerste framenummer van elk nieuw shot. De telling begint bij nul. Kalibreer opnieuw na iedere camerawissel en controleer of de projectie verschuift of spelers van ID wisselen.
 

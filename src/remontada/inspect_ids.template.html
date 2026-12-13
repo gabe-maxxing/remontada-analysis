@@ -100,7 +100,7 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 }
 </style></head>
 <body>
-<header><span class="brand">REMONTADA ANALYSIS</span><span class="eyebrow">Track inspector &nbsp; / &nbsp; @@LABEL@@</span></header>
+<header><span class="brand">REMONTADA ANALYSIS</span><span class="eyebrow">Kaoly .kao &nbsp; / &nbsp; @@LABEL@@</span></header>
 <div class="intro">
 <div><h1 id="headline"></h1><p>Select a temporary ID to follow its path. One person can have several IDs.</p></div>
 <div class="comparison"><b id="cutoff"></b><p id="removed"></p><button id="example" hidden></button></div>
@@ -111,7 +111,8 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 <div class="row"><h2>Track IDs</h2><small id="seen" aria-live="polite"></small></div>
 <div class="controls"><input id="search" type="search" aria-label="Find an ID" placeholder="Find ID" autocomplete="off">
 <select id="sort" aria-label="Sort tracks">
-<option value="weight">Weight ↓</option><option value="-weight">Weight ↑</option>
+<option value="identity_weight">Weight ↓</option><option value="-identity_weight">Weight ↑</option>
+<option value="information_value">Information ↓</option><option value="-information_value">Information ↑</option>
 <option value="id">ID ↑</option><option value="-id">ID ↓</option>
 <option value="count">Count ↓</option><option value="-count">Count ↑</option>
 </select></div>
@@ -120,7 +121,7 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 <div id="list"></div>
 </aside>
 <section class="panel viewer" id="viewer">
-<div class="row"><h2 id="chosen"></h2><div class="row"><a href="#directory" id="browse">All IDs</a><button id="nextLink">Next link</button><button id="zoom" aria-pressed="false">Zoom in</button></div></div>
+<div class="row"><h2 id="chosen"></h2><div class="row"><a href="#directory" id="browse">All IDs</a><button id="nextSelected">Selected</button><button id="nextLink">Next link</button><button id="zoom" aria-pressed="false">Zoom in</button></div></div>
 <svg id="plot" role="group" aria-label="Image coordinates of detected people. Select any marker to inspect an ID."></svg>
 <div class="legend"><span>Past</span><span class="future">Future</span><span class="others">Other IDs</span><span class="other" id="pairKey" hidden></span></div>
 <div id="compare" hidden></div>
@@ -130,14 +131,16 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 <input type="range" min="0" id="frame" aria-label="Current frame">
 <div class="row fine muted"><span>Frame 0</span><span id="seconds"></span><span id="end"></span></div>
 <div id="status" aria-live="polite"></div>
+<div class="fine" id="frameValue"></div>
 </div>
 </section>
 <aside class="panel report">
 <div>
-<div class="row"><h2>Track weight</h2><b id="weight"></b></div>
+<div class="row"><h2>Identity weight</h2><b id="weight"></b></div>
 <p class="fine" id="position"></p>
 <div class="stats" id="signals"></div>
-<p class="fine">A higher weight gives stronger support for keeping the track. Weights and link scores are model outputs without probability calibration.</p>
+<p class="fine" id="evidence"></p>
+<p class="fine">Weight estimates how consistently a track follows one person. Information measures how much its observations add. Neither is a calibrated probability.</p>
 <p class="fine" id="ref"></p>
 </div>
 <div class="links"><h3>Provisional links</h3>
@@ -150,9 +153,10 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 <details><summary>How to read this report</summary>
 <p>@@SOURCE@@Tracks can include officials and people near the touchline. Camera motion changes image coordinates. The paths show movement in pixels from the top left of the video.</p>
 <p>Frames are numbered from zero. Solid and dashed lines join consecutive observations of one ID. Gaps stay blank. The pale green trails show up to twelve recent steps for other IDs. Use Next link to compare suggested matches in descending score order. The strip marks recorded frames for the selected ID. Tap a dot on its path to jump to that frame.</p>
-<p>The duration filter keeps IDs with more than ten observations, counting only frames in which the ID appears. Weight ranks the tracks separately. Support increases with observation count. Coverage measures how often the ID appears between its first and last frame. Continuity measures how well neighbouring observations predict each intermediate point. Distinctness increases with distance from other IDs. These are four of the model’s inputs. The detector’s confidence is displayed for reference only.</p>
-<p>Choose Start review to compare the lowest scoring suggestion first. Jump between the last frame of the first ID and the first frame of the second. Look for nearby tracks, a jump in position or a change in direction. Choose Unsure when the paths alone do not tell you enough.</p>
-<p>Below cutoff shows scores under <span id="reviewBoundary"></span>. In a separate <a href="https://github.com/gabe-maxxing/remontada-analysis/tree/main/benchmark">SportsMOT replay study</a>, this filter flagged 92 incorrect links and 284 correct ones. Another 30 errors scored above the cutoff. These counts describe the study only.</p>
+<p>The duration filter keeps IDs with more than ten observations, counting only frames in which the ID appears. Weight ranks the tracks separately. Support increases with observation count. Coverage measures how often the ID appears between its first and last frame. Continuity measures how well neighbouring observations predict each intermediate point. Distinctness increases with distance from other IDs. These are four of the model’s inputs. Information combines movement before and after each observation with confidence, visibility and distance to other tracks. A nearly repeated position adds less evidence. Effective observations sum those contributions. The plot always shows the original camera coordinates.</p>
+<p>Choose Selected to cycle through the new model’s picks, highest score first. It considers motion on both sides, other nearby IDs and optional kit evidence. It requires a score of at least <span id="selectionBoundary"></span> and a free predecessor and successor slot. A selection can still be wrong. <a href="https://github.com/gabe-maxxing/remontada-analysis/blob/main/benchmark/SUITE.md">See the benchmark</a>.</p>
+<p>Choose Start review for the original suggestions, ordered by the new selection score from low to high. Labels apply to this original pool so you can keep using earlier files. A pair outside it is view-only. Jump between the last frame of the first ID and the first frame of the second. Look for nearby tracks, a jump in position or a change in direction. Choose Unsure when the paths alone do not tell you enough.</p>
+<p>Below cutoff filters by the older review score under <span id="reviewBoundary"></span>. In a separate <a href="https://github.com/gabe-maxxing/remontada-analysis/tree/main/benchmark">SportsMOT replay study</a>, this filter flagged 92 incorrect links and 284 correct ones. Another 30 errors scored above the cutoff. These counts describe the study only.</p>
 <p>Download JSON saves your choices. Use Load JSON with the same report and model to continue. Only the shot and ID pairs, decisions, report fingerprint, schema and model name go into the file.</p>
 <p>The separate link model asks if two fragments could belong together. High scores are compatible with weak individual tracks. Neither score is a calibrated probability. No link merges tracks or confirms a player’s identity.</p>
 </details>
@@ -164,12 +168,16 @@ const $=id=>document.getElementById(id);
 const data=JSON.parse($('data').textContent);
 const {frames,tracks,links,width:W,height:H,fps}=data;
 $('reviewBoundary').textContent=data.reviewCutoff;
+$('selectionBoundary').textContent=data.selection_threshold;
 const N=frames.length, fmt=x=>Number(x).toFixed(2), sum=arr=>arr.reduce((s,t)=>s+t.count,0);
 const dropped=tracks.filter(t=>t.count<=10);
 const byId=new Map(tracks.map(t=>[t.id,{...t,hits:[]}]));
 frames.forEach((f,i)=>f.forEach(([id,x,y,confidence])=>byId.get(id).hits.push({i,x,y,confidence})));
 const suggested=links.filter(l=>l.suggested).sort((a,b)=>b.score-a.score);
 const tour=suggested.length?suggested:links;
+const picks=links.filter(l=>l.selected).sort((a,b)=>b.selection_score-a.selection_score);
+$('nextSelected').textContent='Selected · '+picks.length;
+$('nextSelected').disabled=!picks.length;
 const example=data.sample&&suggested.find(l=>l.source==='1.24'&&l.target==='1.47');
 $('example').hidden=!example;
 if(example)$('example').textContent='Compare '+example.source+' → '+example.target+' · nine observations each';
@@ -191,7 +199,7 @@ function directory(){
  const arr=tracks.filter(t=>t.id.includes(query)&&(filter==='all'||(filter==='kept')===(t.count>10)));
  arr.sort((a,b)=>(order.startsWith('-')?-1:1)*(key==='id'?numeric(a,b):b[key]-a[key])||numeric(a,b));
  $('seen').textContent=arr.length+' of '+tracks.length;
- $('list').innerHTML=arr.map(t=>`<button data-id="${t.id}" aria-pressed="${selected.id===t.id}" class="cols ${t.count<=10?'short':''}" style="--portion:${t.weight*97}%"><span>${t.id}</span><span>${display(t.weight)}</span><span>${t.count}</span></button>`).join('')||'<p>No matching IDs.</p>';
+ $('list').innerHTML=arr.map(t=>`<button data-id="${t.id}" aria-pressed="${selected.id===t.id}" class="cols ${t.count<=10?'short':''}" style="--portion:${t.identity_weight*97}%"><span>${t.id}</span><span>${display(t.identity_weight)}</span><span>${t.count}</span></button>`).join('')||'<p>No matching IDs.</p>';
 }
 function choose(id,at){
  selected=byId.get(id); pair=null;
@@ -206,28 +214,32 @@ function compare(link){
  if(pair&&matchMedia('(max-width:1140px)').matches) $('viewer').scrollIntoView({block:'start'});
 }
 function report(){
+ const pickIndex=picks.indexOf(pair);
+ $('nextSelected').textContent='Selected · '+(pickIndex<0?'':(pickIndex+1)+'/')+picks.length;
  selectReview(pair);
  const t=selected;
  $('chosen').textContent='ID '+t.id;
- $('weight').textContent=score(t.weight);
- $('position').textContent='Rank '+t.rank+' of '+tracks.length+' · '+t.count+' frames · '+(t.count>10?'Kept':'Dropped')+' by >10';
- $('ref').textContent='Mean detection confidence '+fmt(t.mean_confidence)+' · reference only';
+ $('weight').textContent=score(t.identity_weight);
+ $('position').textContent='Rank '+t.identity_rank+' of '+tracks.length+' · '+t.count+' frames · '+(t.count>10?'Kept':'Dropped')+' by >10';
+ $('ref').textContent='Mean detection confidence '+fmt(t.mean_confidence)+' · Earlier weight '+score(t.weight);
+ $('evidence').textContent=fmt(t.effective_observations)+' effective observations across '+t.count+' frames.';
  $('compare').hidden=!pair;
  if(pair){
    const a=byId.get(pair.source), b=byId.get(pair.target);
-   const desc=t=>`<b class="${selected.id===t.id?'gold':'rose'}">${t.id} · weight ${display(t.weight)}</b>`;
+   const desc=t=>`<b class="${selected.id===t.id?'gold':'rose'}">${t.id} · weight ${display(t.identity_weight)} · info ${display(t.information_value)}</b>`;
    $('compare').innerHTML=`${desc(a)} → ${desc(b)}
-    <p>${pair.suggested?'Suggested link':'Candidate link'} · score ${display(pair.score)} · ${Number(pair.gap)} missing frames</p>
+    <p>${pair.selected?'Selected':'Outside selection'} · score ${display(pair.selection_score)} · earlier score ${display(pair.score)} · ${Number(pair.gap)} missing frames</p>
+    ${pair.appearance===null?'':'<p>Kit similarity '+display(pair.appearance)+' · overlap risk '+display(pair.occlusion)+'</p>'}
     ${pair===example?'<p>Both IDs appear in nine frames, so the &gt;10 filter removes both. The first has higher coverage and distinctness. The link model suggests a match despite the difference in weights.</p>':''}
     <button data-jump="${Number(a.last)}">Last of ${a.id} · F${Number(a.last)}</button><button data-jump="${Number(b.first)}">First of ${b.id} · F${Number(b.first)}</button><button id="dismiss">Close</button>`;
    $('dismiss').onclick=()=>compare(pair);
  }
- const signals=[['Support',t.support],['Coverage',t.coverage],['Continuity',t.continuity],['Distinctness',t.distinctness]];
+ const signals=[['Information',t.information_value],['Support',t.support],['Coverage',t.coverage],['Continuity',t.continuity],['Distinctness',t.distinctness]];
  $('signals').innerHTML=signals.map(([label,value])=>`<div class="signal"><span>${label}</span><span class="track"><i style="width:${Number(value)*100}%"></i></span><span>${fmt(value)}</span></div>`).join('');
- const choices=links.filter(l=>l.source===t.id||l.target===t.id).sort((a,b)=>Number(b.suggested)-Number(a.suggested)||b.score-a.score);
+ const choices=links.filter(l=>l.source===t.id||l.target===t.id).sort((a,b)=>Number(b.selected)-Number(a.selected)||b.selection_score-a.selection_score);
  $('connections').innerHTML=choices.map(l=>{
    const other=l.source===t.id?l.target:l.source;
-   return `<div class="pair"><button data-link="${links.indexOf(l)}" aria-pressed="${l===pair}">${l.source} → ${l.target}<b>${l.suggested?'Suggested':'Candidate'} · ${display(l.score)} · gap ${Number(l.gap)}</b></button><button data-id="${other}" aria-label="Open ID ${other}">Open ${other}</button></div>`;
+   return `<div class="pair"><button data-link="${links.indexOf(l)}" aria-pressed="${l===pair}">${l.source} → ${l.target}<b>${l.selected?'Selected':l.suggested?'Review':'Candidate'} · ${display(l.selection_score)} · gap ${Number(l.gap)}</b></button><button data-id="${other}" aria-label="Open ID ${other}">Open ${other}</button></div>`;
  }).join('')||'<p class="fine" style="margin-top:8px">No candidate links for this ID.</p>';
 }
 function view(){
@@ -298,6 +310,7 @@ function view(){
    const q=partner.hits.find(v=>v.i===now);
    $('status').textContent+=q?` · ID ${partner.id} at (${q.x}, ${q.y}) px`:` · ID ${partner.id} absent`;
  }
+ $('frameValue').textContent=p?'Observation value '+score(t.observation_weights[t.hits.indexOf(p)])+' · track average '+score(t.information_value):'';
  if(!sameShot){
    $('status').textContent='Camera cut · ID '+t.id+' belongs to shot '+t.shot+'. Use First hit to go back.';
    $('distance').textContent='Distance comparisons stop at the shot boundary.';
@@ -351,10 +364,14 @@ $('nextLink').onclick=()=>{
 function openReview(link){
  selected=byId.get(link.source);pair=link;now=selected.last;
  cursor=tour.indexOf(link);
- $('nextLink').textContent='Next link · '+(cursor+1)+'/'+tour.length;
+ $('nextLink').textContent=cursor<0?'Next link':'Next link · '+(cursor+1)+'/'+tour.length;
  setZoom(true);refresh();
 }
 const selectReview=setupReview(data,openReview);
+$('nextSelected').onclick=()=>{
+ const index=(picks.indexOf(pair)+1)%picks.length;
+ openReview(picks[index]);
+};
 $('example').onclick=()=>{
  openReview(example);
  $('viewer').scrollIntoView({block:'nearest'});

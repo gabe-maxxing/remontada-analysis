@@ -1,0 +1,185 @@
+{
+  "selection_sha256": "668e9334326481030b2f54339f761ee74fcbeffed95e256fbeffbc34285a90ea",
+  "model_sha256": "d26992251f3ef5bd704f434ccf1623b9e8ac5aff1c7b274637888ab87bbb35af",
+  "train": {
+    "suggestions": 874,
+    "cumulative_rounds": [
+      {
+        "same": 34,
+        "different": 18,
+        "unsure": 0
+      },
+      {
+        "same": 51,
+        "different": 45,
+        "unsure": 0
+      }
+    ]
+  },
+  "val": {
+    "total": {
+      "suggestions": 775,
+      "errors": 122,
+      "budget": 86,
+      "methods": {
+        "original_low": {
+          "found": 37,
+          "errors_per_review": 0.43023255813953487,
+          "share_of_errors": 0.30327868852459017
+        },
+        "selection_low": {
+          "found": 64,
+          "errors_per_review": 0.7441860465116279,
+          "share_of_errors": 0.5245901639344263
+        },
+        "uncertainty": {
+          "found": 26,
+          "errors_per_review": 0.3023255813953488,
+          "share_of_errors": 0.21311475409836064
+        },
+        "adapted_uncertainty": {
+          "found": 41,
+          "errors_per_review": 0.47674418604651164,
+          "share_of_errors": 0.3360655737704918
+        }
+      }
+    },
+    "sources": {
+      "v_2QhNRucNC7E": {
+        "suggestions": 30,
+        "errors": 5,
+        "budget": 3,
+        "methods": {
+          "original_low": {
+            "found": 1,
+            "errors_per_review": 0.3333333333333333,
+            "share_of_errors": 0.2
+          },
+          "selection_low": {
+            "found": 2,
+            "errors_per_review": 0.6666666666666666,
+            "share_of_errors": 0.4
+          },
+          "uncertainty": {
+            "found": 2,
+            "errors_per_review": 0.6666666666666666,
+            "share_of_errors": 0.4
+          },
+          "adapted_uncertainty": {
+            "found": 2,
+            "errors_per_review": 0.6666666666666666,
+            "share_of_errors": 0.4
+          }
+        }
+      },
+      "v_G-vNjfx1GGc": {
+        "suggestions": 184,
+        "errors": 17,
+        "budget": 21,
+        "methods": {
+          "original_low": {
+            "found": 6,
+            "errors_per_review": 0.2857142857142857,
+            "share_of_errors": 0.35294117647058826
+          },
+          "selection_low": {
+            "found": 12,
+            "errors_per_review": 0.5714285714285714,
+            "share_of_errors": 0.7058823529411765
+          },
+          "uncertainty": {
+            "found": 5,
+            "errors_per_review": 0.23809523809523808,
+            "share_of_errors": 0.29411764705882354
+          },
+          "adapted_uncertainty": {
+            "found": 9,
+            "errors_per_review": 0.42857142857142855,
+            "share_of_errors": 0.5294117647058824
+          }
+        }
+      },
+      "v_ITo3sCnpw_k": {
+        "suggestions": 242,
+        "errors": 53,
+        "budget": 26,
+        "methods": {
+          "original_low": {
+            "found": 16,
+            "errors_per_review": 0.6153846153846154,
+            "share_of_errors": 0.3018867924528302
+          },
+          "selection_low": {
+            "found": 25,
+            "errors_per_review": 0.9615384615384616,
+            "share_of_errors": 0.4716981132075472
+          },
+          "uncertainty": {
+            "found": 9,
+            "errors_per_review": 0.34615384615384615,
+            "share_of_errors": 0.16981132075471697
+          },
+          "adapted_uncertainty": {
+            "found": 12,
+            "errors_per_review": 0.46153846153846156,
+            "share_of_errors": 0.22641509433962265
+          }
+        }
+      },
+      "v_dw7LOz17Omg": {
+        "suggestions": 96,
+        "errors": 14,
+        "budget": 11,
+        "methods": {
+          "original_low": {
+            "found": 5,
+            "errors_per_review": 0.45454545454545453,
+            "share_of_errors": 0.35714285714285715
+          },
+          "selection_low": {
+            "found": 8,
+            "errors_per_review": 0.7272727272727273,
+            "share_of_errors": 0.5714285714285714
+          },
+          "uncertainty": {
+            "found": 0,
+            "errors_per_review": 0.0,
+            "share_of_errors": 0.0
+          },
+          "adapted_uncertainty": {
+            "found": 4,
+            "errors_per_review": 0.36363636363636365,
+            "share_of_errors": 0.2857142857142857
+          }
+        }
+      },
+      "v_i2_L4qquVg0": {
+        "suggestions": 223,
+        "errors": 33,
+        "budget": 25,
+        "methods": {
+          "original_low": {
+            "found": 9,
+            "errors_per_review": 0.36,
+            "share_of_errors": 0.2727272727272727
+          },
+          "selection_low": {
+            "found": 17,
+            "errors_per_review": 0.68,
+            "share_of_errors": 0.5151515151515151
+          },
+          "uncertainty": {
+            "found": 10,
+            "errors_per_review": 0.4,
+            "share_of_errors": 0.30303030303030304
+          },
+          "adapted_uncertainty": {
+            "found": 14,
+            "errors_per_review": 0.56,
+            "share_of_errors": 0.42424242424242425
+          }
+        }
+      }
+    }
+  }
+}

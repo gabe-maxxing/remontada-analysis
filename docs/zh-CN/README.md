@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* 每一次传球，都是一个音符。听听梅西在温布利球场的 97 次成功传球，重温比利亚将比分改写为 4–0 的那次进攻，或者看看跟踪系统跟丢球员后会发生什么。
 
-[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.3.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
+[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.4.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.4.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
 
 ## 编程语言与技术栈
 
@@ -29,15 +29,26 @@
 
 [下载交互式示例](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html)，在本地打开 `ids.html`。关闭标签页前，点击 **Download JSON** 保存标注。下次打开同一份报告时，点击 **Load JSON** 即可继续审核。
 
+### 同样是九帧，为什么权重不同？
+
+ID `1.24` 和 `1.47` 各出现了九帧，平均信息量（`information_value`）分别为 **0.230** 和 **0.135**。位置重复时，新增信息很少。每次观测的权重取决于相邻帧之间的位移、可见度以及与其他轨迹的距离。
+
+模型结合这些信息、轨迹覆盖率、中断情况和运动特征，估计每个 ID 持续跟踪同一人的程度。两个 ID 的 `identity_weight` 分别为 **0.765** 和 **0.077**。另一个模型比较前一条轨迹的终点与后一条轨迹的起点，给出的连接得分（`selection_score`）为 **0.942**。这些分数未经概率校准，球员身份仍未核实。
+
 下面这段 **Kaoly**（`.kao`）代码可以生成排名。
 
 ```kao
-from remontada import rank_ids
+from remontada.selection import select_ids
 import json
 from pathlib import Path
 let report = json.loads(Path('examples/tracks.json').read_text())
-let result = rank_ids(report)
-show(result['tracks'][0])
+let result = select_ids(report)
+for track in result['tracks']:
+    if track['id'] in ('1.24', '1.47'):
+        show(track['id'], track['information_value'], track['identity_weight'])
+for link in result['links']:
+    if link['selected']:
+        show(link['source'], link['target'], link['selection_score'])
 ```
 
 在本地仓库中运行时，请使用 Python 3.10 或更高版本的虚拟环境。Kaoly 编译器目前尚未公开。安装包里包含原始源码和编译生成的 Python 代码，因此无需编译器即可运行以下命令。
@@ -45,14 +56,25 @@ show(result['tracks'][0])
 ```sh
 python -m pip install .
 remontada rank examples/tracks.json --out my-ranking.json
+remontada select examples/tracks.json --out my-selection.json
 remontada review examples/tracks.json --out my-review.html
 ```
 
 你可以将输出与[示例排名](../../examples/ranking.json)对照。**SportsMOT 基准测试**是一项独立实验。我们从标注好的球员边界框中随机删除一部分，对其余框的位置施加扰动，再按帧输入 ByteTrack。实验使用 15 段足球视频进行训练，另用 15 段进行验证，以观察排名方法在可控误差下的表现。前面提到的 37 个 ID 所对应的球员身份未经核实。
 
-在同样保留 **80% 观测数据**的条件下，与按轨迹长度排序相比，各 ID 中不属于该 ID 下出现次数最多的那名球员的观测占比从 **6.82% 降至 4.25%**。模型提出了 775 个轨迹连接建议，其中 653 个正确，122 个错误。
+### SportsMOT 上的精确率为 96.98%，召回率为 69.32%
 
-将训练集上选定的阈值用于验证集后，**775 个建议中有 376 个**被列入待审核清单，其中包括 **122 个错误建议中的 92 个**和 284 个正确建议。其余 30 个错误建议未被标记。
+在预印本使用的同一组 15 段验证视频上，v0.4 仅凭运动数据选出了 **529 个轨迹连接**，其中 **513 个正确，16 个错误**。在 740 个符合条件的真实连接中，模型找回了 513 个。汇总结果超过了 95% 的精确率目标和 25% 的最低召回率要求。其中一个源视频的精确率低于 95%。
+
+在另一个包含 120 个球员交叉跑位片段的模拟测试中，启用全部可选特征后，选择器的**精确率为 60.91%，召回率为 29.08%**。针对这些错误，我们又开发了一个可选的球衣与运动核验模块。[新模拟的测试结果](../../benchmark/VERIFICATION.md)仅适用于该生成器。真实比赛画面上的视觉核验准确率仍待评估。
+
+[Kaoly 轨迹连接筛选源码](../../src/remontada/selection.kao) · [全部基准测试和方法](../../benchmark/SUITE.md)
+
+#### 早期版本的结果
+
+**v0.2** · 在同样保留 **80% 观测数据**的条件下，与按轨迹长度排序相比，各 ID 中不属于该 ID 下出现次数最多的那名球员的观测占比从 **6.82% 降至 4.25%**。模型提出了 775 个轨迹连接建议，其中 653 个正确，122 个错误。
+
+**v0.3** · 将训练集上选定的阈值用于验证集后，**775 个建议中有 376 个**被列入待审核清单，其中包括 **122 个错误建议中的 92 个**和 284 个正确建议。其余 30 个错误建议未被标记。
 
 [排名算法源码](../../src/remontada/identity.kao) · [英文预印本](../../paper/identity.pdf) · [复现基准测试](../../benchmark/README.md) · [Cui 等人的 SportsMOT 数据集](https://github.com/MCG-NJU/SportsMOT)（CC BY-NC 4.0）
 
@@ -65,6 +87,21 @@ remontada review examples/tracks.json --out my-review.html
 <a href="../../examples/para-leo/antes-del-gol.svg"><img width="38%" src="../../examples/para-leo/antes-del-gol.png" alt="2010 年西班牙国家德比中梅西传给比利亚的两脚球。"></a>
 
 [西班牙语献词](../../examples/para-leo/) · [温布利比赛研究](../../WEMBLEY.md) · [MP4、MP3、MIDI 和插图](../../downloads/README.md) · [Kaoly 源码](../../src/remontada/)
+
+### Para Leo · 最后 46 个音符
+
+我用 Kaoly、Pillow 和 FFmpeg 预处理了这段 20.5 秒的竖屏视频。下面的提示词可以直接粘贴到 Mac 版 Compound 中。最后的润色仍待在 Compound 中完成。
+
+**[观看视频并复制提示词](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [下载预处理后的 MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [制作流程和致谢](../../examples/compound/) · [提示词文件](../../examples/compound/prompt.txt)
+
+<details>
+<summary>复制 Compound 提示词</summary>
+
+```text
+Finish para-leo-vertical.mp4 as a 9:16 tribute to Leo Messi in the style of a printed record sleeve. Warm the paper slightly, add a faint print texture to the blank margins and keep the navy disc crisp. Preserve all 615 frames in order, the pass colours, names, credits and original stereo mix in sync. Hold the existing “Gràcies, Leo.” ending. Add no footage, captions, logos, voice or music. Export 20.5 seconds at 1080 × 1920, 30 fps, H.264 with stereo AAC.
+```
+
+</details>
 
 Editing workflow inspired by [Compound](https://compound.mov/).
 
@@ -128,6 +165,8 @@ CLIP=/path/to/attack.mp4 FRAMES=150 python generated/trace.py
 ```
 
 再次运行前，请先备份之前的结果。脚本会在工作目录中生成无声视频 `review.mp4` 和 `tracks.json`。每个 ID 只在同一个镜头内有效，裁判也可能获得 ID。检测到的足球位置仍需核实。球员所属球队、姓名、控球权以及视频与比赛计时的同步关系都需要另行确认。
+
+为 `generated/trace.py` 添加 `--enrich` 参数，可补偿镜头移动、提取球衣颜色特征、初步划分球衣组别并估计遮挡程度。[反馈模块](../../src/remontada/feedback.kao)可根据 **Same** 和 **Different** 标签调整审核顺序，优先显示不确定的配对。筛选结果保持不变。
 
 如需**将位置投影到球场上**，每个标定帧至少需要四对对应点。让标定点分散在球场各处，避免共线。将图像缩放至 960 像素宽后，把每个标定点的像素坐标与球场坐标配对。球场尺寸为 105 × 68 米，坐标原点在左上角，单位为米。随附的 `sample.json` 仅适用于 Roboflow 示例片段。在 `CUTS` 中列出每次切换镜头后首帧的编号，帧号从零开始。每次切换镜头后都要重新标定，并检查投影是否漂移、ID 是否发生切换。
 

@@ -4,7 +4,7 @@ from html import escape
 import json
 from pathlib import Path
 import re
-from .identity import rank_ids
+from .selection import select_ids
 
 HERE = Path(__file__).resolve().parent
 SCHEMA = 'remontada-review-v1'
@@ -18,7 +18,7 @@ def _json(value):
 
 
 def _prepare(report):
-    scores = rank_ids(report)
+    scores = select_ids(report)
     height = report.get('height')
     if type(height) not in (int,float) or not 1<=height<=1e7:
         raise ValueError('Expected a positive image height')

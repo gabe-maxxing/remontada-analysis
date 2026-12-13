@@ -1,0 +1,5 @@
+# Optional reference environment for tracking.py. Tested on Python 3.12.
+-r requirements.txt
+ultralytics==8.4.236
+lap==0.5.14
+trackeval==1.3.0

@@ -20,3 +20,4 @@ assets/board.template.html linguist-detectable=false
 src/remontada/inspect_ids.template.html linguist-detectable=false
 src/remontada/player.html linguist-detectable=false
 src/remontada/review_panel.html linguist-detectable=false
+examples/compound/index.html linguist-detectable=false

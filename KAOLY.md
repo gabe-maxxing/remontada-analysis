@@ -46,6 +46,12 @@ with Path('my-review.html').open('x', encoding='utf-8') as output:
 
 The [audit](benchmark/audit.kao) shows how the review cutoff was chosen. The [tests](tests/test_review.kao) show which labels the library accepts.
 
+## From a frame to an ID decision
+
+[vision.kao](src/remontada/vision.kao) extracts optional shirt and camera evidence. [selection.kao](src/remontada/selection.kao) weights observations, ranks identities and selects links. [verification.kao](src/remontada/verification.kao) checks mutual matches with longer motion fits. [feedback.kao](src/remontada/feedback.kao) learns a local review order from your labels. The [benchmark suite](benchmark/suite.kao) keeps the real-label replays and simulated crossings separate.
+
+For a media example, [compound.kao](tools/compound.kao) prepares the vertical input master for the [finishing prompt](examples/compound/prompt.txt).
+
 ## Follow one pass through the code
 
 | Question | Kaoly source | What to look for |
@@ -69,13 +75,13 @@ Editing workflow inspired by [Compound](https://compound.mov/).
 
 | Subsystem | Files | Nonblank lines | Bytes | Relative size |
 | :--- | ---: | ---: | ---: | :--- |
-| [Library and CLI](src/remontada/) | 8 | 933 | 47,091 | ████████████ |
-| [Match analysis and exports](./) | 9 | 627 | 30,444 | ████████ |
-| [Tracking benchmark](benchmark/) | 9 | 658 | 33,988 | ████████ |
-| [Tests](tests/) | 6 | 452 | 24,278 | ██████ |
-| [Project tools](tools/) | 1 | 77 | 3,895 | █ |
-| [Research paper](paper/) | 1 | 237 | 15,166 | ███ |
-| **Total** | **34** | **2,984** | **154,862** | |
+| [Library and CLI](src/remontada/) | 12 | 1,472 | 74,249 | █████████ |
+| [Match analysis and exports](./) | 9 | 645 | 31,348 | ████ |
+| [Tracking benchmark](benchmark/) | 22 | 1,907 | 101,561 | ████████████ |
+| [Tests](tests/) | 9 | 753 | 40,050 | █████ |
+| [Project tools](tools/) | 2 | 259 | 12,763 | ██ |
+| [Research paper](paper/) | 1 | 237 | 15,166 | █ |
+| **Total** | **55** | **5,273** | **275,137** | |
 
 <!-- kaoly:end -->
 

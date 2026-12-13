@@ -26,7 +26,7 @@ from sportsmot import _labels, _verified
 let OUTPUT = Path(__file__).resolve().parents[1] / "data" / "replay"
 
 
-define replay(raw, split, name):
+define noisy_frames(raw, split, name):
     """Use PCG64 seeded by the first 8 bytes of SHA-256(split/name), big endian."""
     seed = int.from_bytes(hashlib.sha256(f"{split}/{name}".encode()).digest()[:8], "big")
     rng = np.random.Generator(np.random.PCG64(seed))
@@ -37,19 +37,25 @@ define replay(raw, split, name):
             raise ValueError(f"Unexpected SportsMOT label in {name}, frame {f}")
         rows.setdefault(f, []).append((pid, x, y, w, h))
 
-    tracker = sv.ByteTrack(frame_rate=25, track_activation_threshold=0.25)
-    frames, truth = [], {}
     for f in range(1, max(rows)+1):
         inputs = np.asarray(rows.get(f, []), dtype=np.int64).reshape(-1,5)
         kept = inputs[rng.random(len(inputs)) >= 0.12]
         rng.shuffle(kept)
         corners = kept[:,1:3] + rng.standard_normal((len(kept),2)) * (0.06 * kept[:,4:5])
         boxes = np.hstack((corners, corners + kept[:,3:5]))
+        # Keep clean annotations and noisy-box provenance outside tracker inputs.
+        yield f, inputs, kept[:,0], boxes
+
+
+define replay(raw, split, name):
+    tracker = sv.ByteTrack(frame_rate=25, track_activation_threshold=0.25)
+    frames, truth = [], {}
+    for f, _, origins, boxes in noisy_frames(raw, split, name):
         # data only carries an opaque row index, never a source identity.
         # ByteTrack consumes only boxes and scores. The side table maps
         # retained detections to source labels after the tracker returns.
-        detections = sv.Detections(xyxy=boxes, confidence=np.full(len(kept),0.9),
-                                   data={"row": np.arange(len(kept))})
+        detections = sv.Detections(xyxy=boxes, confidence=np.full(len(boxes),0.9),
+                                   data={"row": np.arange(len(boxes))})
         tracked = tracker.update_with_detections(detections)
         people = []
         for i, tid in enumerate(tracked.tracker_id):
@@ -58,7 +64,7 @@ define replay(raw, split, name):
             labels = truth.setdefault(key, {})
             if str(f) in labels:
                 raise ValueError(f"Duplicate tracking ID {key} at frame {f}")
-            labels[str(f)] = int(kept[j,0])
+            labels[str(f)] = int(origins[j])
             x1,y1,x2,y2 = tracked.xyxy[i]
             people.append(dict(id=key, xy=[float((x1+x2)/2),float(y2)], confidence=0.9))
         frames.append(dict(frame=f, shot=1, people=people))

@@ -101,3 +101,17 @@ De uitvoer bevat alle ID’s met een gewicht, een rang en een lijst met mogelijk
 [review.kao](src/remontada/review.kao) maakt van dezelfde modeluitvoer en de waarnemingen één zelfstandige HTML-pagina. De [controlelijst](src/remontada/review_panel.html) toont de laagste scores eerst. Bij een camerawissel stopt de afstandsvergelijking. De selectie van de grenswaarde staat in [audit.kao](benchmark/audit.kao). Van de 775 voorstellen in de validatie vallen er 376 onder de grens. Daar zitten 92 fouten en 284 correcte koppelingen tussen. In de overige 399 zitten nog 30 fouten.
 
 De labels blijven in het tabblad tot je ze als JSON opslaat. Het bestand bevat per beslissing het shot, beide ID’s en je oordeel. De browser en de CLI controleren de SHA-256-vingerafdruk van de waarnemingen en beeldinstellingen, de modelversie en de voorgestelde koppelingen. `remontada review tracks.json --decisions labels.json` telt de beoordelingen en openstaande voorstellen zonder de sporen te wijzigen.
+
+## Selectie vanaf v0.4
+
+`remontada select tracks.json --out selectie.json` bewaart de eerste ranking en berekent daarnaast drie waarden in [selection.kao](src/remontada/selection.kao).
+
+1. **Waarde per waarneming.** De verandering tegenover de vorige en volgende positie bepaalt hoeveel nieuwe informatie een frame toevoegt. De score daalt bij overlap, een onzekere detectie of een ander spoor vlakbij. Het gemiddelde heet `information_value`.
+2. **Gewicht per ID.** Een logistisch model met vijftien kenmerken gebruikt onder meer die informatiewaarde, de continuïteit en de gaten in het spoor. Een hoog `identity_weight` past bij een spoor dat consequent dezelfde persoon volgt.
+3. **Score per koppeling.** Een tweede model voorspelt waar beide sporen elkaar zouden moeten raken. Het weegt ook de bewegingsrichting, de afstand en de alternatieven. De selectie neemt de hoogst scorende koppelingen boven de trainingsgrens, met maximaal één voorganger en één opvolger per ID.
+
+In [de demo](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/) duren de sporen 1.24 en 1.47 allebei negen waarnemingen. Het eerste heeft een gewicht van 0,765 en het tweede 0,077. Toch passen de uiteinden bij elkaar met een score van 0,942. De sporen kunnen dus goed aansluiten, terwijl er binnen een van beide al een persoonswissel kan zitten.
+
+Met `--enrich` schat [vision.kao](src/remontada/vision.kao) per shot de cameraverschuiving, twee mogelijke shirtgroepen en het risico op overlap. De 64 kleurkenmerken beschrijven de romp. De teamindeling kan onbekend blijven. Met `--verify` voegt [verification.kao](src/remontada/verification.kao) een experimentele controle op beweging en shirtkleur toe. [feedback.kao](src/remontada/feedback.kao) leert uit beoordelingen welke voorstellen prioriteit krijgen. De originele koppelingen en de vaste selectie blijven intact.
+
+De [benchmarkbundel](benchmark/SUITE.md) onderscheidt de gecontroleerde SportsMOT-replays, volledige trajecten, de kosten van fouten en de gesimuleerde kruisingen. De [voorbewerking voor Compound](tools/compound.kao) gebruikt uitsluitend het bestaande Para Leo-materiaal. Op de [overdrachtspagina](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/) staan de verticale MP4 en de prompt voor de laatste bewerking op een Mac.

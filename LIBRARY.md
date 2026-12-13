@@ -1,6 +1,6 @@
 # Remontada for Python
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.3.0)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.4.0)
 
 Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
 
@@ -32,6 +32,55 @@ The equivalent CLI command is `remontada rank examples/tracks.json --out my-rank
 
 Higher weights favour keeping a track. The offline model looks both ways in time. Suggested continuations span up to 0.84 seconds between endpoints. A gap counts the missing frames. Scores are uncalibrated. Inspect the footage before joining IDs. All points remain in the input report.
 
+## Choose links for high precision
+
+[Read the Kaoly code](src/remontada/selection.kao) · [Inspect all 11 benchmark reports](benchmark/SUITE.md) · [Review the model weights](src/remontada/selection.json)
+
+```sh
+remontada select examples/tracks.json --out my-selection.json
+```
+
+```python
+from remontada import select_ids
+
+result = select_ids(report)
+for track in sorted(result['tracks'], key=lambda t: t['identity_rank'])[:3]:
+    print(track['id'], track['identity_weight'], track['information_value'])
+for pair in result['links']:
+    if pair['selected']:
+        print(pair['source'], pair['target'], pair['selection_score'])
+```
+
+### How the weights work
+
+**One observation.** The model looks at the previous and next observation of the same ID in one shot. At a boundary it uses the one available neighbour. It measures displacement in image widths after subtracting the supplied camera translation. For each neighbour, novelty is `1 − exp(−displacement / 0.004)`. Take the mean of these one or two values, or zero for a singleton. Let `d` be the distance to the nearest other track in the same frame, in image widths, defaulting to one if alone. The code computes
+
+```text
+value = (0.05 + 0.95 × novelty) × confidence × (1 − overlap)
+        × (0.5 + 0.5 × d / (d + 0.012))
+```
+
+A stationary player still contributes a small amount. A fully obscured observation contributes zero. Motion alone can also come from jitter or a bad detection. The track model measures those risks separately. `observation_weights` follows observation order within the ID. `information_value` is the mean and `effective_observations` the sum. These are heuristic evidence scores, unrelated to an information-theory unit such as bits.
+
+**One track.** A fitted logistic model estimates consistency using 15 features. They include coverage, duration, jumps, prediction residuals, nearby tracks, mean observation value, saturated effective support and the weaker endpoint. `identity_weight` is its score. `identity_rank` orders high scores first. Equal values are possible and ties are resolved by shot and ID. Results retain the original fields, including `weight`, `rank` and the original array order, for compatibility.
+
+**One handover.** A second fitted model uses 27 inputs, including local velocities, forward and backward prediction errors, the gap, nearby alternatives at both ends and other tracks inside the gap. It estimates endpoint velocities over up to eight observations per side, weighted by confidence and visibility. With optional kit data, a bounded adjustment uses cosine similarity, agreement between kit groups and overlap. These visual terms are explicit heuristics. The fitted weights come from position-only replays. The selector orders candidates by `selection_score` and takes those at or above the training cutoff with an available predecessor and successor slot. A track can have at most one of each. `selected` is independent of the old `suggested` field. No IDs are renamed, merged or discarded.
+
+The sample tracks `1.24` and `1.47` both have nine observations. Their information averages are 0.230 and 0.135. Their identity weights are 0.765 and 0.077. Their handover still scores 0.942 because two compatible endpoints do not establish that either track followed the right person throughout. Inspect the clip whenever a decision matters.
+
+### Add camera and shirt evidence
+
+Install the video tracking dependencies described in the [README](README.md). Run from a fresh output directory with a local clip you can use. The tracker writes `tracks.json` and `review.mp4` in its working directory. Supply the actual repository and video paths.
+
+```sh
+CLIP=/path/to/clip.mp4 FRAMES=150 python /path/to/remontada-analysis/generated/trace.py --enrich
+remontada select tracks.json --verify --out checked.json
+```
+
+The [vision module](src/remontada/vision.kao) estimates cumulative camera translation from optical flow and a RANSAC homography. Each shot starts at zero. This helps with panning. Zoom and parallax can remain. Provide a `camera` pair in image pixels for every frame in a shot or omit it throughout. Each observation can carry a 64-dimensional `embedding` from a soft RGB histogram of the shirt, tentative local kit group `team` (A, B or unknown), `team_confidence` and `occlusion` in [0, 1]. Overlap is a box-area proxy with unknown depth ordering. Kit grouping can abstain. A and B have no club names and can change between shots.
+
+`--verify` calls [verify_ids](src/remontada/verification.kao). It adds an independent **experimental** `verified` flag. The method asks for at least six usable shirt vectors per side, fits up to 0.8 seconds per endpoint and requires agreement on motion and appearance, a mutual best match and separation from competitors. Missing evidence leads to abstention. A positive flag only means the rule passed. Similar kits, substitutes and camera changes remain hard. The [synthetic test](benchmark/VERIFICATION.md) uses idealised trajectories. This rule has no measured accuracy on independently labelled real images.
+
 ## Review a handover offline
 
 [Open the 37-ID demo](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/) · [Kaoly review module](src/remontada/review.kao) · [Threshold study](benchmark/README.md)
@@ -40,7 +89,7 @@ Higher weights favour keeping a track. The offline model looks both ways in time
 remontada review examples/tracks.json --out my-review.html
 ```
 
-Open the file in a browser. **Start review** opens the weakest suggested link. Jump from the last observation of the first ID to the first of the next. Use **Same**, **Different** or **Unsure**, then **Next**. **Below cutoff** narrows the sample to six of the ten suggestions. **Undecided** hides all labeled pairs, including those marked **Unsure**.
+Open the file in a browser. **Selected** cycles through v0.4 picks. **Start review** opens the original suggestion with the lowest new selection score. The review pool stays compatible with existing decision files. Candidates outside that pool are view-only. Jump from the last observation of the first ID to the first of the next. Use **Same**, **Different** or **Unsure**, then **Next**. **Below cutoff** uses the v0.3 score and narrows the sample to six of the ten suggestions. **Undecided** hides all labeled pairs, including those marked **Unsure**.
 
 Labels stay in the tab until you close or reload it. Choose **Download JSON** to save them as `labels.json` and **Load JSON** to resume. To validate a saved file and count labels by category, run
 
@@ -62,6 +111,18 @@ print(counts['total'], counts['belowCutoff'])
 The inspector needs a positive image `height`, consecutive frames starting at zero, at least one observation and numeric `shot.track` strings such as `1.24` in shot 1. This is the format produced by [the tracker](trace.kao). The HTML contains positions, confidence values, frame information and scores. Share it only if you can share those data. No footage or server is required.
 
 The smaller JSON records the schema, a SHA-256 fingerprint of the ordered observations, shots and image settings, the model version and each labeled pair. Both import paths reject foreign reports, unknown or duplicate suggestions and unsupported labels. Decisions never change the input or merge IDs. `belowCutoff` is a subset of `total`. Both include `pending` for unlabeled suggestions. The cutoff prioritises human review. Even a high-scoring link may be incorrect.
+
+### Learn from local reviews
+
+Use **Same** and **Different** at least once each. Keep **Unsure** for ambiguous pairs. Only the two decisive classes train the adapter. A review round can use more than one report by repeating the `--sample` option.
+
+```sh
+remontada queue examples/tracks.json --order lowest --out first-pass.json
+remontada feedback --sample examples/tracks.json labels.json --out adapter.json
+remontada queue examples/tracks.json --decisions labels.json --adapter adapter.json --order uncertainty --out pending.json
+```
+
+`fit_feedback([(report, labels)])` fits an L2-regularised correction locally. `review_queue(report, adapter, decisions=labels)` prioritises scores near 0.5 and skips reviewed pairs. Refit with all reviewed examples after each round. The CLI defaults to lowest scores first for error finding. The Python API defaults to uncertainty sampling for label collection. Neither changes the frozen selection. Keep the labels and adapter private if the clips are private. See the [review experiment](benchmark/FEEDBACK.md).
 
 ## Draw once
 

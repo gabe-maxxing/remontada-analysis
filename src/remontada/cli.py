@@ -3,6 +3,9 @@ import argparse
 import json
 from pathlib import Path
 from .identity import rank_ids
+from .selection import select_ids
+from .verification import verify_ids
+from .feedback import fit_feedback, review_queue
 from .review import review_html, review_summary
 from .media import probe, contact_sheet
 from .score import score,render_audio,write_wav,write_midi
@@ -15,6 +18,19 @@ def main():
     rank=commands.add_parser('rank',help='Rank IDs and suggest links for offline review')
     rank.add_argument('report',type=Path)
     rank.add_argument('--out',type=Path,required=True)
+    select=commands.add_parser('select',help='Score observations, tracks and candidate handovers')
+    select.add_argument('report',type=Path)
+    select.add_argument('--out',type=Path,required=True)
+    select.add_argument('--verify',action='store_true',help='Also run the experimental kit and motion check')
+    fit=commands.add_parser('feedback',help='Fit a local adapter from one or more report and labels pairs')
+    fit.add_argument('--sample',nargs=2,type=Path,action='append',required=True,metavar=('REPORT','LABELS'))
+    fit.add_argument('--out',type=Path,required=True)
+    queue=commands.add_parser('queue',help='Prioritise unreviewed suggestions')
+    queue.add_argument('report',type=Path)
+    queue.add_argument('--adapter',type=Path)
+    queue.add_argument('--decisions',type=Path)
+    queue.add_argument('--order',choices=('lowest','uncertainty'),default='lowest')
+    queue.add_argument('--out',type=Path,required=True)
     review=commands.add_parser('review',help='Inspect suggested links or check saved labels')
     review.add_argument('report',type=Path)
     mode=review.add_mutually_exclusive_group(required=True)
@@ -37,8 +53,27 @@ def main():
     demo.add_argument('--out',default='renders')
     demo.add_argument('--no-video',action='store_true')
     args=parser.parse_args()
+    def load(path):
+        return json.loads(path.read_text(encoding='utf-8')) if path else None
+
     try:
-        if args.task=='rank':
+        if args.task in ('select','queue','feedback'):
+            if args.task=='select':
+                result=(verify_ids if args.verify else select_ids)(load(args.report))
+                message=f"{sum(e['selected'] for e in result['links'])} selected links"
+                if args.verify:
+                    message+=f", {sum(e['verified'] for e in result['links'])} independent visual matches"
+            elif args.task=='feedback':
+                result=fit_feedback([(load(report),load(labels)) for report,labels in args.sample])
+                message=json.dumps(result['counts'])
+            else:
+                result=review_queue(load(args.report),load(args.adapter),load(args.decisions),order=args.order)
+                message=f"{len(result)} pending links"
+            content=json.dumps(result,indent=2,allow_nan=False)
+            with args.out.open('x',encoding='utf-8') as output:
+                output.write(content+'\n')
+            print(message)
+        elif args.task=='rank':
             result=rank_ids(json.loads(args.report.read_text(encoding='utf-8')))
             with args.out.open('x',encoding='utf-8') as output:
                 output.write(json.dumps(result,indent=2,allow_nan=False)+'\n')

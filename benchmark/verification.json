@@ -1,0 +1,281 @@
+{
+  "first_index": 10000,
+  "last_index": 10047,
+  "corpus_sha256": "9ed27f7eeb83029cf86a07afd39d60f8606c40cd142d42a536dbfc65c97459bf",
+  "generator_sha256": "d8f12818161b14ee759595e29fd7257d29679280bdf5ed33722a899f22dce61c",
+  "library_sha256": {
+    "identity.py": "c4c5d80e28b366e712dafef6a1bd8d49b7995a8d7770f4965731eab913461ef0",
+    "weights.json": "d26992251f3ef5bd704f434ccf1623b9e8ac5aff1c7b274637888ab87bbb35af",
+    "selection.py": "279d0e1de8e7f42de32b903010ee574862e39859ba1611b144c123e472bf8001",
+    "selection.json": "668e9334326481030b2f54339f761ee74fcbeffed95e256fbeffbc34285a90ea",
+    "verification.py": "3ab81ab2de6deea0c9315f66d2532b9cb21657af886eb4a555af811a054848df",
+    "verification.kao": "fee42a30296a1a89df58f7aa2462e76532260a5f3176366b84bf770c85e77e9c"
+  },
+  "targets": {
+    "precision": 0.95,
+    "recall": 0.25
+  },
+  "total": {
+    "clips": 240,
+    "positives": 2400,
+    "methods": {
+      "one_way": {
+        "count": 2503,
+        "tp": 1990,
+        "fp": 513,
+        "fn": 410,
+        "precision": 0.7950459448661606,
+        "recall": 0.8291666666666667,
+        "f1": 0.8117479094431981,
+        "decoy_links": 217,
+        "passes": false
+      },
+      "selected": {
+        "count": 1143,
+        "tp": 691,
+        "fp": 452,
+        "fn": 1709,
+        "precision": 0.6045494313210849,
+        "recall": 0.28791666666666665,
+        "f1": 0.3900649167372283,
+        "decoy_links": 214,
+        "passes": false
+      },
+      "verified": {
+        "count": 2388,
+        "tp": 2388,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.995,
+        "f1": 0.9974937343358395,
+        "decoy_links": 0,
+        "passes": true
+      }
+    }
+  },
+  "paired_resampling": {
+    "draws": 2000,
+    "verified": {
+      "precision": [
+        1.0,
+        1.0
+      ],
+      "recall": [
+        0.9920833333333333,
+        0.9975
+      ],
+      "f1": [
+        0.9960259359966535,
+        0.9987484355444305
+      ]
+    },
+    "verified_minus_method_f1": {
+      "one_way": [
+        0.16786653843946187,
+        0.20304022699489332
+      ],
+      "selected": [
+        0.5889684670707437,
+        0.6262641400622608
+      ]
+    }
+  },
+  "regimes": {
+    "crossing": {
+      "clips": 48,
+      "positives": 480,
+      "methods": {
+        "one_way": {
+          "count": 525,
+          "tp": 454,
+          "fp": 71,
+          "fn": 26,
+          "precision": 0.8647619047619047,
+          "recall": 0.9458333333333333,
+          "f1": 0.9034825870646767,
+          "decoy_links": 45,
+          "passes": false
+        },
+        "selected": {
+          "count": 236,
+          "tp": 142,
+          "fp": 94,
+          "fn": 338,
+          "precision": 0.6016949152542372,
+          "recall": 0.29583333333333334,
+          "f1": 0.39664804469273746,
+          "decoy_links": 39,
+          "passes": false
+        },
+        "verified": {
+          "count": 474,
+          "tp": 474,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.9875,
+          "f1": 0.9937106918238994,
+          "decoy_links": 0,
+          "passes": true
+        }
+      }
+    },
+    "moving_camera": {
+      "clips": 48,
+      "positives": 480,
+      "methods": {
+        "one_way": {
+          "count": 522,
+          "tp": 426,
+          "fp": 96,
+          "fn": 54,
+          "precision": 0.8160919540229885,
+          "recall": 0.8875,
+          "f1": 0.8502994011976048,
+          "decoy_links": 42,
+          "passes": false
+        },
+        "selected": {
+          "count": 230,
+          "tp": 127,
+          "fp": 103,
+          "fn": 353,
+          "precision": 0.5521739130434783,
+          "recall": 0.26458333333333334,
+          "f1": 0.35774647887323946,
+          "decoy_links": 39,
+          "passes": false
+        },
+        "verified": {
+          "count": 477,
+          "tp": 477,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.99375,
+          "f1": 0.9968652037617555,
+          "decoy_links": 0,
+          "passes": true
+        }
+      }
+    },
+    "long_gap": {
+      "clips": 48,
+      "positives": 480,
+      "methods": {
+        "one_way": {
+          "count": 528,
+          "tp": 462,
+          "fp": 66,
+          "fn": 18,
+          "precision": 0.875,
+          "recall": 0.9625,
+          "f1": 0.9166666666666666,
+          "decoy_links": 48,
+          "passes": false
+        },
+        "selected": {
+          "count": 214,
+          "tp": 151,
+          "fp": 63,
+          "fn": 329,
+          "precision": 0.705607476635514,
+          "recall": 0.3145833333333333,
+          "f1": 0.43515850144092216,
+          "decoy_links": 44,
+          "passes": false
+        },
+        "verified": {
+          "count": 477,
+          "tp": 477,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.99375,
+          "f1": 0.9968652037617555,
+          "decoy_links": 0,
+          "passes": true
+        }
+      }
+    },
+    "similar_kits": {
+      "clips": 48,
+      "positives": 480,
+      "methods": {
+        "one_way": {
+          "count": 522,
+          "tp": 424,
+          "fp": 98,
+          "fn": 56,
+          "precision": 0.8122605363984674,
+          "recall": 0.8833333333333333,
+          "f1": 0.846307385229541,
+          "decoy_links": 44,
+          "passes": false
+        },
+        "selected": {
+          "count": 229,
+          "tp": 118,
+          "fp": 111,
+          "fn": 362,
+          "precision": 0.5152838427947598,
+          "recall": 0.24583333333333332,
+          "f1": 0.3328631875881523,
+          "decoy_links": 44,
+          "passes": false
+        },
+        "verified": {
+          "count": 480,
+          "tp": 480,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "decoy_links": 0,
+          "passes": true
+        }
+      }
+    },
+    "combined": {
+      "clips": 48,
+      "positives": 480,
+      "methods": {
+        "one_way": {
+          "count": 406,
+          "tp": 224,
+          "fp": 182,
+          "fn": 256,
+          "precision": 0.5517241379310345,
+          "recall": 0.4666666666666667,
+          "f1": 0.5056433408577878,
+          "decoy_links": 38,
+          "passes": false
+        },
+        "selected": {
+          "count": 234,
+          "tp": 153,
+          "fp": 81,
+          "fn": 327,
+          "precision": 0.6538461538461539,
+          "recall": 0.31875,
+          "f1": 0.42857142857142855,
+          "decoy_links": 48,
+          "passes": false
+        },
+        "verified": {
+          "count": 480,
+          "tp": 480,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "decoy_links": 0,
+          "passes": true
+        }
+      }
+    }
+  }
+}

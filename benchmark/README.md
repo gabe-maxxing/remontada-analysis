@@ -2,6 +2,8 @@
 
 [Preprint](../paper/identity.pdf) · [Kaoly ranker](../src/remontada/identity.kao) · [Frozen weights](../src/remontada/weights.json) · [Training results](train.json) · [Validation results](val.json)
 
+**v0.4 update** · [Compare the 11 benchmark reports](SUITE.md), including the high-precision selection, eight tracker configurations, review effort, robustness checks and synthetic crossings. The original paper and the experiments below retain their published definitions.
+
 A tracker can give one player several IDs or keep one ID while switching from one player to another. This study asks two questions. Can we rank tracks by how consistently they follow one person? Can we suggest which track picks up where another ends?
 
 **On 15 held-out football clips**, at 80% observation coverage, the learned ranking reduced the share of observations assigned to a track’s minority identities from **6.82% to 4.25%**. The learned continuation score reached **86.20% F1**, compared with **81.42%** for forward motion alone. These results come from a controlled replay of [SportsMOT](https://github.com/MCG-NJU/SportsMOT) annotations through ByteTrack. They describe this replay protocol.

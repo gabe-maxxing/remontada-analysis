@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para Leo · The final 46 notes</title>
+<meta name="description" content="Listen to the closing bars of Messi’s 97-pass tribute. Download the vertical input master and copy the finishing prompt for Compound.">
+<style>
+*{box-sizing:border-box}html{background:#09162a;color:#fcf1d9;font:16px/1.5 system-ui,sans-serif}
+body{max-width:1120px;padding:0 5vw;margin:auto}a{color:#fbd88c;text-underline-offset:.2em}
+header,footer,.actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:21px 0;border-bottom:1px solid #344660;font-size:.9rem}
+header a{color:inherit;text-decoration:none}header strong{display:flex;align-items:center;gap:12px;letter-spacing:.083em}
+header strong:before{content:"";height:24px;width:22px;background:linear-gradient(to right,#3663ff 50%,#da3357 50%)}
+main{display:grid;grid-template-columns:minmax(265px,.79fr) minmax(0,1.21fr);gap:clamp(28px,6vw,86px);align-items:center;margin:clamp(26px,5vw,60px) auto}
+figure{margin:0}video{display:block;width:100%;aspect-ratio:9/16;border-radius:8px;background:#fcf1d9}
+figcaption,footer,small{color:#c3cee0;font-size:.88rem}figcaption{text-align:center;margin-top:12px}
+h1{font:italic clamp(3.2rem,7.3vw,6.1rem)/1 Georgia,serif;letter-spacing:-.05em;margin:10px 0 16px}
+h2{font-size:1.16rem;margin:26px 0 8px}p{margin:0 0 18px;color:#d9e2f1}
+.eyebrow{color:#95e6ce;font:600 .91rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
+.button{display:inline-block;background:#ffcf74;color:#0b182d;border-radius:7px;padding:11px 17px;font:650 1rem/1.4 system-ui,sans-serif;border:0;text-decoration:none;cursor:pointer}
+.button:hover{background:#fcf1d9}a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #95e6ce;outline-offset:3px}
+textarea{width:100%;display:block;padding:14px 16px;border:1px solid #425879;background:#10213c;border-radius:8px;color:#fcf1d9;font:1rem/1.52 system-ui,sans-serif;resize:vertical;min-height:10em}
+.actions{justify-content:flex-start;margin:14px 0 8px}.actions .button{background:#95e6ce}
+#response{color:#95e6ce;display:block;min-height:1.6em}
+footer{border:0;border-top:1px solid #344660;padding-bottom:32px}
+@media(max-width:720px){body{max-width:530px}main{display:flex;flex-direction:column;align-items:stretch}figure{max-width:min(100%,36vh);margin:auto}header{font-size:.8rem}h1{font-size:3.5rem}}
+</style></head>
+<body>
+<header><a href="https://para-leo-remontada.lithenoodle8.chatgpt.site/"><strong>REMONTADA ANALYSIS</strong></a><a href="https://github.com/gabe-maxxing/remontada-analysis/blob/main/tools/compound.kao">Kaoly (.kao) ↗</a></header>
+<main>
+<figure><video src="para-leo-vertical.mp4" controls playsinline preload="metadata" poster="preview.jpg" aria-label="Messi's Wembley passes 52 through 97 set to music. No speech."></video><figcaption>Wembley · 28 May 2011 · Passes 52–97</figcaption></figure>
+<section>
+<span class="eyebrow">The final 46 notes &nbsp; / &nbsp; 20.5 s</span>
+<h1 lang="es">Para Leo</h1>
+<p>Each completed pass plays a note. Each teammate has a voice. Put on headphones and listen for the ball moving from left to right.</p>
+<h2>1 &nbsp; Get the vertical cut</h2>
+<p>I prepared this input in Kaoly with Pillow and FFmpeg. The final edit in Compound is still pending.</p>
+<a class="button" download href="para-leo-vertical.mp4">Download MP4 ↓</a> &nbsp; <small>1080 × 1920 · 30 fps</small>
+<h2><label for="prompt">2 &nbsp; Finish in Compound</label></h2>
+<p>Import the MP4 into <a href="https://compound.mov/">Compound</a> on your Mac, paste this prompt and check the ending before export.</p>
+<textarea id="prompt" readonly rows="8">Finish para-leo-vertical.mp4 as a 9:16 tribute to Leo Messi in the style of a printed record sleeve. Warm the paper slightly, add a faint print texture to the blank margins and keep the navy disc crisp. Preserve all 615 frames in order, the pass colours, names, credits and original stereo mix in sync. Hold the existing “Gràcies, Leo.” ending. Add no footage, captions, logos, voice or music. Export 20.5 seconds at 1080 × 1920, 30 fps, H.264 with stereo AAC.</textarea>
+<div class="actions"><button class="button" id="copy" type="button">Copy prompt</button><a download href="prompt.txt">Download text</a></div>
+<small role="status" id="response"></small>
+</section>
+</main>
+<footer><span>Editing workflow inspired by <a href="https://compound.mov/">Compound</a>.</span><a href="https://github.com/hudl/open-data">StatsBomb Open Data</a><a href="https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/">Explore the ID study ↗</a></footer>
+<script>
+document.getElementById('copy').onclick=async()=>{
+ const prompt=document.getElementById('prompt'), response=document.getElementById('response');
+ try {
+  await navigator.clipboard.writeText(prompt.value);
+  response.textContent='Copied. Paste into Compound on your Mac.';
+ } catch {
+  prompt.focus();
+  prompt.select();
+  response.textContent='Text selected. Press ⌘C or choose Copy.';
+ }
+};
+</script>
+</body></html>
