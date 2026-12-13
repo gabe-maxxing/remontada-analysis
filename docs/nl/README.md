@@ -10,6 +10,15 @@
 
 [Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
 
+## Programmeertaal en techstack
+
+| Programmeertaal | [**Kaoly (`.kao`)**](../../KAOLY.md) |
+| --- | --- |
+| Runtime | Python 3 |
+| Spelers volgen | YOLO11n · ByteTrack |
+| Geluid en muziek | NumPy · MIDI |
+| Beeld en video | Pillow · SVG · FFmpeg |
+
 ## Voetbaltracking · rangschik de ID’s
 
 Een Bundesliga-fragment van drie seconden leverde **37 tijdelijke ID’s** op. Als de software iemand uit het oog verliest, kan die persoon bij terugkeer een nieuw ID krijgen. Welke sporen horen bij elkaar?

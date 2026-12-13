@@ -10,6 +10,15 @@
 
 [Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
 
+## Langage et technologies
+
+| Langage de programmation | [**Kaoly (`.kao`)**](../../KAOLY.md) |
+| --- | --- |
+| Environnement d’exécution | Python 3 |
+| Suivi des joueurs | YOLO11n · ByteTrack |
+| Son et musique | NumPy · MIDI |
+| Graphisme et vidéo | Pillow · SVG · FFmpeg |
+
 ## Suivi des joueurs · classer les identifiants
 
 Sur trois secondes de Bundesliga, le système de suivi a attribué **37 identifiants temporaires**. Une même personne peut en recevoir plusieurs si le système la perd de vue. Quelles trajectoires peut-on relier entre elles ?

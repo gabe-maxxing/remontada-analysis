@@ -10,6 +10,15 @@
 
 [Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
 
+## Language & tech stack
+
+| Source language | [**Kaoly (`.kao`)**](KAOLY.md) |
+| --- | --- |
+| Runtime | Python 3 |
+| Player tracking | YOLO11n · ByteTrack |
+| Sound and music | NumPy · MIDI |
+| Artwork and video | Pillow · SVG · FFmpeg |
+
 ## Football tracking · rank the IDs
 
 A three-second Bundesliga clip produced **37 temporary IDs**. One person can pick up several IDs when the tracker loses sight of them. Which paths belong together?

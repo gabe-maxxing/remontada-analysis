@@ -10,6 +10,15 @@
 
 [Escolta Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descarrega la versió 0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Guia de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
 
+## Llenguatge i tecnologies
+
+| Llenguatge de programació | [**Kaoly (`.kao`)**](../../KAOLY.md) |
+| --- | --- |
+| Entorn d’execució | Python 3 |
+| Seguiment de jugadors | YOLO11n · ByteTrack |
+| So i música | NumPy · MIDI |
+| Gràfics i vídeo | Pillow · SVG · FFmpeg |
+
 ## Seguiment de futbolistes · com ordenar els identificadors
 
 En tres segons de vídeo de la Bundesliga, el sistema va assignar **37 identificadors temporals**. Si perd de vista algú, li pot assignar un altre ID quan reapareix. Quines trajectòries corresponen a la mateixa persona?

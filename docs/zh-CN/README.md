@@ -10,6 +10,15 @@
 
 [聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
 
+## 编程语言与技术栈
+
+| 编程语言 | [**Kaoly (`.kao`)**](../../KAOLY.md) |
+| --- | --- |
+| 运行环境 | Python 3 |
+| 球员跟踪 | YOLO11n · ByteTrack |
+| 声音与音乐 | NumPy · MIDI |
+| 图形与视频 | Pillow · SVG · FFmpeg |
+
 ## 足球跟踪 · 给 ID 排序
 
 一段仅三秒的德甲比赛视频产生了 **37 个临时 ID**。系统跟丢一名球员后，可能会给同一个人分配多个 ID。哪些轨迹属于同一个人？
