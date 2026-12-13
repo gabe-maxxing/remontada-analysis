@@ -44,6 +44,9 @@ matches = [load_match(69299),load_match(18236)]
 assert [len(game) for game in matches] == [5,4]
 logo = base64.b64encode(Path('assets/statsbomb.png').read_bytes()).decode('ascii')
 template = Path('assets/board.template.html').read_text(encoding='utf-8')
+credit = json.loads(Path('src/remontada/credit.json').read_text(encoding='utf-8'))
+for key,value in credit.items():
+    template = template.replace('@@CREDIT_'+key.upper()+'@@',html.escape(value))
 payload = json.dumps(matches).replace('<',r'\u003c')
 Path('Barca.html').write_text(template.replace('LOGOB64',logo).replace('DATASET',payload),encoding='utf-8')
 print('Barca.html • 2 wedstrijden, 9 goals')

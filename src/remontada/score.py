@@ -119,7 +119,7 @@ def _vlq(n):
     return bytes(data)
 
 
-def write_midi(path, notes, *, bpm=100):
+def write_midi(path, notes, *, bpm=100, comment=None):
     """Single-track standard MIDI file. Each receiver gets a pitched GM channel."""
     from pathlib import Path
     from struct import pack
@@ -131,6 +131,9 @@ def write_midi(path, notes, *, bpm=100):
     division=480
     tempo=round(60000000/bpm)
     track=bytearray(b'\x00\xff\x51\x03'+tempo.to_bytes(3,'big'))
+    if comment:
+        message=comment.encode('latin-1')
+        track.extend(b'\x00\xff\x01'+_vlq(len(message))+message)
     for i,channel in enumerate(channels.values()):
         program=[12,11,0,10,24,46,8,14,9,4,25,26,47,45,7][i]
         track.extend([0,192+channel,program])

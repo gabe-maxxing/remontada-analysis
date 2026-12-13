@@ -17,6 +17,8 @@ hits = Counter(p['id'] for f in frames for p in f['people'])
 assert counts==[6,10,13,13] and len(hits)==37 and len(frames)==75
 assert round(carry['duration'],2)==3.79 and sum(i<=10 for i in hits.values())==9
 
+credit = json.loads(Path('src/remontada/credit.json').read_text(encoding='utf-8'))
+line_credit = credit['role']+' '+credit['name']
 path = Path(os.getenv('FONT_DIR','/usr/share/fonts/truetype/open-sans'))
 for face,style in [('H','CondBold'),('B','Bold'),('R','Regular'),('X','ExtraBold')]:
     pdfmetrics.registerFont(TTFont(face,str(path/f'OpenSans-{style}.ttf')))
@@ -80,8 +82,8 @@ def finish(kind='data',bg=navy,fg=paper):
         link(uefa,425,831,255,48)
     else:
         text(42,861,'GABRIEL VAN LANGENHOVE',13,'B',fg)
-        text(678,861,'GITHUB   /   GABE-MAXXING',13,'B',fg,True)
-        link(repo,405,830,273,50)
+        text(678,861,line_credit,17,'B',blue,True)
+        link(credit['url'],314,831,364,48)
     c.showPage()
 
 def arrow(a,b,col,width):

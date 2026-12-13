@@ -12,6 +12,10 @@ from .score import score,render_audio,write_wav,write_midi
 from .media import soundtrack,encode,contact_sheet
 from .scene import Scene
 
+CREDIT=json.loads(Path(__file__).with_name('credit.json').read_text(encoding='utf-8'))
+CREDIT_LINE=CREDIT['role']+' '+CREDIT['name']
+CREDIT_NOTE=CREDIT_LINE+' · '+CREDIT['url']
+
 PAPER='#FCF1D9'
 INK='#101F3A'
 RED='#A71F48'
@@ -43,7 +47,8 @@ define credit(s,logo):
     s.line(58,1261,1022,1261,INK,2)
     s.rect(58,1280,200,46,'white',5).bitmap(68,1288,180,29,logo)
     label(s,282,1311,'OPEN DATA',19,SLATE,MONO)
-    label(s,1022,1311,'GABRIEL VAN LANGENHOVE    /    KAOLY',20,INK,MONO,'end')
+    label(s,1022,1292,'GABRIEL VAN LANGENHOVE    /    KAOLY',18,SLATE,MONO,'end')
+    label(s,1022,1326,CREDIT_LINE,26,INK,BOLD,'end')
 
 
 define header(s,side,place):
@@ -172,19 +177,20 @@ define tribute(data, logo, out, *, video=True):
         scene.save(out/(stem+'.svg'))
         scene.image(2).resize((1080,1350),Image.Resampling.LANCZOS).save(out/(stem+'.png'))
     audio=render_audio(notes)
-    write_midi(out/"para-leo.mid",notes)
+    write_midi(out/"para-leo.mid",notes,comment=CREDIT_NOTE)
     with TemporaryDirectory() as work:
         wav=Path(work)/'music.wav'
         write_wav(wav,audio)
         mp3=out/'para-leo.mp3'
         subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',str(wav),'-c:a','libmp3lame','-b:a','192k',
-                        '-metadata','title=Para Leo','-metadata','artist=Gabriel Van Langenhove',str(mp3)],check=True)
+                        '-metadata','title=Para Leo','-metadata','artist=Gabriel Van Langenhove',
+                        '-metadata','comment='+CREDIT_NOTE,str(mp3)],check=True)
         if video:
             silent=Path(work)/'silent.mp4'
             fps=30
             with Image.open(out/'para-leo.png') as still:
                 encode(frames_for(notes,still.convert('RGB'),len(audio)/44100,fps),silent,fps=fps)
-            soundtrack(silent,wav,out/'para-leo.mp4',overwrite=True)
+            soundtrack(silent,wav,out/'para-leo.mp4',overwrite=True,comment=CREDIT_NOTE)
             contact_sheet(out/'para-leo.mp4').save(out/'review.jpg',quality=92)
     make_player(out,notes)
     return out
@@ -194,6 +200,8 @@ define make_player(out,notes):
     def uri(file,mime):
         return 'data:'+mime+';base64,'+base64.b64encode((out/file).read_bytes()).decode('ascii')
     template=Path(__file__).with_name('player.html').read_text(encoding='utf-8')
+    for key,value in CREDIT.items():
+        template=template.replace('@@CREDIT_'+key.upper()+'@@',value)
     data=json.dumps([[n.time,n.recipient,n.voice] for n in notes]).replace('<',r'\u003c')
     template=template.replace('@@NOTES@@',data).replace('@@AUDIO@@',uri('para-leo.mp3','audio/mpeg'))
     template=template.replace('@@FRONT@@',uri('para-leo.png','image/png')).replace('@@BACK@@',uri('antes-del-gol.png','image/png'))

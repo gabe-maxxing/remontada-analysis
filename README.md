@@ -1,6 +1,8 @@
 # Remontada Analysis
 
-**[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site)** · [Python library](LIBRARY.md) · [Download MP4, MP3, MIDI and artwork](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.1.0) · [Wembley research](WEMBLEY.md)
+**[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site)** · [Python library](LIBRARY.md) · [Download MP4, MP3, MIDI and artwork](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.1.1) · [Wembley research](WEMBLEY.md)
+
+Editing workflow inspired by [Compound](https://compound.mov/).
 
 **Leo, vos jugás. Yo lo escucho así.** Each of Messi’s 97 completed passes at Wembley becomes a note. Eleven teammates give the melody eleven different sounds. The flip side shows two left-footed assists for David Villa in the 5–0 Clásico.
 

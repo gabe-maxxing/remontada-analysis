@@ -1,6 +1,8 @@
 # Para Leo
 
-[Escuchar el homenaje](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar el disco y las dos láminas](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.1.0)
+[Escuchar el homenaje](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar el disco y las dos láminas](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.1.1)
+
+Editing workflow inspired by [Compound](https://compound.mov/).
 
 Leo, podría haber empezado por tu gol en Wembley. Elegí los 97 pases que completaste porque quería escuchar lo que hiciste con tus compañeros.
 

@@ -2,6 +2,8 @@
 
 FC Barcelona beat Manchester United 3–1 at Wembley in the [2011 Champions League final](https://www.uefa.com/uefachampionsleague/match/2003352--barcelona-vs-man-utd/). Xavi carried the ball for **3.79 seconds** before the assist. Pedro scored **1.96 seconds** after the pass started. How much of Pedro’s off-ball movement can we establish from that record?
 
+Editing workflow inspired by [Compound](https://compound.mov/).
+
 [Read the five-page case study](Wembley.pdf) · [See the tracking test](Short-tracks.pdf)
 
 ## Reproduce the result

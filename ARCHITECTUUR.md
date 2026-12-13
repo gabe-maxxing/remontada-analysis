@@ -42,6 +42,12 @@ flowchart TB
 | OpenCV en NumPy | Beelden lezen, camerabeweging schatten, coördinaten omrekenen en sporen tekenen. |
 | FFmpeg en libx264 | De gemarkeerde beelden als stille H.264-video opslaan. |
 
+## Montage en bronvermelding
+
+Editing workflow inspired by [Compound](https://compound.mov/).
+
+De naam, rol en link staan in [credit.json](src/remontada/credit.json). Het tactiekbord, de pdf’s en de speler lezen dezelfde vermelding bij het genereren. De code van [Para Leo](src/remontada/tribute.kao) tekent de credit op de hoezen en voegt ze toe aan de metadata van MP3, MP4 en MIDI. FFmpeg verzorgt de montage en export. De algemene Python-library schrijft deze credit alleen mee als de aanroeper ze opgeeft.
+
 ## Uitvoering
 
 De `.kao`-bestanden bevatten de analysecode. De map `generated/` bevat de overeenkomstige compileruitvoer. Elke stap is een lokaal proces. Er is geen database, webserver of online inferentie vereist. Alleen het ophalen van data, pakketten en modelgewichten vereist netwerktoegang. `check.kao` test de gegenereerde rapporten en de meegeleverde voorbeeldmetingen.

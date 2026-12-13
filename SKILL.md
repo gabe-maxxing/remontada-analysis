@@ -5,7 +5,9 @@ description: Analyseer voetbalfragmenten en reconstrueer aanvallen met Kaoly, vi
 
 # Remontada Analysis
 
-Uitbreiding op compound-jiu-jitsu (tracking, momentselectie), compound-editorial (broncontrole) en compound-viral-grappling (accent op de beslissende actie).
+Editing workflow inspired by [Compound](https://compound.mov/).
+
+Gebruik de vaste vermelding uit `src/remontada/credit.json` op montagewerk voor dit project. Link naar de officiële website waar het formaat dit toelaat. De selectie van momenten, broncontrole en aandacht voor het beslissende moment komen uit de jiu-jitsuvaardigheden.
 
 1. Noteer bron, gebruiksrechten, wedstrijd, speelrichting en camerawissels. Houd de wedstrijdklok, videoseconden en montagetijd apart.
 2. Selecteer de beslissende pass en bekijk ook de voorafgaande balactie. Kies een punt voor een positie, een lijn voor een gemeten pass of een kort spoor voor zichtbare verplaatsing. Beschrijf alleen controleerbare observaties.

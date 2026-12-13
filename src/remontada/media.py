@@ -146,7 +146,7 @@ def contact_sheet(path, *, count=6, columns=3, width=240):
     return sheet
 
 
-def soundtrack(video, audio, path, *, overwrite=False):
+def soundtrack(video, audio, path, *, overwrite=False, comment=None):
     """Attach local audio to MP4 without recompressing video. Trim or pad to picture."""
     dest = Path(path).absolute()
     if dest.suffix.lower() != '.mp4' or '://' in str(path):
@@ -157,10 +157,11 @@ def soundtrack(video, audio, path, *, overwrite=False):
     dest.parent.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=dest.parent) as tmp:
         target = Path(tmp)/'mix.mp4'
+        tags = [] if comment is None else ['-metadata','comment='+comment]
         _read('ffmpeg','-nostdin','-v','error','-protocol_whitelist','file','-i',_local(video),
               '-protocol_whitelist','file','-i',_local(audio),'-map','0:v:0','-map','1:a:0',
               '-c:v','copy','-c:a','aac','-b:a','192k','-af','apad','-t',str(original['duration']),
-              '-movflags','+faststart',str(target))
+              *tags,'-movflags','+faststart',str(target))
         info = probe(target)
         if not original['frames_estimated'] and info['frames']!=original['frames']:
             raise RuntimeError('Frame count changed during mux')

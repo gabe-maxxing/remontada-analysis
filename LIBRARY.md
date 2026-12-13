@@ -1,8 +1,10 @@
 # Remontada for Python
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.1.0)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.1.1)
 
 Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
+
+Editing workflow inspired by [Compound](https://compound.mov/).
 
 ## Install
 
@@ -70,4 +72,4 @@ The tribute command expects the match files under `data/events` and the logo und
 
 Edit the Kaoly sources in `src/remontada` and `tests`. Rebuild each changed file with Kaoly 1.2.0, for example `kaoly build src/remontada/score.kao -o /tmp/score.py`, inspect the diff and replace its generated sibling. The static player template uses HTML, CSS and JavaScript. No private compiler or skill source is distributed.
 
-The media workflow draws on the author's Compound editorial and jiu-jitsu review practices and [Kaoly Cluster Atlas](https://github.com/gabe-maxxing/kaoly-cluster-atlas). The tracks, artwork and diagrams are independent fan analyses of [StatsBomb Open Data](https://github.com/hudl/open-data), matches 18236 and 69299. Keep them non-commercial and retain the credit. No club, player or UEFA endorsement is implied.
+The review process grew out of the author’s jiu-jitsu editing skills. The export checks also draw on [Kaoly Cluster Atlas](https://github.com/gabe-maxxing/kaoly-cluster-atlas). Kaoly and FFmpeg generate the tribute locally. The tracks, artwork and diagrams are independent fan analyses of [StatsBomb Open Data](https://github.com/hudl/open-data), matches 18236 and 69299. Keep them non-commercial and retain the credit. No club, player or UEFA endorsement is implied.
