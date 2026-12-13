@@ -1,8 +1,10 @@
-# Remontada Analysis · Kaoly (.kao)
+# Kaoly (.kao) · Remontada Analysis
 
 [![Built in Kaoly](../../assets/kaoly.svg)](../../KAOLY.md)
 
 [English](../../README.md) · [Español](../es/README.md) · [Català](../ca/README.md) · [简体中文](../zh-CN/README.md) · [Français](../fr/README.md) · [Nederlands](README.md)
+
+> Ik ben Gabriel. Ik heb dit project gebouwd in **Kaoly**, mijn eigen programmeertaal. **Wil je .kao proberen?** [Vertel me wat je ermee zou maken](https://github.com/gabe-maxxing/remontada-analysis/issues/new?title=I%27d%20like%20to%20try%20Kaoly&body=I%27d%20use%20Kaoly%20for%20). Eén zin is genoeg.
 
 *Cada passada, una nota.* Luister naar Messi’s 97 geslaagde passes op Wembley, volg de aanval die Villa vrijspeelde voor de 4–0 of bekijk wat er gebeurt wanneer de trackingsoftware een speler uit het oog verliest.
 

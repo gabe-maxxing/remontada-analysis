@@ -1,8 +1,10 @@
-# Remontada Analysis · Kaoly (.kao)
+# Kaoly (.kao) · Remontada Analysis
 
 [![使用 Kaoly 编写](../../assets/kaoly.svg)](../../KAOLY.md)
 
 [English](../../README.md) · [Español](../es/README.md) · [Català](../ca/README.md) · [简体中文](README.md) · [Français](../fr/README.md) · [Nederlands](../nl/README.md)
+
+> 我是 Gabriel。我用自己设计的编程语言 **Kaoly** 做了这个项目。 **想试试 .kao 吗？**[告诉我你想用它做什么](https://github.com/gabe-maxxing/remontada-analysis/issues/new?title=I%27d%20like%20to%20try%20Kaoly&body=I%27d%20use%20Kaoly%20for%20)。一句话就够了。
 
 *Cada passada, una nota.* 每一次传球，都是一个音符。听听梅西在温布利球场的 97 次成功传球，重温比利亚将比分改写为 4–0 的那次进攻，或者看看跟踪系统跟丢球员后会发生什么。
 

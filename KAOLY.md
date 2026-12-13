@@ -4,7 +4,9 @@
 
 [Home](README.md) · [Source](src/remontada/) · [Python library](LIBRARY.md) · [Tracking benchmark](benchmark/README.md)
 
-Gabriel Van Langenhove created **Kaoly**. A `.kao` file can describe how to follow a pass, draw its path and turn its destination into a note. Kaoly 1.2.0 compiles that source to Python. The compiler is private. This repository ships both the source and its runnable Python output.
+Gabriel Van Langenhove created **Kaoly**. A `.kao` file can describe how to follow a pass, draw its path and turn its destination into a note.
+
+**Want to try Kaoly in your own project?** [Tell Gabriel what you’d build](https://github.com/gabe-maxxing/remontada-analysis/issues/new?title=I%27d%20like%20to%20try%20Kaoly&body=I%27d%20use%20Kaoly%20for%20). One sentence is enough. The compiler is private. You can already run the football examples using the Python builds included here.
 
 ## Read your first program
 

@@ -1,8 +1,10 @@
-# Remontada Analysis · Kaoly (.kao)
+# Kaoly (.kao) · Remontada Analysis
 
 [![Desenvolupat en Kaoly](../../assets/kaoly.svg)](../../KAOLY.md)
 
 [English](../../README.md) · [Español](../es/README.md) · [Català](README.md) · [简体中文](../zh-CN/README.md) · [Français](../fr/README.md) · [Nederlands](../nl/README.md)
+
+> Soc en Gabriel. He creat aquest projecte amb **Kaoly**, el meu propi llenguatge de programació. **Vols provar .kao?** [Explica’m què hi faries](https://github.com/gabe-maxxing/remontada-analysis/issues/new?title=I%27d%20like%20to%20try%20Kaoly&body=I%27d%20use%20Kaoly%20for%20). Amb una frase n’hi ha prou.
 
 *Cada passada, una nota.* Escolta les 97 passades que Messi va completar a Wembley, ressegueix la jugada que va deixar Villa sol davant del porter en el 4–0 o descobreix què passa quan un sistema de seguiment perd de vista un jugador.
 
