@@ -1,0 +1,140 @@
+# Remontada Analysis · Kaoly (.kao)
+
+[![Écrit en Kaoly](../../assets/kaoly.svg)](../../KAOLY.md)
+
+[English](../../README.md) · [Español](../es/README.md) · [Català](../ca/README.md) · [简体中文](../zh-CN/README.md) · [Français](README.md) · [Nederlands](../nl/README.md)
+
+*Cada passada, una nota.* Chaque passe, une note. Écoutez les 97 passes réussies de Messi à Wembley, revivez l’action qui a permis à Villa de marquer le quatrième but ou découvrez ce qui se passe quand un système de suivi perd un joueur de vue.
+
+[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
+
+## Suivi des joueurs · classer les identifiants
+
+Sur trois secondes de Bundesliga, le système de suivi a attribué **37 identifiants temporaires**. Une même personne peut en recevoir plusieurs si le système la perd de vue. Quelles trajectoires peut-on relier entre elles ?
+
+**[Explorer les 37 identifiants en ligne](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
+
+[Téléchargez l’exemple interactif](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html) et ouvrez `ids.html` sur votre ordinateur. Choisissez un identifiant, avancez image par image et comparez la trajectoire à celle que propose le système. Le classement aide à choisir les cas à examiner. Chaque rapprochement reste une hypothèse sur deux trajectoires. Il ne permet pas d’identifier le joueur.
+
+Pour obtenir le classement en **Kaoly** (`.kao`), utilisez ce code.
+
+```kao
+from remontada import rank_ids
+import json
+from pathlib import Path
+let report = json.loads(Path('examples/tracks.json').read_text())
+let result = rank_ids(report)
+show(result['tracks'][0])
+```
+
+Depuis une copie locale du dépôt, utilisez Python 3.10 ou une version ultérieure dans un environnement virtuel. Le compilateur Kaoly est privé. Le paquet contient les sources originales et le code Python généré. Les commandes suivantes fonctionnent donc sans le compilateur.
+
+```sh
+python -m pip install .
+remontada rank examples/tracks.json --out my-ranking.json
+```
+
+Comparez le résultat avec [le classement fourni](../../examples/ranking.json). Le **test de référence sur SportsMOT** constitue une expérience distincte. On soumet à ByteTrack les cadres annotés qui délimitent les joueurs, après en avoir supprimé certains et décalé d’autres. L’expérience utilise 15 séquences de football pour l’entraînement et 15 pour la validation. Elle mesure le comportement du classement face à des erreurs contrôlées. Dans l’exemple aux 37 identifiants, aucune annotation vérifiée ne permet de savoir qui est qui.
+
+À **80 % des observations conservées**, la part des observations appartenant à une autre personne que la personne majoritaire de chaque ID est passée de **6,82 % à 4,25 %** par rapport au classement par durée. Sur les 775 raccords proposés, 653 étaient corrects et 122 erronés.
+
+[Code source du classement](../../src/remontada/identity.kao) · [Prépublication en anglais](../../paper/identity.pdf) · [Reproduire le test](../../benchmark/README.md) · [SportsMOT, par Cui et ses collègues](https://github.com/MCG-NJU/SportsMOT) (CC BY-NC 4.0)
+
+## Para Leo · 97 passes, 97 notes
+
+À Wembley en 2011, onze coéquipiers ont reçu des passes de Messi. Chacun a son propre timbre dans la partition. La seconde illustration retrace les deux passes décisives du pied gauche de Messi à David Villa lors du Clásico remporté 5–0.
+
+<img width="20%" alt="Messi brandit son maillot numéro 10 le 23 avril 2017." src="https://github.com/user-attachments/assets/92e1fbe9-ebe8-411e-9b68-d05df38dee4d" />
+<a href="https://para-leo-remontada.lithenoodle8.chatgpt.site"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="Para Leo, un disque où 97 marques de couleur représentent les passes réussies de Messi."></a>
+<a href="../../examples/para-leo/antes-del-gol.svg"><img width="38%" src="../../examples/para-leo/antes-del-gol.png" alt="Deux passes de Messi à Villa lors du Clásico de 2010."></a>
+
+[Dédicace en espagnol](../../examples/para-leo/) · [Étude du match de Wembley](../../WEMBLEY.md) · [MP4, MP3, MIDI et illustrations](../../downloads/README.md) · [Sources en Kaoly](../../src/remontada/)
+
+Editing workflow inspired by [Compound](https://compound.mov/).
+
+### Dessiner une passe en Python
+
+Après l’installation, dessinez une scène et exportez-la aux formats SVG et PNG.
+
+```python
+from remontada import Scene
+
+scene = Scene(600, 400, '#101f3a')
+scene.line(60, 315, 500, 94, '#ffcc67', 7).circle(60, 315, 14, '#8ce1cc')
+scene.text(42, 72, 'La zurda del 10', 34, '#fcf1d9')
+scene.save('pass.svg').save('pass.png', scale=2)
+```
+
+Le [guide de la bibliothèque](../../LIBRARY.md) propose des exemples avec Pillow et FFmpeg, ainsi que des exemples musicaux.
+
+## Explorer les matchs
+
+| Barcelone 5–0 Real Madrid · quatrième but | Suivi vidéo · séquence distincte de Bundesliga |
+| --- | --- |
+| ![Dernière passe de Messi à Villa en doré](../../examples/goal-4.png) | ![Positions estimées des pieds et courtes trajectoires sur le terrain](../../examples/pitch.png) |
+| [1–0](../../examples/goal-1.png) · [2–0](../../examples/goal-2.png) · [3–0](../../examples/goal-3.png) · [4–0](../../examples/goal-4.png) · [5–0](../../examples/goal-5.png) | [Observations](../../examples/tracks.json) · [Points de calibrage](../../sample.json) |
+
+[Architecture et technologies](../../ARCHITECTUUR.md) · [Guide d’analyse du football](../../SKILL.md) · [Suivi vidéo](../../trace.kao) · [Analyse des matchs](../../barca.kao)
+
+### Commencer par le plan du terrain
+
+Exécutez ces commandes à la racine du dépôt. Pour le plan du terrain et le tableau tactique, seule la bibliothèque Pillow s’ajoute à la bibliothèque standard de Python. Les tests ont été réalisés sous Linux avec Python 3.12 et la police DejaVu Sans Bold, disponible dans le paquet `fonts-dejavu-core` sous Debian et Ubuntu.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install Pillow==13.0.0
+python generated/map.py
+```
+
+Ouvrez `pitch.png`. Pour examiner une autre des 75 images de l’exemple, essayez `FRAME=39 python generated/map.py`.
+
+### Tableau tactique du Barça
+
+Lisez les [conditions de StatsBomb](https://github.com/hudl/open-data/blob/master/LICENSE.pdf) avant de récupérer les données. Le script de téléchargement vérifie quatre empreintes SHA-256 et s’arrête en cas de divergence.
+
+```sh
+python generated/data.py
+python generated/barca.py
+python generated/board.py
+python generated/check.py
+```
+
+Ouvrez le fichier local `Barca.html` dans un navigateur. Choisissez le Clásico de 2010 ou la finale de la Ligue des champions de 2011. Déplacez le curseur pour suivre le ballon, puis sélectionnez un joueur au moment du tir. Ces positions proviennent des événements enregistrés pendant le match. Le suivi vidéo fonctionne de manière indépendante.
+
+### Analyser votre propre séquence
+
+Installez FFmpeg avec libx264 ainsi que les versions de [PyTorch et torchvision](https://pytorch.org/get-started/locally/) adaptées à votre matériel. Le test sur processeur utilisait torch 2.15.0 et torchvision 0.29.2. Choisissez une vidéo à fréquence d’images constante. La première exécution peut télécharger les poids de YOLO11n. Pour l’éviter, indiquez dans `MODEL` le chemin d’un fichier local fiable.
+
+```sh
+python -m pip install -r requirements.txt
+CLIP=/path/to/attack.mp4 FRAMES=150 python generated/trace.py
+```
+
+Sauvegardez vos résultats avant de relancer le script. Celui-ci écrit une vidéo muette `review.mp4` et le fichier `tracks.json` dans le répertoire de travail. Les identifiants ne valent que pour un seul plan et peuvent aussi désigner des arbitres. Chaque détection du ballon reste à confirmer. L’appartenance à une équipe, le nom des joueurs, la possession du ballon et la synchronisation avec le chronomètre du match exigent des vérifications distinctes.
+
+Pour **projeter les positions sur le terrain**, fournissez au moins quatre paires de points de repère par image de calibrage. Répartissez-les sur le terrain en évitant les alignements. À chaque position en pixels sur l’image redimensionnée à 960 px de large, associez une position en mètres à partir du coin supérieur gauche d’un terrain de 105 × 68 m. Le fichier `sample.json` fourni ne vaut que pour la séquence de Roboflow. Dans `CUTS`, indiquez le numéro de la première image de chaque nouveau plan. La numérotation commence à zéro. Recalibrez après chaque changement de plan et vérifiez les éventuelles dérives et permutations d’identifiants.
+
+```sh
+CLIP=/path/to/attack.mp4 PITCH=pitch.json CUTS='[80]' FRAMES=150 python generated/trace.py
+TRACKS=tracks.json FRAME=40 python generated/map.py
+```
+
+### Travailler en Kaoly
+
+Les fichiers de `generated/` ont été produits par Kaoly 1.2.0. Modifiez les sources `.kao` correspondantes à la racine du projet. Si vous avez accès au compilateur, utilisez `kaoly run <name>.kao` avec les mêmes variables d’environnement. Choisissez un chemin de sortie encore inutilisé, car le compilateur crée uniquement de nouveaux fichiers.
+
+```sh
+kaoly run map.kao
+kaoly build map.kao -o /tmp/remontada-map.py
+diff generated/map.py /tmp/remontada-map.py
+```
+
+## Vérifications et crédits
+
+- Les [vérifications](../../check.kao) portent sur cinq schémas, neuf buts, la projection sur le terrain et les observations enregistrées. Exécutez Python sans optimisation pour garder les assertions actives.
+- L’[exemple de Roboflow Sports](https://github.com/roboflow/sports/blob/main/examples/soccer/setup.sh) reprend les 75 premières images de `2e57b9_0.mp4` à 25 images par seconde. Avec `PITCH=sample.json FRAMES=75`, le système a enregistré 1 339 observations de personnes visibles. Une même personne peut apparaître sur plusieurs images. La précision doit être évaluée séparément.
+- [StatsBomb Open Data](https://github.com/hudl/open-data) a fourni les données des matchs 69299 et 18236. Réservez les analyses à un usage non commercial, conservez le [logo](https://github.com/hudl/open-data/tree/master/img) et respectez les conditions d’utilisation des données. Gardez en local les fichiers JSON téléchargés et le tableau HTML qui intègre ces données.
+- Le dépôt ne contient ni vidéos des matchs, ni poids du détecteur YOLO, ni compilateur Kaoly. Avant toute réutilisation, vérifiez la [licence d’Ultralytics](https://www.ultralytics.com/license) et vos droits sur les images.
+
+<img src="../../assets/statsbomb.png" width="210" alt="StatsBomb">

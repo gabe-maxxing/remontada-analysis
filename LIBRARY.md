@@ -1,6 +1,6 @@
 # Remontada for Python
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.1.1)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0)
 
 Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
 
@@ -9,6 +9,28 @@ Editing workflow inspired by [Compound](https://compound.mov/).
 ## Install
 
 Use Python 3.10+ and run `python -m pip install .` from the repository root or install the wheel from the release. Import the package as `remontada`. The library needs Pillow, NumPy and fontTools. Media commands additionally need local FFmpeg and ffprobe binaries with libx264, AAC and libmp3lame support. The tribute uses DejaVu Sans, Mono, Sans Condensed Bold and Serif Italic. On Debian or Ubuntu install `ffmpeg fonts-dejavu-core fonts-dejavu-extra`.
+
+## Rank football tracks
+
+[Kaoly source](src/remontada/identity.kao) · [Reproduce the study](benchmark/README.md) · [Open the paper](paper/identity.pdf)
+
+```python
+import json
+from pathlib import Path
+from remontada import rank_ids
+
+report = json.loads(Path('examples/tracks.json').read_text())
+result = rank_ids(report)
+for track in result['tracks'][:3]:
+    print(track['rank'], track['id'], track['weight'])
+for link in result['links']:
+    if link['suggested']:
+        print(link['source'], link['target'], link['gap'], link['score'])
+```
+
+The equivalent CLI command is `remontada rank examples/tracks.json --out my-ranking.json`. Choose a fresh file. The report needs `width`, `fps` and ordered `frames` with integer `frame` and `shot` values and a `people` array. Each observation has an `id`, a foot point `xy` in pixels and optional `confidence` in [0, 1]. Confidence is shown for reference. Each shot starts a separate ID space.
+
+Higher weights favour keeping a track. The offline model looks both ways in time. Suggested continuations span up to 0.84 seconds between endpoints. A gap counts the missing frames. Scores are uncalibrated. Inspect the footage before joining IDs. All points remain in the input report.
 
 ## Draw once
 

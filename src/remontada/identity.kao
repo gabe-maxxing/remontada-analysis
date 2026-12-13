@@ -3,7 +3,7 @@ from bisect import bisect_right
 from collections import defaultdict
 from functools import lru_cache
 import json
-from math import exp, hypot, isfinite, log1p
+from math import exp, log1p
 from pathlib import Path
 
 
@@ -19,15 +19,15 @@ define _groups(report):
     if not isinstance(report,dict) or not isinstance(report.get('frames'),list):
         raise ValueError('Expected a tracking report with a frames list')
     width,fps = report.get('width'),report.get('fps')
-    if not all(type(v) in (float,int) and isfinite(v) and v>0 for v in (width,fps)):
-        raise ValueError('Expected positive width and fps')
+    if not (type(width) in (int,float) and 1<=width<=1e7 and type(fps) in (int,float) and 1e-6<=fps<=1e6):
+        raise ValueError('Invalid image width or frame rate')
     shots = defaultdict(dict)
-    previous = -1
+    previous,last_shot = -1,None
     for frame in report['frames']:
         if not isinstance(frame,dict) or not isinstance(frame.get('people'),list):
             raise ValueError('Expected people in each frame')
         t,shot = frame.get('frame'),frame.get('shot')
-        if type(t)!=int or t<=previous or type(shot)!=int or shot<0:
+        if type(t)!=int or not previous<t<2**53 or type(shot)!=int or shot<0:
             raise ValueError('Expected increasing nonnegative frames with an integer shot')
         if shot in shots and shot!=last_shot:
             raise ValueError('A closed shot cannot resume')
@@ -43,7 +43,7 @@ define _groups(report):
             if not key or key in seen:
                 raise ValueError('Missing or duplicate ID in a frame')
             if not (isinstance(xy,(list,tuple)) and len(xy)==2 and
-                    all(type(v) in (int,float) and isfinite(v) for v in (*xy,c)) and 0<=c<=1):
+                    all(type(v) in (int,float) and -1e10<=v<=1e10 for v in (*xy,c)) and 0<=c<=1):
                 raise ValueError('Expected finite coordinates and confidence in [0,1]')
             seen.add(key)
             points.append((key,complex(*xy)/width,c))

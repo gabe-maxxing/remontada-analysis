@@ -1,0 +1,140 @@
+# Remontada Analysis · Kaoly (.kao)
+
+[![使用 Kaoly 编写](../../assets/kaoly.svg)](../../KAOLY.md)
+
+[English](../../README.md) · [Español](../es/README.md) · [Català](../ca/README.md) · [简体中文](README.md) · [Français](../fr/README.md) · [Nederlands](../nl/README.md)
+
+*Cada passada, una nota.* 每一次传球，都是一个音符。听听梅西在温布利球场的 97 次成功传球，重温比利亚将比分改写为 4–0 的那次进攻，或者看看跟踪系统跟丢球员后会发生什么。
+
+[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
+
+## 足球跟踪 · 给 ID 排序
+
+一段仅三秒的德甲比赛视频产生了 **37 个临时 ID**。系统跟丢一名球员后，可能会给同一个人分配多个 ID。哪些轨迹属于同一个人？
+
+**[在线查看全部 37 个 ID](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
+
+[下载交互式示例](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html)，在本地打开 `ids.html`。选中一个 ID，逐帧查看它的轨迹，并与系统建议匹配的轨迹对比。排名可以帮你决定优先检查哪些轨迹。系统建议关联两段轨迹，只代表它们可能属于同一个人，不能据此确认球员身份。
+
+下面这段 **Kaoly**（`.kao`）代码可以生成排名。
+
+```kao
+from remontada import rank_ids
+import json
+from pathlib import Path
+let report = json.loads(Path('examples/tracks.json').read_text())
+let result = rank_ids(report)
+show(result['tracks'][0])
+```
+
+在本地仓库中运行时，请使用 Python 3.10 或更高版本的虚拟环境。Kaoly 编译器目前尚未公开。安装包里包含原始源码和编译生成的 Python 代码，因此无需编译器即可运行以下命令。
+
+```sh
+python -m pip install .
+remontada rank examples/tracks.json --out my-ranking.json
+```
+
+你可以将输出与[示例排名](../../examples/ranking.json)对照。**SportsMOT 基准测试**是一项独立实验。我们从标注好的球员边界框中随机删除一部分，对其余框的位置施加扰动，再按帧输入 ByteTrack。实验使用 15 段足球视频进行训练，另用 15 段进行验证，以观察排名方法在可控误差下的表现。前面提到的 37 个 ID 所对应的球员身份未经核实。
+
+在同样保留 **80% 观测数据**的条件下，与按轨迹长度排序相比，各 ID 中不属于该 ID 下出现次数最多的那名球员的观测占比从 **6.82% 降至 4.25%**。模型提出了 775 个轨迹连接建议，其中 653 个正确，122 个错误。
+
+[排名算法源码](../../src/remontada/identity.kao) · [英文预印本](../../paper/identity.pdf) · [复现基准测试](../../benchmark/README.md) · [Cui 等人的 SportsMOT 数据集](https://github.com/MCG-NJU/SportsMOT)（CC BY-NC 4.0）
+
+## Para Leo · 97 次传球，97 个音符
+
+2011 年在温布利球场，梅西把球传给了 11 位队友。每位接球队友在乐曲中都对应一种独特的音色。第二张图记录了巴萨以 5–0 获胜的那场西班牙国家德比中，梅西用左脚为大卫·比利亚送出的两次助攻。
+
+<img width="20%" alt="2017 年 4 月 23 日，梅西举起自己的 10 号球衣。" src="https://github.com/user-attachments/assets/92e1fbe9-ebe8-411e-9b68-d05df38dee4d" />
+<a href="https://para-leo-remontada.lithenoodle8.chatgpt.site"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="《Para Leo》唱片上的 97 个彩色标记，分别代表梅西的 97 次成功传球。"></a>
+<a href="../../examples/para-leo/antes-del-gol.svg"><img width="38%" src="../../examples/para-leo/antes-del-gol.png" alt="2010 年西班牙国家德比中梅西传给比利亚的两脚球。"></a>
+
+[西班牙语献词](../../examples/para-leo/) · [温布利比赛研究](../../WEMBLEY.md) · [MP4、MP3、MIDI 和插图](../../downloads/README.md) · [Kaoly 源码](../../src/remontada/)
+
+Editing workflow inspired by [Compound](https://compound.mov/).
+
+### 用 Python 绘制一次传球
+
+安装完成后，绘制一个场景，同时导出为 SVG 和 PNG 文件。
+
+```python
+from remontada import Scene
+
+scene = Scene(600, 400, '#101f3a')
+scene.line(60, 315, 500, 94, '#ffcc67', 7).circle(60, 315, 14, '#8ce1cc')
+scene.text(42, 72, 'La zurda del 10', 34, '#fcf1d9')
+scene.save('pass.svg').save('pass.png', scale=2)
+```
+
+有关 Pillow、FFmpeg 和音乐生成的示例，请参阅[库使用指南](../../LIBRARY.md)。
+
+## 探索比赛
+
+| 巴塞罗那 5–0 皇家马德里 · 第四个进球 | 视频跟踪 · 另一场德甲比赛的片段 |
+| --- | --- |
+| ![金色线条表示梅西给比利亚的最后一传](../../examples/goal-4.png) | ![球员在球场上的估计脚部位置和短时运动轨迹](../../examples/pitch.png) |
+| [1–0](../../examples/goal-1.png) · [2–0](../../examples/goal-2.png) · [3–0](../../examples/goal-3.png) · [4–0](../../examples/goal-4.png) · [5–0](../../examples/goal-5.png) | [观测记录](../../examples/tracks.json) · [标定点](../../sample.json) |
+
+[架构与技术栈](../../ARCHITECTUUR.md) · [足球分析技能](../../SKILL.md) · [视频跟踪](../../trace.kao) · [比赛分析](../../barca.kao)
+
+### 从球场位置图开始
+
+在仓库根目录运行以下命令。生成球场位置图和战术板时，除 Python 标准库外只需要安装 Pillow。测试环境为 Linux、Python 3.12 和 DejaVu Sans Bold 字体。在 Debian 和 Ubuntu 上，可通过 `fonts-dejavu-core` 软件包安装该字体。
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install Pillow==13.0.0
+python generated/map.py
+```
+
+打开 `pitch.png`。示例共 75 帧，若想查看其他帧，可以试试 `FRAME=39 python generated/map.py`。
+
+### 巴萨战术板
+
+获取数据前，请阅读 [StatsBomb 使用条款](https://github.com/hudl/open-data/blob/master/LICENSE.pdf)。下载程序会校验四个文件的 SHA-256 摘要，任何一项不匹配都会停止下载。
+
+```sh
+python generated/data.py
+python generated/barca.py
+python generated/board.py
+python generated/check.py
+```
+
+用浏览器打开本地文件 `Barca.html`，选择 2010 年西班牙国家德比或 2011 年欧冠决赛。拖动滑块查看球的传递过程，再在射门时刻点选球员。这里的坐标来自比赛事件记录。视频跟踪系统独立运行。
+
+### 跟踪自己的视频片段
+
+安装支持 libx264 的 FFmpeg，以及适合你硬件的 [PyTorch 和 torchvision](https://pytorch.org/get-started/locally/)。CPU 测试使用了 torch 2.15.0 和 torchvision 0.29.2。请使用恒定帧率的视频。首次运行时可能会下载 YOLO11n YOLO 检测器权重。如需跳过下载，请把 `MODEL` 设为可信的本地权重文件路径。
+
+```sh
+python -m pip install -r requirements.txt
+CLIP=/path/to/attack.mp4 FRAMES=150 python generated/trace.py
+```
+
+再次运行前，请先备份之前的结果。脚本会在工作目录中生成无声视频 `review.mp4` 和 `tracks.json`。每个 ID 只在同一个镜头内有效，裁判也可能获得 ID。检测到的足球位置仍需核实。球员所属球队、姓名、控球权以及视频与比赛计时的同步关系都需要另行确认。
+
+如需**将位置投影到球场上**，每个标定帧至少需要四对对应点。让标定点分散在球场各处，避免共线。将图像缩放至 960 像素宽后，把每个标定点的像素坐标与球场坐标配对。球场尺寸为 105 × 68 米，坐标原点在左上角，单位为米。随附的 `sample.json` 仅适用于 Roboflow 示例片段。在 `CUTS` 中列出每次切换镜头后首帧的编号，帧号从零开始。每次切换镜头后都要重新标定，并检查投影是否漂移、ID 是否发生切换。
+
+```sh
+CLIP=/path/to/attack.mp4 PITCH=pitch.json CUTS='[80]' FRAMES=150 python generated/trace.py
+TRACKS=tracks.json FRAME=40 python generated/map.py
+```
+
+### 使用 Kaoly 开发
+
+`generated/` 中的文件由 Kaoly 1.2.0 编译生成。请编辑项目根目录中对应的 `.kao` 源文件。如果你可以使用编译器，请保留相同的环境变量，执行 `kaoly run <name>.kao`。编译器只会创建新文件，因此请将编译结果写入尚不存在的文件。
+
+```sh
+kaoly run map.kao
+kaoly build map.kao -o /tmp/remontada-map.py
+diff generated/map.py /tmp/remontada-map.py
+```
+
+## 验证与致谢
+
+- [检查脚本](../../check.kao)会验证五张进球示意图、九个进球、球场投影和已有观测记录。运行 Python 时请勿开启优化，以免断言失效。
+- [Roboflow Sports 示例](https://github.com/roboflow/sports/blob/main/examples/soccer/setup.sh)使用 `2e57b9_0.mp4` 的前 75 帧，帧率为每秒 25 帧。设置 `PITCH=sample.json FRAMES=75` 后，跟踪系统共记录了 1,339 条可见人员观测。同一个人可以在多帧中重复出现。跟踪准确率需要单独评估。
+- 比赛 69299 和 18236 的数据由 [StatsBomb Open Data](https://github.com/hudl/open-data) 提供。分析结果仅限非商业用途。请保留[标志](https://github.com/hudl/open-data/tree/master/img)，遵守数据使用条款。下载的 JSON 文件和嵌入比赛数据的 HTML 战术板仅供本地使用。
+- 本仓库不包含比赛视频、YOLO 检测器权重或 Kaoly 编译器。复用前请核对 [Ultralytics 许可协议](https://www.ultralytics.com/license)和视频使用权。
+
+<img src="../../assets/statsbomb.png" width="210" alt="StatsBomb">

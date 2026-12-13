@@ -1,0 +1,1025 @@
+{
+  "model_sha256": "d26992251f3ef5bd704f434ccf1623b9e8ac5aff1c7b274637888ab87bbb35af",
+  "split": "val",
+  "total": {
+    "clips": 15,
+    "ids": 1673,
+    "obs": 98957,
+    "minority": 6629,
+    "id_budget": {
+      "length": {
+        "ids": 881,
+        "obs": 96822,
+        "minority": 6259,
+        "minority_rate": 0.06464439900022723,
+        "retention": 0.9784249724627868
+      },
+      "weight": {
+        "ids": 881,
+        "obs": 84341,
+        "minority": 3745,
+        "minority_rate": 0.044403077981053106,
+        "retention": 0.852299483614095
+      }
+    },
+    "coverage80": {
+      "length": {
+        "obs": 79165.6,
+        "minority": 5401.252380854746,
+        "minority_rate": 0.06822726513605336
+      },
+      "weight": {
+        "obs": 79165.6,
+        "minority": 3364.252133074577,
+        "minority_rate": 0.042496389000709615
+      }
+    },
+    "links": {
+      "candidates": 15750,
+      "positives": 740,
+      "nearest": {
+        "tp": 558,
+        "fp": 200,
+        "fn": 182,
+        "precision": 0.7361477572559367,
+        "recall": 0.754054054054054,
+        "f1": 0.7449933244325768
+      },
+      "one_way": {
+        "tp": 631,
+        "fp": 179,
+        "fn": 109,
+        "precision": 0.7790123456790123,
+        "recall": 0.8527027027027027,
+        "f1": 0.8141935483870968
+      },
+      "suggested": {
+        "tp": 653,
+        "fp": 122,
+        "fn": 87,
+        "precision": 0.8425806451612903,
+        "recall": 0.8824324324324324,
+        "f1": 0.862046204620462
+      }
+    }
+  },
+  "leave_one_video_out": {
+    "v_2QhNRucNC7E": [
+      -2.6851428645004236,
+      11.85343317421632,
+      4.87600469543934
+    ],
+    "v_G-vNjfx1GGc": [
+      -2.5767508351766626,
+      12.545912501861057,
+      5.421002612027282
+    ],
+    "v_ITo3sCnpw_k": [
+      -2.402716200533091,
+      9.217004847121535,
+      3.4628983980395267
+    ],
+    "v_dw7LOz17Omg": [
+      -2.6217966997596847,
+      12.576893371496068,
+      5.169240197419544
+    ],
+    "v_i2_L4qquVg0": [
+      -2.52335428474069,
+      11.922538579487107,
+      4.777682625125735
+    ]
+  },
+  "clips": {
+    "v_2QhNRucNC7E_c017": {
+      "clips": 1,
+      "ids": 82,
+      "obs": 5610,
+      "minority": 177,
+      "id_budget": {
+        "length": {
+          "ids": 47,
+          "obs": 5524,
+          "minority": 158,
+          "minority_rate": 0.028602461984069516,
+          "retention": 0.9846702317290552
+        },
+        "weight": {
+          "ids": 47,
+          "obs": 4412,
+          "minority": 115,
+          "minority_rate": 0.026065276518585676,
+          "retention": 0.7864527629233512
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 4488.0,
+          "minority": 148.0,
+          "minority_rate": 0.03297682709447415
+        },
+        "weight": {
+          "obs": 4488.0,
+          "minority": 116.2,
+          "minority_rate": 0.02589126559714795
+        }
+      },
+      "links": {
+        "candidates": 893,
+        "positives": 31,
+        "nearest": {
+          "tp": 24,
+          "fp": 10,
+          "fn": 7,
+          "precision": 0.7058823529411765,
+          "recall": 0.7741935483870968,
+          "f1": 0.7384615384615385
+        },
+        "one_way": {
+          "tp": 25,
+          "fp": 7,
+          "fn": 6,
+          "precision": 0.78125,
+          "recall": 0.8064516129032258,
+          "f1": 0.7936507936507936
+        },
+        "suggested": {
+          "tp": 25,
+          "fp": 5,
+          "fn": 6,
+          "precision": 0.8333333333333334,
+          "recall": 0.8064516129032258,
+          "f1": 0.819672131147541
+        }
+      }
+    },
+    "v_G-vNjfx1GGc_c004": {
+      "clips": 1,
+      "ids": 77,
+      "obs": 6940,
+      "minority": 220,
+      "id_budget": {
+        "length": {
+          "ids": 60,
+          "obs": 6896,
+          "minority": 215,
+          "minority_rate": 0.031177494199535964,
+          "retention": 0.9936599423631124
+        },
+        "weight": {
+          "ids": 60,
+          "obs": 6046,
+          "minority": 110,
+          "minority_rate": 0.018193847171683757,
+          "retention": 0.8711815561959654
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 5552.0,
+          "minority": 198.0,
+          "minority_rate": 0.035662824207492796
+        },
+        "weight": {
+          "obs": 5552.0,
+          "minority": 25.48985507246377,
+          "minority_rate": 0.004591112224867393
+        }
+      },
+      "links": {
+        "candidates": 380,
+        "positives": 30,
+        "nearest": {
+          "tp": 23,
+          "fp": 8,
+          "fn": 7,
+          "precision": 0.7419354838709677,
+          "recall": 0.7666666666666667,
+          "f1": 0.7540983606557377
+        },
+        "one_way": {
+          "tp": 27,
+          "fp": 9,
+          "fn": 3,
+          "precision": 0.75,
+          "recall": 0.9,
+          "f1": 0.8181818181818182
+        },
+        "suggested": {
+          "tp": 26,
+          "fp": 5,
+          "fn": 4,
+          "precision": 0.8387096774193549,
+          "recall": 0.8666666666666667,
+          "f1": 0.8524590163934426
+        }
+      }
+    },
+    "v_G-vNjfx1GGc_c008": {
+      "clips": 1,
+      "ids": 93,
+      "obs": 3887,
+      "minority": 8,
+      "id_budget": {
+        "length": {
+          "ids": 46,
+          "obs": 3808,
+          "minority": 8,
+          "minority_rate": 0.0021008403361344537,
+          "retention": 0.9796758425520967
+        },
+        "weight": {
+          "ids": 46,
+          "obs": 3393,
+          "minority": 7,
+          "minority_rate": 0.00206307102858827,
+          "retention": 0.8729096989966555
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 3109.6,
+          "minority": 5.515068493150685,
+          "minority_rate": 0.0017735620314994485
+        },
+        "weight": {
+          "obs": 3109.6,
+          "minority": 6.0,
+          "minority_rate": 0.0019295086184718292
+        }
+      },
+      "links": {
+        "candidates": 950,
+        "positives": 58,
+        "nearest": {
+          "tp": 46,
+          "fp": 3,
+          "fn": 12,
+          "precision": 0.9387755102040817,
+          "recall": 0.7931034482758621,
+          "f1": 0.8598130841121495
+        },
+        "one_way": {
+          "tp": 51,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.9622641509433962,
+          "recall": 0.8793103448275862,
+          "f1": 0.918918918918919
+        },
+        "suggested": {
+          "tp": 53,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.9137931034482759,
+          "f1": 0.954954954954955
+        }
+      }
+    },
+    "v_G-vNjfx1GGc_c600": {
+      "clips": 1,
+      "ids": 119,
+      "obs": 4473,
+      "minority": 226,
+      "id_budget": {
+        "length": {
+          "ids": 67,
+          "obs": 4347,
+          "minority": 200,
+          "minority_rate": 0.04600874166091557,
+          "retention": 0.971830985915493
+        },
+        "weight": {
+          "ids": 67,
+          "obs": 4180,
+          "minority": 182,
+          "minority_rate": 0.04354066985645933,
+          "retention": 0.9344958640733289
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 3578.4,
+          "minority": 178.0,
+          "minority_rate": 0.04974290185557791
+        },
+        "weight": {
+          "obs": 3578.4,
+          "minority": 113.16,
+          "minority_rate": 0.031623071763916835
+        }
+      },
+      "links": {
+        "candidates": 929,
+        "positives": 60,
+        "nearest": {
+          "tp": 43,
+          "fp": 10,
+          "fn": 17,
+          "precision": 0.8113207547169812,
+          "recall": 0.7166666666666667,
+          "f1": 0.7610619469026548
+        },
+        "one_way": {
+          "tp": 51,
+          "fp": 11,
+          "fn": 9,
+          "precision": 0.8225806451612904,
+          "recall": 0.85,
+          "f1": 0.8360655737704918
+        },
+        "suggested": {
+          "tp": 51,
+          "fp": 7,
+          "fn": 9,
+          "precision": 0.8793103448275862,
+          "recall": 0.85,
+          "f1": 0.864406779661017
+        }
+      }
+    },
+    "v_G-vNjfx1GGc_c601": {
+      "clips": 1,
+      "ids": 85,
+      "obs": 4578,
+      "minority": 311,
+      "id_budget": {
+        "length": {
+          "ids": 46,
+          "obs": 4491,
+          "minority": 306,
+          "minority_rate": 0.06813627254509018,
+          "retention": 0.9809960681520314
+        },
+        "weight": {
+          "ids": 46,
+          "obs": 4054,
+          "minority": 165,
+          "minority_rate": 0.04070054267390232,
+          "retention": 0.8855395369156837
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 3662.4,
+          "minority": 302.0,
+          "minority_rate": 0.08245958934032328
+        },
+        "weight": {
+          "obs": 3662.4,
+          "minority": 132.0,
+          "minority_rate": 0.03604193971166448
+        }
+      },
+      "links": {
+        "candidates": 665,
+        "positives": 41,
+        "nearest": {
+          "tp": 32,
+          "fp": 3,
+          "fn": 9,
+          "precision": 0.9142857142857143,
+          "recall": 0.7804878048780488,
+          "f1": 0.8421052631578947
+        },
+        "one_way": {
+          "tp": 35,
+          "fp": 3,
+          "fn": 6,
+          "precision": 0.9210526315789473,
+          "recall": 0.8536585365853658,
+          "f1": 0.8860759493670886
+        },
+        "suggested": {
+          "tp": 37,
+          "fp": 5,
+          "fn": 4,
+          "precision": 0.8809523809523809,
+          "recall": 0.9024390243902439,
+          "f1": 0.891566265060241
+        }
+      }
+    },
+    "v_ITo3sCnpw_k_c007": {
+      "clips": 1,
+      "ids": 150,
+      "obs": 8321,
+      "minority": 1130,
+      "id_budget": {
+        "length": {
+          "ids": 88,
+          "obs": 8077,
+          "minority": 1046,
+          "minority_rate": 0.12950352853782346,
+          "retention": 0.9706766013700276
+        },
+        "weight": {
+          "ids": 88,
+          "obs": 6605,
+          "minority": 720,
+          "minority_rate": 0.10900832702498107,
+          "retention": 0.7937747866842928
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 6656.8,
+          "minority": 860.9688311688311,
+          "minority_rate": 0.12933674305504614
+        },
+        "weight": {
+          "obs": 6656.8,
+          "minority": 724.0580204778157,
+          "minority_rate": 0.10876968220133032
+        }
+      },
+      "links": {
+        "candidates": 1180,
+        "positives": 29,
+        "nearest": {
+          "tp": 25,
+          "fp": 29,
+          "fn": 4,
+          "precision": 0.46296296296296297,
+          "recall": 0.8620689655172413,
+          "f1": 0.6024096385542169
+        },
+        "one_way": {
+          "tp": 26,
+          "fp": 21,
+          "fn": 3,
+          "precision": 0.5531914893617021,
+          "recall": 0.896551724137931,
+          "f1": 0.6842105263157895
+        },
+        "suggested": {
+          "tp": 26,
+          "fp": 15,
+          "fn": 3,
+          "precision": 0.6341463414634146,
+          "recall": 0.896551724137931,
+          "f1": 0.7428571428571429
+        }
+      }
+    },
+    "v_ITo3sCnpw_k_c010": {
+      "clips": 1,
+      "ids": 64,
+      "obs": 6647,
+      "minority": 208,
+      "id_budget": {
+        "length": {
+          "ids": 52,
+          "obs": 6590,
+          "minority": 204,
+          "minority_rate": 0.030955993930197268,
+          "retention": 0.9914247028734767
+        },
+        "weight": {
+          "ids": 52,
+          "obs": 6022,
+          "minority": 65,
+          "minority_rate": 0.010793756227167054,
+          "retention": 0.9059726192267188
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 5317.6,
+          "minority": 154.0,
+          "minority_rate": 0.028960433278170602
+        },
+        "weight": {
+          "obs": 5317.6,
+          "minority": 9.0,
+          "minority_rate": 0.0016924928539190612
+        }
+      },
+      "links": {
+        "candidates": 171,
+        "positives": 21,
+        "nearest": {
+          "tp": 21,
+          "fp": 4,
+          "fn": 0,
+          "precision": 0.84,
+          "recall": 1.0,
+          "f1": 0.9130434782608695
+        },
+        "one_way": {
+          "tp": 21,
+          "fp": 5,
+          "fn": 0,
+          "precision": 0.8076923076923077,
+          "recall": 1.0,
+          "f1": 0.8936170212765957
+        },
+        "suggested": {
+          "tp": 21,
+          "fp": 4,
+          "fn": 0,
+          "precision": 0.84,
+          "recall": 1.0,
+          "f1": 0.9130434782608695
+        }
+      }
+    },
+    "v_ITo3sCnpw_k_c011": {
+      "clips": 1,
+      "ids": 102,
+      "obs": 8341,
+      "minority": 1268,
+      "id_budget": {
+        "length": {
+          "ids": 53,
+          "obs": 8163,
+          "minority": 1233,
+          "minority_rate": 0.15104740904079383,
+          "retention": 0.9786596331375135
+        },
+        "weight": {
+          "ids": 53,
+          "obs": 5768,
+          "minority": 563,
+          "minority_rate": 0.09760748959778086,
+          "retention": 0.6915237981057427
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 6672.8,
+          "minority": 1155.875,
+          "minority_rate": 0.1732218858650042
+        },
+        "weight": {
+          "obs": 6672.8,
+          "minority": 853.8153846153846,
+          "minority_rate": 0.1279545894699953
+        }
+      },
+      "links": {
+        "candidates": 495,
+        "positives": 33,
+        "nearest": {
+          "tp": 24,
+          "fp": 16,
+          "fn": 9,
+          "precision": 0.6,
+          "recall": 0.7272727272727273,
+          "f1": 0.6575342465753424
+        },
+        "one_way": {
+          "tp": 27,
+          "fp": 14,
+          "fn": 6,
+          "precision": 0.6585365853658537,
+          "recall": 0.8181818181818182,
+          "f1": 0.7297297297297297
+        },
+        "suggested": {
+          "tp": 30,
+          "fp": 9,
+          "fn": 3,
+          "precision": 0.7692307692307693,
+          "recall": 0.9090909090909091,
+          "f1": 0.8333333333333334
+        }
+      }
+    },
+    "v_ITo3sCnpw_k_c012": {
+      "clips": 1,
+      "ids": 275,
+      "obs": 8926,
+      "minority": 581,
+      "id_budget": {
+        "length": {
+          "ids": 106,
+          "obs": 8457,
+          "minority": 482,
+          "minority_rate": 0.05699420598320917,
+          "retention": 0.9474568675778624
+        },
+        "weight": {
+          "ids": 106,
+          "obs": 6504,
+          "minority": 127,
+          "minority_rate": 0.019526445264452644,
+          "retention": 0.728657853461797
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 7140.8,
+          "minority": 361.38367346938776,
+          "minority_rate": 0.05060828947308253
+        },
+        "weight": {
+          "obs": 7140.8,
+          "minority": 190.86609442060086,
+          "minority_rate": 0.026728951156817282
+        }
+      },
+      "links": {
+        "candidates": 4087,
+        "positives": 132,
+        "nearest": {
+          "tp": 81,
+          "fp": 46,
+          "fn": 51,
+          "precision": 0.6377952755905512,
+          "recall": 0.6136363636363636,
+          "f1": 0.6254826254826255
+        },
+        "one_way": {
+          "tp": 105,
+          "fp": 43,
+          "fn": 27,
+          "precision": 0.7094594594594594,
+          "recall": 0.7954545454545454,
+          "f1": 0.75
+        },
+        "suggested": {
+          "tp": 112,
+          "fp": 25,
+          "fn": 20,
+          "precision": 0.8175182481751825,
+          "recall": 0.8484848484848485,
+          "f1": 0.8327137546468402
+        }
+      }
+    },
+    "v_dw7LOz17Omg_c053": {
+      "clips": 1,
+      "ids": 114,
+      "obs": 7539,
+      "minority": 498,
+      "id_budget": {
+        "length": {
+          "ids": 66,
+          "obs": 7429,
+          "minority": 486,
+          "minority_rate": 0.06541930273253466,
+          "retention": 0.9854092054649157
+        },
+        "weight": {
+          "ids": 66,
+          "obs": 6668,
+          "minority": 352,
+          "minority_rate": 0.052789442111577684,
+          "retention": 0.8844674359994694
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 6031.2,
+          "minority": 450.43614457831325,
+          "minority_rate": 0.07468433223542799
+        },
+        "weight": {
+          "obs": 6031.2,
+          "minority": 230.0,
+          "minority_rate": 0.038135031171242874
+        }
+      },
+      "links": {
+        "candidates": 699,
+        "positives": 55,
+        "nearest": {
+          "tp": 50,
+          "fp": 11,
+          "fn": 5,
+          "precision": 0.819672131147541,
+          "recall": 0.9090909090909091,
+          "f1": 0.8620689655172413
+        },
+        "one_way": {
+          "tp": 52,
+          "fp": 11,
+          "fn": 3,
+          "precision": 0.8253968253968254,
+          "recall": 0.9454545454545454,
+          "f1": 0.8813559322033898
+        },
+        "suggested": {
+          "tp": 53,
+          "fp": 11,
+          "fn": 2,
+          "precision": 0.828125,
+          "recall": 0.9636363636363636,
+          "f1": 0.8907563025210085
+        }
+      }
+    },
+    "v_dw7LOz17Omg_c067": {
+      "clips": 1,
+      "ids": 67,
+      "obs": 5987,
+      "minority": 63,
+      "id_budget": {
+        "length": {
+          "ids": 50,
+          "obs": 5942,
+          "minority": 61,
+          "minority_rate": 0.010265903736115786,
+          "retention": 0.9924837147152163
+        },
+        "weight": {
+          "ids": 50,
+          "obs": 5548,
+          "minority": 31,
+          "minority_rate": 0.0055875991348233595,
+          "retention": 0.9266744613328879
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 4789.6,
+          "minority": 38.0,
+          "minority_rate": 0.007933856689493902
+        },
+        "weight": {
+          "obs": 4789.6,
+          "minority": 13.297607655502393,
+          "minority_rate": 0.002776350353996658
+        }
+      },
+      "links": {
+        "candidates": 285,
+        "positives": 30,
+        "nearest": {
+          "tp": 26,
+          "fp": 6,
+          "fn": 4,
+          "precision": 0.8125,
+          "recall": 0.8666666666666667,
+          "f1": 0.8387096774193549
+        },
+        "one_way": {
+          "tp": 28,
+          "fp": 4,
+          "fn": 2,
+          "precision": 0.875,
+          "recall": 0.9333333333333333,
+          "f1": 0.9032258064516129
+        },
+        "suggested": {
+          "tp": 29,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.90625,
+          "recall": 0.9666666666666667,
+          "f1": 0.9354838709677419
+        }
+      }
+    },
+    "v_i2_L4qquVg0_c006": {
+      "clips": 1,
+      "ids": 101,
+      "obs": 10213,
+      "minority": 1076,
+      "id_budget": {
+        "length": {
+          "ids": 57,
+          "obs": 10099,
+          "minority": 1067,
+          "minority_rate": 0.10565402515100505,
+          "retention": 0.9888377558014295
+        },
+        "weight": {
+          "ids": 57,
+          "obs": 8965,
+          "minority": 666,
+          "minority_rate": 0.07428890128276631,
+          "retention": 0.8778028003524919
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 8170.4,
+          "minority": 831.1495327102804,
+          "minority_rate": 0.10172690843903363
+        },
+        "weight": {
+          "obs": 8170.4,
+          "minority": 442.0315789473684,
+          "minority_rate": 0.054101583636953936
+        }
+      },
+      "links": {
+        "candidates": 801,
+        "positives": 45,
+        "nearest": {
+          "tp": 36,
+          "fp": 15,
+          "fn": 9,
+          "precision": 0.7058823529411765,
+          "recall": 0.8,
+          "f1": 0.75
+        },
+        "one_way": {
+          "tp": 38,
+          "fp": 16,
+          "fn": 7,
+          "precision": 0.7037037037037037,
+          "recall": 0.8444444444444444,
+          "f1": 0.7676767676767676
+        },
+        "suggested": {
+          "tp": 40,
+          "fp": 13,
+          "fn": 5,
+          "precision": 0.7547169811320755,
+          "recall": 0.8888888888888888,
+          "f1": 0.8163265306122449
+        }
+      }
+    },
+    "v_i2_L4qquVg0_c007": {
+      "clips": 1,
+      "ids": 74,
+      "obs": 4108,
+      "minority": 169,
+      "id_budget": {
+        "length": {
+          "ids": 28,
+          "obs": 3990,
+          "minority": 153,
+          "minority_rate": 0.038345864661654135,
+          "retention": 0.9712755598831548
+        },
+        "weight": {
+          "ids": 28,
+          "obs": 3978,
+          "minority": 153,
+          "minority_rate": 0.038461538461538464,
+          "retention": 0.9683544303797469
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 3286.4,
+          "minority": 148.2991304347826,
+          "minority_rate": 0.04512510054612421
+        },
+        "weight": {
+          "obs": 3286.4,
+          "minority": 150.0,
+          "minority_rate": 0.045642648490749754
+        }
+      },
+      "links": {
+        "candidates": 808,
+        "positives": 34,
+        "nearest": {
+          "tp": 25,
+          "fp": 6,
+          "fn": 9,
+          "precision": 0.8064516129032258,
+          "recall": 0.7352941176470589,
+          "f1": 0.7692307692307693
+        },
+        "one_way": {
+          "tp": 28,
+          "fp": 7,
+          "fn": 6,
+          "precision": 0.8,
+          "recall": 0.8235294117647058,
+          "f1": 0.8115942028985508
+        },
+        "suggested": {
+          "tp": 31,
+          "fp": 3,
+          "fn": 3,
+          "precision": 0.9117647058823529,
+          "recall": 0.9117647058823529,
+          "f1": 0.9117647058823529
+        }
+      }
+    },
+    "v_i2_L4qquVg0_c009": {
+      "clips": 1,
+      "ids": 90,
+      "obs": 6788,
+      "minority": 417,
+      "id_budget": {
+        "length": {
+          "ids": 51,
+          "obs": 6668,
+          "minority": 404,
+          "minority_rate": 0.060587882423515295,
+          "retention": 0.9823217442545669
+        },
+        "weight": {
+          "ids": 51,
+          "obs": 6037,
+          "minority": 269,
+          "minority_rate": 0.04455855557396057,
+          "retention": 0.8893635827931644
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 5430.4,
+          "minority": 373.0,
+          "minority_rate": 0.0686873895109016
+        },
+        "weight": {
+          "obs": 5430.4,
+          "minority": 169.20859188544154,
+          "minority_rate": 0.03115950793411932
+        }
+      },
+      "links": {
+        "candidates": 587,
+        "positives": 40,
+        "nearest": {
+          "tp": 37,
+          "fp": 10,
+          "fn": 3,
+          "precision": 0.7872340425531915,
+          "recall": 0.925,
+          "f1": 0.8505747126436781
+        },
+        "one_way": {
+          "tp": 35,
+          "fp": 12,
+          "fn": 5,
+          "precision": 0.7446808510638298,
+          "recall": 0.875,
+          "f1": 0.8045977011494253
+        },
+        "suggested": {
+          "tp": 36,
+          "fp": 9,
+          "fn": 4,
+          "precision": 0.8,
+          "recall": 0.9,
+          "f1": 0.8470588235294118
+        }
+      }
+    },
+    "v_i2_L4qquVg0_c010": {
+      "clips": 1,
+      "ids": 180,
+      "obs": 6599,
+      "minority": 277,
+      "id_budget": {
+        "length": {
+          "ids": 64,
+          "obs": 6341,
+          "minority": 236,
+          "minority_rate": 0.03721810439993692,
+          "retention": 0.9609031671465373
+        },
+        "weight": {
+          "ids": 64,
+          "obs": 6161,
+          "minority": 220,
+          "minority_rate": 0.035708488881675056,
+          "retention": 0.9336263070162146
+        }
+      },
+      "coverage80": {
+        "length": {
+          "obs": 5279.2,
+          "minority": 196.625,
+          "minority_rate": 0.03724522654947719
+        },
+        "weight": {
+          "obs": 5279.2,
+          "minority": 189.125,
+          "minority_rate": 0.03582455675102288
+        }
+      },
+      "links": {
+        "candidates": 2820,
+        "positives": 101,
+        "nearest": {
+          "tp": 65,
+          "fp": 23,
+          "fn": 36,
+          "precision": 0.7386363636363636,
+          "recall": 0.6435643564356436,
+          "f1": 0.6878306878306878
+        },
+        "one_way": {
+          "tp": 82,
+          "fp": 14,
+          "fn": 19,
+          "precision": 0.8541666666666666,
+          "recall": 0.8118811881188119,
+          "f1": 0.8324873096446701
+        },
+        "suggested": {
+          "tp": 83,
+          "fp": 8,
+          "fn": 18,
+          "precision": 0.9120879120879121,
+          "recall": 0.8217821782178217,
+          "f1": 0.8645833333333334
+        }
+      }
+    }
+  }
+}

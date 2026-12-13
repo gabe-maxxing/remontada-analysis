@@ -9,3 +9,13 @@ tests/*.py linguist-generated=true
 *.whl binary
 *.mp4 binary
 *.zip binary
+benchmark/*.py linguist-generated=true
+tools/*.py linguist-generated=true
+examples/ids.html linguist-generated=true
+assets/kaoly.svg linguist-generated=true
+*.kao linguist-detectable=true
+paper/*.py linguist-generated=true
+# Count the authored Kaoly pipeline separately from its HTML presentation templates.
+assets/board.template.html linguist-detectable=false
+benchmark/inspect_ids.template.html linguist-detectable=false
+src/remontada/player.html linguist-detectable=false

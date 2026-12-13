@@ -89,3 +89,9 @@ flowchart LR
 ```
 
 Een muzikale tel staat los van de wedstrijdklok. De namen en tonen verschijnen in de oorspronkelijke volgorde van de geslaagde passes. De twee assists tegen Madrid staan op een afzonderlijke kaart. De totaalcontrole, de afspeelbare bestanden en de lokale herbouw staan in [de handleiding](LIBRARY.md).
+
+## Gewogen ID’s en vervolgen
+
+`remontada rank tracks.json --out ranking.json` verwerkt een volledig trackingrapport. De [Kaoly-module](src/remontada/identity.kao) groepeert voetpunten per shot en ID. Ze bekijkt voor elk binnenpunt de waarneming ervoor en erna en vergelijkt de afstand tot andere sporen. Een eerste logistisch model schat hoe consequent een ID dezelfde persoon volgt. Een tweede model vergelijkt het einde van een spoor met het begin van een volgend spoor binnen 0,84 seconde. Het gebruikt de beweging aan beide kanten van de onderbreking en de alternatieven in de buurt.
+
+De uitvoer bevat alle ID’s met een gewicht, een rang en een lijst met mogelijke verbindingen. Per ID krijgt hoogstens één voorganger en één opvolger een aanbeveling. Het model voegt geen ID’s samen. De [interactieve demo](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/) laat de context voor en na een onderbreking zien. De [benchmark](benchmark/README.md) scheidt de gelabelde SportsMOT-simulatie van de ongelabelde Bundesliga-demonstratie.

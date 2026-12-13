@@ -1,0 +1,86 @@
+# Kaoly · the language behind Remontada
+
+[![Built in Kaoly](assets/kaoly.svg)](README.md)
+
+[Home](README.md) · [Source](src/remontada/) · [Python library](LIBRARY.md) · [Tracking benchmark](benchmark/README.md)
+
+Gabriel Van Langenhove created **Kaoly**. A `.kao` file can describe how to follow a pass, draw its path and turn its destination into a note. Kaoly 1.2.0 compiles that source to Python. The compiler is private. This repository ships both the source and its runnable Python output.
+
+## Read your first program
+
+Here is how the [ID ranking](src/remontada/identity.kao) reads the [sample tracking report](examples/tracks.json) and prints the first entry.
+
+```kao
+from remontada import rank_ids
+import json
+from pathlib import Path
+let report = json.loads(Path('examples/tracks.json').read_text())
+let result = rank_ids(report)
+show(result['tracks'][0])
+```
+
+`let` binds a name. `show` prints a value. Imports, function calls and indexing work as in Python, so the same program can use the standard library, NumPy and Pillow. Open [the pitch map](map.kao) beside [its generated Python](generated/map.py) to see how `define` becomes `def`.
+
+To try the same ranking from the repository root, use a Python 3.10+ virtual environment.
+
+```sh
+python -m pip install .
+remontada rank examples/tracks.json --out my-ranking.json
+python -c "import json; print(json.load(open('my-ranking.json'))['tracks'][0])"
+```
+
+The example works offline once installed. Compare the output with [the saved ranking](examples/ranking.json). An ID belongs to one track and a player can have several. The [English preprint](paper/identity.pdf) explains how to evaluate proposed links.
+
+## Follow one pass through the code
+
+| Question | Kaoly source | What to look for |
+| --- | --- | --- |
+| Who receives the ball? | [Match analysis](barca.kao) | How recorded actions are grouped into attacks. |
+| What does it sound like? | [Score](src/remontada/score.kao) | How the destination sets pitch and stereo position, and the receiver selects a voice. |
+| Where does the mark go? | [Artwork](src/remontada/tribute.kao) · [Scene](src/remontada/scene.kao) | How one drawing becomes an SVG and a PNG. |
+| How do the notes and pictures line up? | [Media](src/remontada/media.kao) | How FFmpeg combines a sequence of images with a soundtrack. |
+
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) to hear all 97 passes. The [score tests](tests/test_score.kao) check pitch, stereo panning and the rendered files. With the optional [Wembley data](WEMBLEY.md), they also check the pass count and the break at half-time. Run the generated test suite from a checkout.
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+Editing workflow inspired by [Compound](https://compound.mov/).
+
+## Source inventory
+
+<!-- kaoly:begin -->
+
+| Subsystem | Files | Nonblank lines | Bytes | Relative size |
+| :--- | ---: | ---: | ---: | :--- |
+| [Library and CLI](src/remontada/) | 7 | 843 | 41,856 | ████████████ |
+| [Match analysis and exports](./) | 9 | 627 | 30,444 | █████████ |
+| [Tracking benchmark](benchmark/) | 7 | 514 | 26,392 | ███████ |
+| [Tests](tests/) | 5 | 352 | 18,478 | █████ |
+| [Project tools](tools/) | 1 | 77 | 3,895 | █ |
+| [Research paper](paper/) | 1 | 237 | 15,166 | ███ |
+| **Total** | **30** | **2,650** | **136,231** | |
+
+<!-- kaoly:end -->
+
+The bars compare nonblank lines with the largest subsystem, rounded to the nearest block. A nonblank line contains at least one non-whitespace character. This includes comments and docstrings. Bytes count the full UTF-8 files on disk, including blank lines and line endings.
+
+The [inventory script](tools/kaoly_stats.kao) counts regular `.kao` files directly in the repository root, `src/remontada`, `benchmark`, `tests`, `paper` and `tools`. It reads Git’s tracked files and untracked files outside ignore rules, so contributors can check a change before committing. It skips hidden files and symlinks. Generated Python, datasets, images and other languages are outside these totals.
+
+GitHub’s [Linguist language registry](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml) does not currently recognise Kaoly. The badge and table give a local count of Kaoly source independent of the GitHub language bar. [Repository attributes](.gitattributes) mark the Python builds and bundled inspector as generated, and exclude the three HTML presentation templates from the bar. GitHub may omit the bar until Kaoly is supported. The .kao files keep their own extension without an alias to another language.
+
+### Refresh the badge and table
+
+Run the [compiled inventory script](tools/kaoly_stats.py) in a Git checkout. It needs only Git and the Python standard library. The badge is a local SVG with no remote counter.
+
+```sh
+python tools/kaoly_stats.py
+```
+
+If you have the compiler, edit `.kao` first and compile to a new path. Compare the result with the checked-in Python before replacing it.
+
+```sh
+kaoly build tools/kaoly_stats.kao -o /tmp/kaoly-stats.py
+diff -u tools/kaoly_stats.py /tmp/kaoly-stats.py
+```

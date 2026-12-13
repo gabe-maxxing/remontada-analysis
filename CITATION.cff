@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite this release or the accompanying preprint when using the study."
+title: "Remontada Analysis · Kaoly football tracking and sonification"
+type: software
+authors:
+  - family-names: "Van Langenhove"
+    given-names: "Gabriel"
+version: 0.2.0
+date-released: "2026-12-13"
+repository-code: "https://github.com/gabe-maxxing/remontada-analysis"
+url: "https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0"
+keywords:
+  - Kaoly
+  - football tracking
+  - multi-object tracking
+  - sonification
+preferred-citation:
+  type: report
+  title: "Beyond track length. Ranking football IDs and linking fragments"
+  authors:
+    - family-names: "Van Langenhove"
+      given-names: "Gabriel"
+  year: 2026
+  url: "https://github.com/gabe-maxxing/remontada-analysis/blob/v0.2.0/paper/identity.pdf"
+  scope: "Independent preprint"
