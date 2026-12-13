@@ -1,0 +1,186 @@
+{
+  "corpus_sha256": "33ba6b79a3d4cd4db866705d72875e0e07063df7bd68f30f9893dc88c37c0c95",
+  "model_sha256": "a7441ac055244837ef85c03488d3000f7c292f1940436ee239bcbe92f373fd88",
+  "total": {
+    "clips": 120,
+    "positives": 1200,
+    "methods": {
+      "full": {
+        "count": 573,
+        "tp": 349,
+        "fp": 224,
+        "fn": 851,
+        "precision": 0.6090750436300174,
+        "recall": 0.29083333333333333,
+        "f1": 0.3936830231246475,
+        "decoy_links": 105,
+        "gained_tp": 0,
+        "lost_tp": 0
+      },
+      "recall": {
+        "count": 951,
+        "tp": 536,
+        "fp": 415,
+        "fn": 664,
+        "precision": 0.5636172450052577,
+        "recall": 0.44666666666666666,
+        "f1": 0.49837284983728497,
+        "decoy_links": 112,
+        "gained_tp": 291,
+        "lost_tp": 104
+      }
+    }
+  },
+  "regimes": {
+    "crossing": {
+      "clips": 24,
+      "positives": 240,
+      "methods": {
+        "full": {
+          "count": 111,
+          "tp": 60,
+          "fp": 51,
+          "fn": 180,
+          "precision": 0.5405405405405406,
+          "recall": 0.25,
+          "f1": 0.3418803418803419,
+          "decoy_links": 21,
+          "gained_tp": 0,
+          "lost_tp": 0
+        },
+        "recall": {
+          "count": 184,
+          "tp": 134,
+          "fp": 50,
+          "fn": 106,
+          "precision": 0.7282608695652174,
+          "recall": 0.5583333333333333,
+          "f1": 0.6320754716981132,
+          "decoy_links": 21,
+          "gained_tp": 78,
+          "lost_tp": 4
+        }
+      }
+    },
+    "moving_camera": {
+      "clips": 24,
+      "positives": 240,
+      "methods": {
+        "full": {
+          "count": 112,
+          "tp": 65,
+          "fp": 47,
+          "fn": 175,
+          "precision": 0.5803571428571429,
+          "recall": 0.2708333333333333,
+          "f1": 0.3693181818181818,
+          "decoy_links": 17,
+          "gained_tp": 0,
+          "lost_tp": 0
+        },
+        "recall": {
+          "count": 190,
+          "tp": 138,
+          "fp": 52,
+          "fn": 102,
+          "precision": 0.7263157894736842,
+          "recall": 0.575,
+          "f1": 0.641860465116279,
+          "decoy_links": 22,
+          "gained_tp": 80,
+          "lost_tp": 7
+        }
+      }
+    },
+    "long_gap": {
+      "clips": 24,
+      "positives": 240,
+      "methods": {
+        "full": {
+          "count": 114,
+          "tp": 87,
+          "fp": 27,
+          "fn": 153,
+          "precision": 0.7631578947368421,
+          "recall": 0.3625,
+          "f1": 0.4915254237288136,
+          "decoy_links": 21,
+          "gained_tp": 0,
+          "lost_tp": 0
+        },
+        "recall": {
+          "count": 200,
+          "tp": 56,
+          "fp": 144,
+          "fn": 184,
+          "precision": 0.28,
+          "recall": 0.23333333333333334,
+          "f1": 0.2545454545454545,
+          "decoy_links": 22,
+          "gained_tp": 18,
+          "lost_tp": 49
+        }
+      }
+    },
+    "similar_kits": {
+      "clips": 24,
+      "positives": 240,
+      "methods": {
+        "full": {
+          "count": 116,
+          "tp": 58,
+          "fp": 58,
+          "fn": 182,
+          "precision": 0.5,
+          "recall": 0.24166666666666667,
+          "f1": 0.3258426966292135,
+          "decoy_links": 22,
+          "gained_tp": 0,
+          "lost_tp": 0
+        },
+        "recall": {
+          "count": 196,
+          "tp": 131,
+          "fp": 65,
+          "fn": 109,
+          "precision": 0.6683673469387755,
+          "recall": 0.5458333333333333,
+          "f1": 0.6009174311926605,
+          "decoy_links": 24,
+          "gained_tp": 83,
+          "lost_tp": 10
+        }
+      }
+    },
+    "combined": {
+      "clips": 24,
+      "positives": 240,
+      "methods": {
+        "full": {
+          "count": 120,
+          "tp": 79,
+          "fp": 41,
+          "fn": 161,
+          "precision": 0.6583333333333333,
+          "recall": 0.32916666666666666,
+          "f1": 0.4388888888888889,
+          "decoy_links": 24,
+          "gained_tp": 0,
+          "lost_tp": 0
+        },
+        "recall": {
+          "count": 181,
+          "tp": 77,
+          "fp": 104,
+          "fn": 163,
+          "precision": 0.425414364640884,
+          "recall": 0.32083333333333336,
+          "f1": 0.3657957244655582,
+          "decoy_links": 23,
+          "gained_tp": 32,
+          "lost_tp": 34
+        }
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Chaque passe, une note. Écoutez les 97 passes réussies de Messi à Wembley, revivez l’action qui a permis à Villa de marquer le quatrième but ou découvrez ce qui se passe quand un système de suivi perd un joueur de vue.
 
-[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.4.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
+[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.5.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
 
 ## Langage et technologies
 
@@ -62,7 +62,19 @@ remontada review examples/tracks.json --out my-review.html
 
 Comparez le résultat avec [le classement fourni](../../examples/ranking.json). Le **test de référence sur SportsMOT** constitue une expérience distincte. On soumet à ByteTrack les cadres annotés qui délimitent les joueurs, après en avoir supprimé certains et décalé d’autres. L’expérience utilise 15 séquences de football pour l’entraînement et 15 pour la validation. Elle mesure le comportement du classement face à des erreurs contrôlées. Dans l’exemple aux 37 identifiants, aucune annotation vérifiée ne permet de savoir qui est qui.
 
-### 96,98 % de précision et 69,32 % de rappel sur SportsMOT
+### v0.5 · Davantage de raccords retrouvés sur SportsMOT
+
+Dans la même simulation contrôlée sur les séquences de validation de SportsMOT, le modèle optionnel `--recall` a retrouvé **717 des 740** raccords possibles (**96,89 % de rappel**). Sur les 731 raccords retenus, 14 étaient erronés (**98,08 % de précision**). Le modèle a retrouvé 205 des 227 raccords que la version 0.4 avait manqués et en a manqué un qu’elle avait détecté.
+
+Dans une simulation distincte où les joueurs se croisent, le rappel a atteint 44,67 % et la précision est tombée à 56,36 %. Vérifiez les liens proposés avant de relier les trajectoires.
+
+```sh
+remontada select examples/tracks.json --recall --out my-recall.json
+```
+
+[Comparer les deux modèles sur cette simulation](../../benchmark/RECALL.md)
+
+### v0.4 · 96,98 % de précision et 69,32 % de rappel sur SportsMOT
 
 Avec les seules données de mouvement, la version 0.4 a sélectionné **529 raccords** sur les 15 mêmes séquences de validation que la prépublication. On compte **513 raccords corrects** et **16 erreurs**. Le modèle a retrouvé 513 des 740 raccords possibles. Les résultats cumulés dépassent les deux objectifs (95 % de précision et au moins 25 % de rappel). La précision reste inférieure à 95 % pour une des vidéos sources.
 

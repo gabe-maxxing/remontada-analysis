@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Hear Messi’s 97 completed passes at Wembley, trace the move that put Villa through for 4–0, or inspect what happens when a football tracker loses a player.
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.4.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.4.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.5.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
 
 ## Language & tech stack
 
@@ -62,7 +62,19 @@ remontada review examples/tracks.json --out my-review.html
 
 Compare your output with [the example ranking](examples/ranking.json). The **SportsMOT benchmark** is a separate experiment. It replays annotated player boxes through ByteTrack with some boxes removed and others shifted. It uses 15 football clips for training and 15 for validation. This tests how the ranking behaves under controlled errors. The 37-ID example has no verified player identities.
 
-### 96.98% precision and 69.32% recall on SportsMOT
+### v0.5 · Recovering more handovers on SportsMOT
+
+In the same controlled SportsMOT validation replay, the optional `--recall` model found **717 of 740** eligible handovers (**96.89% recall**). Of 731 selected links, 14 were wrong (**98.08% precision**). It recovered 205 of the 227 handovers v0.4 missed and lost one that v0.4 found.
+
+On a separate synthetic test with crossing players, recall rose to 44.67% and precision fell to 56.36%. Review suggested links before joining tracks.
+
+```sh
+remontada select examples/tracks.json --recall --out my-recall.json
+```
+
+[Compare both models on this replay](benchmark/RECALL.md)
+
+### v0.4 · 96.98% precision and 69.32% recall on SportsMOT
 
 Using motion data alone on the same 15 validation clips as the preprint, v0.4 selected **529 links**. Of these, **513 were correct** and **16 were wrong**. The selector recovered 513 of 740 eligible handovers. Pooled results exceeded both targets (95% precision and at least 25% recall). One source video fell short of 95% precision.
 

@@ -1,6 +1,6 @@
 # Remontada for Python
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.4.0)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0)
 
 Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
 
@@ -31,6 +31,16 @@ for link in result['links']:
 The equivalent CLI command is `remontada rank examples/tracks.json --out my-ranking.json`. Choose a fresh file. The report needs `width`, `fps` and ordered `frames` with integer `frame` and `shot` values and a `people` array. Each observation has an `id`, a foot point `xy` in pixels and optional `confidence` in [0, 1]. Confidence is shown for reference. Each shot starts a separate ID space.
 
 Higher weights favour keeping a track. The offline model looks both ways in time. Suggested continuations span up to 0.84 seconds between endpoints. A gap counts the missing frames. Scores are uncalibrated. Inspect the footage before joining IDs. All points remain in the input report.
+
+## Recover missed handovers
+
+```sh
+remontada select examples/tracks.json --recall --out my-recall.json
+```
+
+In Python, call `from remontada import recall_ids` and then `result = recall_ids(report)`. The optional [Kaoly model](src/remontada/recall.kao) uses the relative motion of nearby tracks and the evidence on each side of a gap. It re-scores the same candidate links and leaves the track weights intact. Compare each link’s `selected` and `selection_score` with `previous_selected` and `previous_score`. The top-level `previous_model` and `previous_threshold` identify the reference rule. The new scores are uncalibrated. No IDs are merged.
+
+Choose either `--recall` or `--verify` for one run. The recall model ignores kit and appearance priors in its own scores. On [controlled SportsMOT replays](benchmark/RECALL.md), it found 717 of 740 eligible handovers. On synthetic crossings it made many false links, so review the footage before accepting a match. The default `select_ids` stays at v0.4.
 
 ## Choose links for high precision
 

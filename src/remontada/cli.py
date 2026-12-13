@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from .identity import rank_ids
 from .selection import select_ids
+from .recall import recall_ids
 from .verification import verify_ids
 from .feedback import fit_feedback, review_queue
 from .review import review_html, review_summary
@@ -21,7 +22,9 @@ def main():
     select=commands.add_parser('select',help='Score observations, tracks and candidate handovers')
     select.add_argument('report',type=Path)
     select.add_argument('--out',type=Path,required=True)
-    select.add_argument('--verify',action='store_true',help='Also run the experimental kit and motion check')
+    mode=select.add_mutually_exclusive_group()
+    mode.add_argument('--recall',action='store_true',help='Re-score handovers using motion and nearby tracks, keeping the previous decisions for comparison')
+    mode.add_argument('--verify',action='store_true',help='Also run the experimental kit and motion check')
     fit=commands.add_parser('feedback',help='Fit a local adapter from one or more report and labels pairs')
     fit.add_argument('--sample',nargs=2,type=Path,action='append',required=True,metavar=('REPORT','LABELS'))
     fit.add_argument('--out',type=Path,required=True)
@@ -59,8 +62,11 @@ def main():
     try:
         if args.task in ('select','queue','feedback'):
             if args.task=='select':
-                result=(verify_ids if args.verify else select_ids)(load(args.report))
+                selector=recall_ids if args.recall else verify_ids if args.verify else select_ids
+                result=selector(load(args.report))
                 message=f"{sum(e['selected'] for e in result['links'])} selected links"
+                if args.recall:
+                    message+=f", {sum(e['previous_selected'] for e in result['links'])} previously selected"
                 if args.verify:
                     message+=f", {sum(e['verified'] for e in result['links'])} independent visual matches"
             elif args.task=='feedback':

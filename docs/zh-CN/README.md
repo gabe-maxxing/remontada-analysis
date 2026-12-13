@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* 每一次传球，都是一个音符。听听梅西在温布利球场的 97 次成功传球，重温比利亚将比分改写为 4–0 的那次进攻，或者看看跟踪系统跟丢球员后会发生什么。
 
-[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.4.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.4.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
+[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.5.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
 
 ## 编程语言与技术栈
 
@@ -62,7 +62,19 @@ remontada review examples/tracks.json --out my-review.html
 
 你可以将输出与[示例排名](../../examples/ranking.json)对照。**SportsMOT 基准测试**是一项独立实验。我们从标注好的球员边界框中随机删除一部分，对其余框的位置施加扰动，再按帧输入 ByteTrack。实验使用 15 段足球视频进行训练，另用 15 段进行验证，以观察排名方法在可控误差下的表现。前面提到的 37 个 ID 所对应的球员身份未经核实。
 
-### SportsMOT 上的精确率为 96.98%，召回率为 69.32%
+### v0.5 · 在 SportsMOT 上找回更多轨迹连接
+
+在同一次 SportsMOT 受控验证回放中，可选的 `--recall` 模型找回了 **740 个符合条件的真实连接中的 717 个**（**召回率 96.89%**）。模型选出的 731 个连接中有 14 个错误（**精确率 98.08%**）。在 v0.4 漏掉的 227 个连接中，新模型找回了 205 个，同时漏掉了 1 个 v0.4 已识别的连接。
+
+在另一项模拟球员交叉跑动的测试中，召回率升至 44.67%，精确率降至 56.36%。合并轨迹前，请先核对建议的关联。
+
+```sh
+remontada select examples/tracks.json --recall --out my-recall.json
+```
+
+[对比两种模型在此次回放中的表现](../../benchmark/RECALL.md)
+
+### v0.4 · SportsMOT 上的精确率为 96.98%，召回率为 69.32%
 
 在预印本使用的同一组 15 段验证视频上，v0.4 仅凭运动数据选出了 **529 个轨迹连接**，其中 **513 个正确，16 个错误**。在 740 个符合条件的真实连接中，模型找回了 513 个。汇总结果超过了 95% 的精确率目标和 25% 的最低召回率要求。其中一个源视频的精确率低于 95%。
 

@@ -1,0 +1,1613 @@
+{
+  "model_sha256": "a7441ac055244837ef85c03488d3000f7c292f1940436ee239bcbe92f373fd88",
+  "selection_sha256": "668e9334326481030b2f54339f761ee74fcbeffed95e256fbeffbc34285a90ea",
+  "total": {
+    "eligible": 740,
+    "previous": {
+      "count": 529,
+      "tp": 513,
+      "fp": 16,
+      "fn": 227,
+      "precision": 0.9697542533081286,
+      "recall": 0.6932432432432433,
+      "f1": 0.8085106382978723
+    },
+    "selected": {
+      "count": 731,
+      "tp": 717,
+      "fp": 14,
+      "fn": 23,
+      "precision": 0.9808481532147743,
+      "recall": 0.9689189189189189,
+      "f1": 0.9748470428280082
+    },
+    "gained_tp": 205,
+    "lost_tp": 1,
+    "added_fp": 10,
+    "removed_fp": 12,
+    "singleton": {
+      "eligible": 361,
+      "previous": {
+        "count": 233,
+        "tp": 222,
+        "fp": 11,
+        "fn": 139,
+        "precision": 0.9527896995708155,
+        "recall": 0.6149584487534626,
+        "f1": 0.7474747474747475
+      },
+      "selected": {
+        "count": 353,
+        "tp": 348,
+        "fp": 5,
+        "fn": 13,
+        "precision": 0.9858356940509915,
+        "recall": 0.96398891966759,
+        "f1": 0.9747899159663865
+      },
+      "gained_tp": 127,
+      "lost_tp": 1,
+      "added_fp": 2,
+      "removed_fp": 8
+    },
+    "other": {
+      "eligible": 379,
+      "previous": {
+        "count": 296,
+        "tp": 291,
+        "fp": 5,
+        "fn": 88,
+        "precision": 0.9831081081081081,
+        "recall": 0.7678100263852242,
+        "f1": 0.8622222222222222
+      },
+      "selected": {
+        "count": 378,
+        "tp": 369,
+        "fp": 9,
+        "fn": 10,
+        "precision": 0.9761904761904762,
+        "recall": 0.9736147757255936,
+        "f1": 0.9749009247027741
+      },
+      "gained_tp": 78,
+      "lost_tp": 0,
+      "added_fp": 8,
+      "removed_fp": 4
+    }
+  },
+  "sources": {
+    "v_2QhNRucNC7E": {
+      "eligible": 31,
+      "previous": {
+        "count": 19,
+        "tp": 18,
+        "fp": 1,
+        "fn": 13,
+        "precision": 0.9473684210526315,
+        "recall": 0.5806451612903226,
+        "f1": 0.72
+      },
+      "selected": {
+        "count": 28,
+        "tp": 28,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.9032258064516129,
+        "f1": 0.9491525423728814
+      },
+      "gained_tp": 11,
+      "lost_tp": 1,
+      "added_fp": 0,
+      "removed_fp": 1,
+      "singleton": {
+        "eligible": 13,
+        "previous": {
+          "count": 9,
+          "tp": 8,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.8888888888888888,
+          "recall": 0.6153846153846154,
+          "f1": 0.7272727272727273
+        },
+        "selected": {
+          "count": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9230769230769231,
+          "f1": 0.96
+        },
+        "gained_tp": 5,
+        "lost_tp": 1,
+        "added_fp": 0,
+        "removed_fp": 1
+      },
+      "other": {
+        "eligible": 18,
+        "previous": {
+          "count": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.5555555555555556,
+          "f1": 0.7142857142857143
+        },
+        "selected": {
+          "count": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8888888888888888,
+          "f1": 0.9411764705882353
+        },
+        "gained_tp": 6,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_G-vNjfx1GGc": {
+      "eligible": 189,
+      "previous": {
+        "count": 145,
+        "tp": 140,
+        "fp": 5,
+        "fn": 49,
+        "precision": 0.9655172413793104,
+        "recall": 0.7407407407407407,
+        "f1": 0.8383233532934131
+      },
+      "selected": {
+        "count": 187,
+        "tp": 187,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.9894179894179894,
+        "f1": 0.9946808510638298
+      },
+      "gained_tp": 47,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 5,
+      "singleton": {
+        "eligible": 98,
+        "previous": {
+          "count": 71,
+          "tp": 67,
+          "fp": 4,
+          "fn": 31,
+          "precision": 0.9436619718309859,
+          "recall": 0.6836734693877551,
+          "f1": 0.7928994082840237
+        },
+        "selected": {
+          "count": 97,
+          "tp": 97,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9897959183673469,
+          "f1": 0.9948717948717949
+        },
+        "gained_tp": 30,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 4
+      },
+      "other": {
+        "eligible": 91,
+        "previous": {
+          "count": 74,
+          "tp": 73,
+          "fp": 1,
+          "fn": 18,
+          "precision": 0.9864864864864865,
+          "recall": 0.8021978021978022,
+          "f1": 0.8848484848484849
+        },
+        "selected": {
+          "count": 90,
+          "tp": 90,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.989010989010989,
+          "f1": 0.994475138121547
+        },
+        "gained_tp": 17,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 1
+      }
+    },
+    "v_ITo3sCnpw_k": {
+      "eligible": 215,
+      "previous": {
+        "count": 147,
+        "tp": 140,
+        "fp": 7,
+        "fn": 75,
+        "precision": 0.9523809523809523,
+        "recall": 0.6511627906976745,
+        "f1": 0.7734806629834254
+      },
+      "selected": {
+        "count": 216,
+        "tp": 210,
+        "fp": 6,
+        "fn": 5,
+        "precision": 0.9722222222222222,
+        "recall": 0.9767441860465116,
+        "f1": 0.974477958236659
+      },
+      "gained_tp": 70,
+      "lost_tp": 0,
+      "added_fp": 4,
+      "removed_fp": 5,
+      "singleton": {
+        "eligible": 100,
+        "previous": {
+          "count": 61,
+          "tp": 56,
+          "fp": 5,
+          "fn": 44,
+          "precision": 0.9180327868852459,
+          "recall": 0.56,
+          "f1": 0.6956521739130435
+        },
+        "selected": {
+          "count": 99,
+          "tp": 96,
+          "fp": 3,
+          "fn": 4,
+          "precision": 0.9696969696969697,
+          "recall": 0.96,
+          "f1": 0.964824120603015
+        },
+        "gained_tp": 40,
+        "lost_tp": 0,
+        "added_fp": 1,
+        "removed_fp": 3
+      },
+      "other": {
+        "eligible": 115,
+        "previous": {
+          "count": 86,
+          "tp": 84,
+          "fp": 2,
+          "fn": 31,
+          "precision": 0.9767441860465116,
+          "recall": 0.7304347826086957,
+          "f1": 0.835820895522388
+        },
+        "selected": {
+          "count": 117,
+          "tp": 114,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.9743589743589743,
+          "recall": 0.991304347826087,
+          "f1": 0.9827586206896551
+        },
+        "gained_tp": 30,
+        "lost_tp": 0,
+        "added_fp": 3,
+        "removed_fp": 2
+      }
+    },
+    "v_dw7LOz17Omg": {
+      "eligible": 85,
+      "previous": {
+        "count": 61,
+        "tp": 61,
+        "fp": 0,
+        "fn": 24,
+        "precision": 1.0,
+        "recall": 0.7176470588235294,
+        "f1": 0.8356164383561644
+      },
+      "selected": {
+        "count": 84,
+        "tp": 84,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9882352941176471,
+        "f1": 0.9940828402366864
+      },
+      "gained_tp": 23,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 0,
+      "singleton": {
+        "eligible": 34,
+        "previous": {
+          "count": 18,
+          "tp": 18,
+          "fp": 0,
+          "fn": 16,
+          "precision": 1.0,
+          "recall": 0.5294117647058824,
+          "f1": 0.6923076923076923
+        },
+        "selected": {
+          "count": 34,
+          "tp": 34,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 16,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 51,
+        "previous": {
+          "count": 43,
+          "tp": 43,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.8431372549019608,
+          "f1": 0.9148936170212766
+        },
+        "selected": {
+          "count": 50,
+          "tp": 50,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9803921568627451,
+          "f1": 0.9900990099009901
+        },
+        "gained_tp": 7,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_i2_L4qquVg0": {
+      "eligible": 220,
+      "previous": {
+        "count": 157,
+        "tp": 154,
+        "fp": 3,
+        "fn": 66,
+        "precision": 0.9808917197452229,
+        "recall": 0.7,
+        "f1": 0.8169761273209549
+      },
+      "selected": {
+        "count": 216,
+        "tp": 208,
+        "fp": 8,
+        "fn": 12,
+        "precision": 0.9629629629629629,
+        "recall": 0.9454545454545454,
+        "f1": 0.9541284403669725
+      },
+      "gained_tp": 54,
+      "lost_tp": 0,
+      "added_fp": 6,
+      "removed_fp": 1,
+      "singleton": {
+        "eligible": 116,
+        "previous": {
+          "count": 74,
+          "tp": 73,
+          "fp": 1,
+          "fn": 43,
+          "precision": 0.9864864864864865,
+          "recall": 0.6293103448275862,
+          "f1": 0.7684210526315789
+        },
+        "selected": {
+          "count": 111,
+          "tp": 109,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.9819819819819819,
+          "recall": 0.9396551724137931,
+          "f1": 0.960352422907489
+        },
+        "gained_tp": 36,
+        "lost_tp": 0,
+        "added_fp": 1,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 104,
+        "previous": {
+          "count": 83,
+          "tp": 81,
+          "fp": 2,
+          "fn": 23,
+          "precision": 0.9759036144578314,
+          "recall": 0.7788461538461539,
+          "f1": 0.8663101604278075
+        },
+        "selected": {
+          "count": 105,
+          "tp": 99,
+          "fp": 6,
+          "fn": 5,
+          "precision": 0.9428571428571428,
+          "recall": 0.9519230769230769,
+          "f1": 0.9473684210526315
+        },
+        "gained_tp": 18,
+        "lost_tp": 0,
+        "added_fp": 5,
+        "removed_fp": 1
+      }
+    }
+  },
+  "clips": {
+    "v_2QhNRucNC7E_c017": {
+      "eligible": 31,
+      "previous": {
+        "count": 19,
+        "tp": 18,
+        "fp": 1,
+        "fn": 13,
+        "precision": 0.9473684210526315,
+        "recall": 0.5806451612903226,
+        "f1": 0.72
+      },
+      "selected": {
+        "count": 28,
+        "tp": 28,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.9032258064516129,
+        "f1": 0.9491525423728814
+      },
+      "gained_tp": 11,
+      "lost_tp": 1,
+      "added_fp": 0,
+      "removed_fp": 1,
+      "singleton": {
+        "eligible": 13,
+        "previous": {
+          "count": 9,
+          "tp": 8,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.8888888888888888,
+          "recall": 0.6153846153846154,
+          "f1": 0.7272727272727273
+        },
+        "selected": {
+          "count": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9230769230769231,
+          "f1": 0.96
+        },
+        "gained_tp": 5,
+        "lost_tp": 1,
+        "added_fp": 0,
+        "removed_fp": 1
+      },
+      "other": {
+        "eligible": 18,
+        "previous": {
+          "count": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.5555555555555556,
+          "f1": 0.7142857142857143
+        },
+        "selected": {
+          "count": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8888888888888888,
+          "f1": 0.9411764705882353
+        },
+        "gained_tp": 6,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_G-vNjfx1GGc_c004": {
+      "eligible": 30,
+      "previous": {
+        "count": 24,
+        "tp": 23,
+        "fp": 1,
+        "fn": 7,
+        "precision": 0.9583333333333334,
+        "recall": 0.7666666666666667,
+        "f1": 0.8518518518518519
+      },
+      "selected": {
+        "count": 29,
+        "tp": 29,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9666666666666667,
+        "f1": 0.9830508474576272
+      },
+      "gained_tp": 6,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 1,
+      "singleton": {
+        "eligible": 5,
+        "previous": {
+          "count": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8888888888888888
+        },
+        "selected": {
+          "count": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 1,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 25,
+        "previous": {
+          "count": 20,
+          "tp": 19,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.95,
+          "recall": 0.76,
+          "f1": 0.8444444444444444
+        },
+        "selected": {
+          "count": 24,
+          "tp": 24,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.96,
+          "f1": 0.9795918367346939
+        },
+        "gained_tp": 5,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 1
+      }
+    },
+    "v_G-vNjfx1GGc_c008": {
+      "eligible": 58,
+      "previous": {
+        "count": 49,
+        "tp": 48,
+        "fp": 1,
+        "fn": 10,
+        "precision": 0.9795918367346939,
+        "recall": 0.8275862068965517,
+        "f1": 0.897196261682243
+      },
+      "selected": {
+        "count": 58,
+        "tp": 58,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gained_tp": 10,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 1,
+      "singleton": {
+        "eligible": 42,
+        "previous": {
+          "count": 34,
+          "tp": 33,
+          "fp": 1,
+          "fn": 9,
+          "precision": 0.9705882352941176,
+          "recall": 0.7857142857142857,
+          "f1": 0.868421052631579
+        },
+        "selected": {
+          "count": 42,
+          "tp": 42,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 9,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 1
+      },
+      "other": {
+        "eligible": 16,
+        "previous": {
+          "count": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9375,
+          "f1": 0.967741935483871
+        },
+        "selected": {
+          "count": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 1,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_G-vNjfx1GGc_c600": {
+      "eligible": 60,
+      "previous": {
+        "count": 42,
+        "tp": 41,
+        "fp": 1,
+        "fn": 19,
+        "precision": 0.9761904761904762,
+        "recall": 0.6833333333333333,
+        "f1": 0.803921568627451
+      },
+      "selected": {
+        "count": 59,
+        "tp": 59,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9833333333333333,
+        "f1": 0.9915966386554622
+      },
+      "gained_tp": 18,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 1,
+      "singleton": {
+        "eligible": 27,
+        "previous": {
+          "count": 16,
+          "tp": 15,
+          "fp": 1,
+          "fn": 12,
+          "precision": 0.9375,
+          "recall": 0.5555555555555556,
+          "f1": 0.6976744186046512
+        },
+        "selected": {
+          "count": 26,
+          "tp": 26,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9629629629629629,
+          "f1": 0.9811320754716981
+        },
+        "gained_tp": 11,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 1
+      },
+      "other": {
+        "eligible": 33,
+        "previous": {
+          "count": 26,
+          "tp": 26,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.7878787878787878,
+          "f1": 0.8813559322033898
+        },
+        "selected": {
+          "count": 33,
+          "tp": 33,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 7,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_G-vNjfx1GGc_c601": {
+      "eligible": 41,
+      "previous": {
+        "count": 30,
+        "tp": 28,
+        "fp": 2,
+        "fn": 13,
+        "precision": 0.9333333333333333,
+        "recall": 0.6829268292682927,
+        "f1": 0.7887323943661971
+      },
+      "selected": {
+        "count": 41,
+        "tp": 41,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gained_tp": 13,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 2,
+      "singleton": {
+        "eligible": 24,
+        "previous": {
+          "count": 17,
+          "tp": 15,
+          "fp": 2,
+          "fn": 9,
+          "precision": 0.8823529411764706,
+          "recall": 0.625,
+          "f1": 0.7317073170731707
+        },
+        "selected": {
+          "count": 24,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 9,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 2
+      },
+      "other": {
+        "eligible": 17,
+        "previous": {
+          "count": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.7647058823529411,
+          "f1": 0.8666666666666667
+        },
+        "selected": {
+          "count": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 4,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_ITo3sCnpw_k_c007": {
+      "eligible": 29,
+      "previous": {
+        "count": 19,
+        "tp": 17,
+        "fp": 2,
+        "fn": 12,
+        "precision": 0.8947368421052632,
+        "recall": 0.5862068965517241,
+        "f1": 0.7083333333333334
+      },
+      "selected": {
+        "count": 30,
+        "tp": 29,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9666666666666667,
+        "recall": 1.0,
+        "f1": 0.9830508474576272
+      },
+      "gained_tp": 12,
+      "lost_tp": 0,
+      "added_fp": 1,
+      "removed_fp": 2,
+      "singleton": {
+        "eligible": 13,
+        "previous": {
+          "count": 8,
+          "tp": 7,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.875,
+          "recall": 0.5384615384615384,
+          "f1": 0.6666666666666666
+        },
+        "selected": {
+          "count": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 6,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 1
+      },
+      "other": {
+        "eligible": 16,
+        "previous": {
+          "count": 11,
+          "tp": 10,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9090909090909091,
+          "recall": 0.625,
+          "f1": 0.7407407407407407
+        },
+        "selected": {
+          "count": 17,
+          "tp": 16,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9411764705882353,
+          "recall": 1.0,
+          "f1": 0.9696969696969697
+        },
+        "gained_tp": 6,
+        "lost_tp": 0,
+        "added_fp": 1,
+        "removed_fp": 1
+      }
+    },
+    "v_ITo3sCnpw_k_c010": {
+      "eligible": 21,
+      "previous": {
+        "count": 20,
+        "tp": 20,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9523809523809523,
+        "f1": 0.975609756097561
+      },
+      "selected": {
+        "count": 21,
+        "tp": 21,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gained_tp": 1,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 0,
+      "singleton": {
+        "eligible": 2,
+        "previous": {
+          "count": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "selected": {
+          "count": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 0,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 19,
+        "previous": {
+          "count": 18,
+          "tp": 18,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9473684210526315,
+          "f1": 0.972972972972973
+        },
+        "selected": {
+          "count": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 1,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_ITo3sCnpw_k_c011": {
+      "eligible": 33,
+      "previous": {
+        "count": 24,
+        "tp": 24,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.7272727272727273,
+        "f1": 0.8421052631578947
+      },
+      "selected": {
+        "count": 32,
+        "tp": 31,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.96875,
+        "recall": 0.9393939393939394,
+        "f1": 0.9538461538461539
+      },
+      "gained_tp": 7,
+      "lost_tp": 0,
+      "added_fp": 1,
+      "removed_fp": 0,
+      "singleton": {
+        "eligible": 11,
+        "previous": {
+          "count": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.6363636363636364,
+          "f1": 0.7777777777777778
+        },
+        "selected": {
+          "count": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9090909090909091,
+          "f1": 0.9523809523809523
+        },
+        "gained_tp": 3,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 22,
+        "previous": {
+          "count": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.7727272727272727,
+          "f1": 0.8717948717948718
+        },
+        "selected": {
+          "count": 22,
+          "tp": 21,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9545454545454546,
+          "recall": 0.9545454545454546,
+          "f1": 0.9545454545454546
+        },
+        "gained_tp": 4,
+        "lost_tp": 0,
+        "added_fp": 1,
+        "removed_fp": 0
+      }
+    },
+    "v_ITo3sCnpw_k_c012": {
+      "eligible": 132,
+      "previous": {
+        "count": 84,
+        "tp": 79,
+        "fp": 5,
+        "fn": 53,
+        "precision": 0.9404761904761905,
+        "recall": 0.5984848484848485,
+        "f1": 0.7314814814814815
+      },
+      "selected": {
+        "count": 133,
+        "tp": 129,
+        "fp": 4,
+        "fn": 3,
+        "precision": 0.9699248120300752,
+        "recall": 0.9772727272727273,
+        "f1": 0.9735849056603774
+      },
+      "gained_tp": 50,
+      "lost_tp": 0,
+      "added_fp": 2,
+      "removed_fp": 3,
+      "singleton": {
+        "eligible": 74,
+        "previous": {
+          "count": 44,
+          "tp": 40,
+          "fp": 4,
+          "fn": 34,
+          "precision": 0.9090909090909091,
+          "recall": 0.5405405405405406,
+          "f1": 0.6779661016949152
+        },
+        "selected": {
+          "count": 74,
+          "tp": 71,
+          "fp": 3,
+          "fn": 3,
+          "precision": 0.9594594594594594,
+          "recall": 0.9594594594594594,
+          "f1": 0.9594594594594594
+        },
+        "gained_tp": 31,
+        "lost_tp": 0,
+        "added_fp": 1,
+        "removed_fp": 2
+      },
+      "other": {
+        "eligible": 58,
+        "previous": {
+          "count": 40,
+          "tp": 39,
+          "fp": 1,
+          "fn": 19,
+          "precision": 0.975,
+          "recall": 0.6724137931034483,
+          "f1": 0.7959183673469388
+        },
+        "selected": {
+          "count": 59,
+          "tp": 58,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9830508474576272,
+          "recall": 1.0,
+          "f1": 0.9914529914529915
+        },
+        "gained_tp": 19,
+        "lost_tp": 0,
+        "added_fp": 1,
+        "removed_fp": 1
+      }
+    },
+    "v_dw7LOz17Omg_c053": {
+      "eligible": 55,
+      "previous": {
+        "count": 40,
+        "tp": 40,
+        "fp": 0,
+        "fn": 15,
+        "precision": 1.0,
+        "recall": 0.7272727272727273,
+        "f1": 0.8421052631578947
+      },
+      "selected": {
+        "count": 54,
+        "tp": 54,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9818181818181818,
+        "f1": 0.9908256880733946
+      },
+      "gained_tp": 14,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 0,
+      "singleton": {
+        "eligible": 25,
+        "previous": {
+          "count": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 12,
+          "precision": 1.0,
+          "recall": 0.52,
+          "f1": 0.6842105263157895
+        },
+        "selected": {
+          "count": 25,
+          "tp": 25,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 12,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 30,
+        "previous": {
+          "count": 27,
+          "tp": 27,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.9,
+          "f1": 0.9473684210526315
+        },
+        "selected": {
+          "count": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9666666666666667,
+          "f1": 0.9830508474576272
+        },
+        "gained_tp": 2,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_dw7LOz17Omg_c067": {
+      "eligible": 30,
+      "previous": {
+        "count": 21,
+        "tp": 21,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.7,
+        "f1": 0.8235294117647058
+      },
+      "selected": {
+        "count": 30,
+        "tp": 30,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gained_tp": 9,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 0,
+      "singleton": {
+        "eligible": 9,
+        "previous": {
+          "count": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.5555555555555556,
+          "f1": 0.7142857142857143
+        },
+        "selected": {
+          "count": 9,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 4,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 21,
+        "previous": {
+          "count": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.7619047619047619,
+          "f1": 0.8648648648648649
+        },
+        "selected": {
+          "count": 21,
+          "tp": 21,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 5,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_i2_L4qquVg0_c006": {
+      "eligible": 45,
+      "previous": {
+        "count": 33,
+        "tp": 32,
+        "fp": 1,
+        "fn": 13,
+        "precision": 0.9696969696969697,
+        "recall": 0.7111111111111111,
+        "f1": 0.8205128205128205
+      },
+      "selected": {
+        "count": 44,
+        "tp": 42,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.9545454545454546,
+        "recall": 0.9333333333333333,
+        "f1": 0.9438202247191011
+      },
+      "gained_tp": 10,
+      "lost_tp": 0,
+      "added_fp": 2,
+      "removed_fp": 1,
+      "singleton": {
+        "eligible": 20,
+        "previous": {
+          "count": 14,
+          "tp": 14,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.7,
+          "f1": 0.8235294117647058
+        },
+        "selected": {
+          "count": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 6,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 25,
+        "previous": {
+          "count": 19,
+          "tp": 18,
+          "fp": 1,
+          "fn": 7,
+          "precision": 0.9473684210526315,
+          "recall": 0.72,
+          "f1": 0.8181818181818182
+        },
+        "selected": {
+          "count": 24,
+          "tp": 22,
+          "fp": 2,
+          "fn": 3,
+          "precision": 0.9166666666666666,
+          "recall": 0.88,
+          "f1": 0.8979591836734694
+        },
+        "gained_tp": 4,
+        "lost_tp": 0,
+        "added_fp": 2,
+        "removed_fp": 1
+      }
+    },
+    "v_i2_L4qquVg0_c007": {
+      "eligible": 34,
+      "previous": {
+        "count": 22,
+        "tp": 22,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.6470588235294118,
+        "f1": 0.7857142857142857
+      },
+      "selected": {
+        "count": 34,
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gained_tp": 12,
+      "lost_tp": 0,
+      "added_fp": 0,
+      "removed_fp": 0,
+      "singleton": {
+        "eligible": 20,
+        "previous": {
+          "count": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75
+        },
+        "selected": {
+          "count": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 8,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 14,
+        "previous": {
+          "count": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.7142857142857143,
+          "f1": 0.8333333333333334
+        },
+        "selected": {
+          "count": 14,
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "gained_tp": 4,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      }
+    },
+    "v_i2_L4qquVg0_c009": {
+      "eligible": 40,
+      "previous": {
+        "count": 30,
+        "tp": 30,
+        "fp": 0,
+        "fn": 10,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      "selected": {
+        "count": 39,
+        "tp": 38,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.9743589743589743,
+        "recall": 0.95,
+        "f1": 0.9620253164556962
+      },
+      "gained_tp": 8,
+      "lost_tp": 0,
+      "added_fp": 1,
+      "removed_fp": 0,
+      "singleton": {
+        "eligible": 14,
+        "previous": {
+          "count": 9,
+          "tp": 9,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.6428571428571429,
+          "f1": 0.782608695652174
+        },
+        "selected": {
+          "count": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9285714285714286,
+          "f1": 0.9629629629629629
+        },
+        "gained_tp": 4,
+        "lost_tp": 0,
+        "added_fp": 0,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 26,
+        "previous": {
+          "count": 21,
+          "tp": 21,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.8076923076923077,
+          "f1": 0.8936170212765957
+        },
+        "selected": {
+          "count": 26,
+          "tp": 25,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9615384615384616,
+          "recall": 0.9615384615384616,
+          "f1": 0.9615384615384616
+        },
+        "gained_tp": 4,
+        "lost_tp": 0,
+        "added_fp": 1,
+        "removed_fp": 0
+      }
+    },
+    "v_i2_L4qquVg0_c010": {
+      "eligible": 101,
+      "previous": {
+        "count": 72,
+        "tp": 70,
+        "fp": 2,
+        "fn": 31,
+        "precision": 0.9722222222222222,
+        "recall": 0.693069306930693,
+        "f1": 0.8092485549132948
+      },
+      "selected": {
+        "count": 99,
+        "tp": 94,
+        "fp": 5,
+        "fn": 7,
+        "precision": 0.9494949494949495,
+        "recall": 0.9306930693069307,
+        "f1": 0.94
+      },
+      "gained_tp": 24,
+      "lost_tp": 0,
+      "added_fp": 3,
+      "removed_fp": 0,
+      "singleton": {
+        "eligible": 62,
+        "previous": {
+          "count": 39,
+          "tp": 38,
+          "fp": 1,
+          "fn": 24,
+          "precision": 0.9743589743589743,
+          "recall": 0.6129032258064516,
+          "f1": 0.7524752475247525
+        },
+        "selected": {
+          "count": 58,
+          "tp": 56,
+          "fp": 2,
+          "fn": 6,
+          "precision": 0.9655172413793104,
+          "recall": 0.9032258064516129,
+          "f1": 0.9333333333333333
+        },
+        "gained_tp": 18,
+        "lost_tp": 0,
+        "added_fp": 1,
+        "removed_fp": 0
+      },
+      "other": {
+        "eligible": 39,
+        "previous": {
+          "count": 33,
+          "tp": 32,
+          "fp": 1,
+          "fn": 7,
+          "precision": 0.9696969696969697,
+          "recall": 0.8205128205128205,
+          "f1": 0.8888888888888888
+        },
+        "selected": {
+          "count": 41,
+          "tp": 38,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.926829268292683,
+          "recall": 0.9743589743589743,
+          "f1": 0.95
+        },
+        "gained_tp": 6,
+        "lost_tp": 0,
+        "added_fp": 2,
+        "removed_fp": 0
+      }
+    }
+  },
+  "previous_misses": {
+    "below_cutoff": 227,
+    "both": 0,
+    "free": 219,
+    "free_without_higher_rival": 189,
+    "gap_0": 17,
+    "gap_1": 33,
+    "gap_10+": 10,
+    "gap_2": 51,
+    "gap_3-4": 74,
+    "gap_5-9": 42,
+    "in_original_suggestions": 145,
+    "source": 3,
+    "target": 5
+  },
+  "remaining_misses": {
+    "below_cutoff": 20,
+    "both": 0,
+    "free": 13,
+    "free_without_higher_rival": 12,
+    "gap_0": 2,
+    "gap_1": 4,
+    "gap_10+": 2,
+    "gap_2": 5,
+    "gap_3-4": 5,
+    "gap_5-9": 5,
+    "in_original_suggestions": 6,
+    "source": 4,
+    "target": 6
+  }
+}

@@ -8,7 +8,7 @@
 
 *Cada pase, una nota.* Escucha los 97 pases que completó Messi en Wembley, sigue la jugada que dejó a Villa solo ante el portero en el 4–0 o descubre qué ocurre cuando un sistema de seguimiento pierde de vista a un jugador.
 
-[Escuchar Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar la versión 0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.4.0) · [Guía de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
+[Escuchar Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar la versión 0.5.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0) · [Guía de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
 
 ## Lenguaje y tecnologías
 
@@ -62,7 +62,19 @@ remontada review examples/tracks.json --out my-review.html
 
 Compara el resultado con [la clasificación de ejemplo](../../examples/ranking.json). La **evaluación con SportsMOT** es un experimento independiente. A partir de las anotaciones, se eliminan algunos recuadros que delimitan a los jugadores y se desplazan otros antes de pasar la secuencia a ByteTrack. Se usan 15 clips de fútbol para el entrenamiento y otros 15 para la validación. Así se estudia cómo responde la clasificación a errores controlados. En el ejemplo de los 37 ID no se ha verificado a qué jugador corresponde cada uno.
 
-### 96,98 % de precisión y 69,32 % de sensibilidad en SportsMOT
+### v0.5 · Más enlaces recuperados en SportsMOT
+
+En la misma simulación controlada de validación con SportsMOT, el modelo opcional `--recall` recuperó **717 de las 740** continuaciones posibles (**96,89 % de sensibilidad**). De los 731 enlaces seleccionados, 14 fueron erróneos (**98,08 % de precisión**). El modelo recuperó 205 de las 227 continuaciones que la versión 0.4 había pasado por alto y omitió una que esa versión sí había detectado.
+
+En una simulación aparte con jugadores que se cruzan, la sensibilidad subió al 44,67 % y la precisión cayó al 56,36 %. Revisa los enlaces propuestos antes de unir trayectorias.
+
+```sh
+remontada select examples/tracks.json --recall --out my-recall.json
+```
+
+[Comparar los dos modelos en esta simulación](../../benchmark/RECALL.md)
+
+### v0.4 · 96,98 % de precisión y 69,32 % de sensibilidad en SportsMOT
 
 Con solo datos de movimiento, la versión 0.4 seleccionó **529 enlaces** en los mismos 15 clips de validación de la prepublicación. Hubo **513 aciertos** y **16 errores**. Se recuperaron 513 de las 740 continuaciones posibles. En conjunto, se superaron los dos objetivos (95 % de precisión y al menos un 25 % de sensibilidad). En uno de los vídeos de origen, la precisión quedó por debajo del 95 %.
 
