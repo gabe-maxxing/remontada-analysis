@@ -33,6 +33,19 @@ python -c "import json; print(json.load(open('my-ranking.json'))['tracks'][0])"
 
 The example works offline once installed. Compare the output with [the saved ranking](examples/ranking.json). An ID belongs to one track and a player can have several. The [English preprint](paper/identity.pdf) explains how to evaluate proposed links.
 
+## Review one handover in Kaoly
+
+The [review module](src/remontada/review.kao) uses the same ranking to produce a self-contained HTML page. Run this after the first example, then open `my-review.html` and choose **Start review**.
+
+```kao
+from remontada import review_html
+let page = review_html(report)
+with Path('my-review.html').open('x', encoding='utf-8') as output:
+    output.write(page)
+```
+
+The [audit](benchmark/audit.kao) shows how the review cutoff was chosen. The [tests](tests/test_review.kao) show which labels the library accepts.
+
 ## Follow one pass through the code
 
 | Question | Kaoly source | What to look for |
@@ -56,13 +69,13 @@ Editing workflow inspired by [Compound](https://compound.mov/).
 
 | Subsystem | Files | Nonblank lines | Bytes | Relative size |
 | :--- | ---: | ---: | ---: | :--- |
-| [Library and CLI](src/remontada/) | 7 | 843 | 41,856 | ████████████ |
-| [Match analysis and exports](./) | 9 | 627 | 30,444 | █████████ |
-| [Tracking benchmark](benchmark/) | 7 | 514 | 26,392 | ███████ |
-| [Tests](tests/) | 5 | 352 | 18,478 | █████ |
+| [Library and CLI](src/remontada/) | 8 | 933 | 47,091 | ████████████ |
+| [Match analysis and exports](./) | 9 | 627 | 30,444 | ████████ |
+| [Tracking benchmark](benchmark/) | 9 | 658 | 33,988 | ████████ |
+| [Tests](tests/) | 6 | 452 | 24,278 | ██████ |
 | [Project tools](tools/) | 1 | 77 | 3,895 | █ |
 | [Research paper](paper/) | 1 | 237 | 15,166 | ███ |
-| **Total** | **30** | **2,650** | **136,231** | |
+| **Total** | **34** | **2,984** | **154,862** | |
 
 <!-- kaoly:end -->
 
@@ -70,7 +83,7 @@ The bars compare nonblank lines with the largest subsystem, rounded to the neare
 
 The [inventory script](tools/kaoly_stats.kao) counts regular `.kao` files directly in the repository root, `src/remontada`, `benchmark`, `tests`, `paper` and `tools`. It reads Git’s tracked files and untracked files outside ignore rules, so contributors can check a change before committing. It skips hidden files and symlinks. Generated Python, datasets, images and other languages are outside these totals.
 
-GitHub’s [Linguist language registry](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml) does not currently recognise Kaoly. The badge and table give a local count of Kaoly source independent of the GitHub language bar. [Repository attributes](.gitattributes) mark the Python builds and bundled inspector as generated, and exclude the three HTML presentation templates from the bar. GitHub may omit the bar until Kaoly is supported. The .kao files keep their own extension without an alias to another language.
+GitHub’s [Linguist language registry](https://github.com/github-linguist/linguist/blob/main/lib/linguist/languages.yml) does not currently recognise Kaoly. The badge and table give a local count of Kaoly source independent of the GitHub language bar. [Repository attributes](.gitattributes) mark the Python builds and bundled inspector as generated, and exclude the HTML presentation templates from the bar. GitHub may omit the bar until Kaoly is supported. The .kao files keep their own extension without an alias to another language.
 
 ### Refresh the badge and table
 

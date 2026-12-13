@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from .identity import rank_ids
+from .review import review_html, review_summary
 from .media import probe, contact_sheet
 from .score import score,render_audio,write_wav,write_midi
 from .tribute import tribute
@@ -14,6 +15,11 @@ define main():
     rank=commands.add_parser('rank',help='Rank IDs and suggest links for offline review')
     rank.add_argument('report',type=Path)
     rank.add_argument('--out',type=Path,required=True)
+    review=commands.add_parser('review',help='Inspect suggested links or check saved labels')
+    review.add_argument('report',type=Path)
+    mode=review.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--out',type=Path,help='Create a standalone HTML inspector')
+    mode.add_argument('--decisions',type=Path,help='Validate a downloaded JSON file and print counts')
     view=commands.add_parser('probe',help='Inspect the first local video stream')
     view.add_argument('path')
     sheet=commands.add_parser('sheet',help='Export labelled thumbnails')
@@ -37,6 +43,16 @@ define main():
             with args.out.open('x',encoding='utf-8') as output:
                 output.write(json.dumps(result,indent=2,allow_nan=False)+'\n')
             show(f"{len(result['tracks'])} IDs, {sum(x['suggested'] for x in result['links'])} provisional links")
+        elif args.task=='review':
+            report=json.loads(args.report.read_text(encoding='utf-8'))
+            if args.decisions:
+                labels=json.loads(args.decisions.read_text(encoding='utf-8'))
+                show(json.dumps(review_summary(report,labels),indent=2))
+            else:
+                html=review_html(report)
+                with args.out.open('x',encoding='utf-8') as output:
+                    output.write(html)
+                show(args.out)
         elif args.task=='probe':
             show(json.dumps(probe(args.path),indent=2))
         elif args.task=='sheet':

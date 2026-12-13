@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Hear Messi’s 97 completed passes at Wembley, trace the move that put Villa through for 4–0, or inspect what happens when a football tracker loses a player.
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.3.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
 
 ## Language & tech stack
 
@@ -25,7 +25,9 @@ A three-second Bundesliga clip produced **37 temporary IDs**. One person can pic
 
 **[Explore all 37 IDs live](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
 
-[Download the interactive example](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html) and open `ids.html` locally. Pick an ID, step through the frames and compare its path with a suggested match. The ranking helps you decide what to inspect. A link is a hypothesis about two tracks. It does not identify a player.
+Choose **Start review** to compare paths, lowest score first. Select **Below cutoff** to focus on weaker suggestions. Do both paths belong to the same person? Choose **Same**, **Different** or **Unsure**. Your labels never merge IDs.
+
+[Download the interactive example](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html) and open `ids.html` locally. Use **Download JSON** before closing the tab and **Load JSON** to resume on the same report.
 
 Here is the ranking in **Kaoly** (`.kao`).
 
@@ -43,11 +45,14 @@ To run it from a checkout, use Python 3.10+ in a virtual environment. The Kaoly 
 ```sh
 python -m pip install .
 remontada rank examples/tracks.json --out my-ranking.json
+remontada review examples/tracks.json --out my-review.html
 ```
 
 Compare your output with [the example ranking](examples/ranking.json). The **SportsMOT benchmark** is a separate experiment. It replays annotated player boxes through ByteTrack with some boxes removed and others shifted. It uses 15 football clips for training and 15 for validation. This tests how the ranking behaves under controlled errors. The 37-ID example has no verified player identities.
 
 At **80% observation coverage**, the share of observations assigned to a different person from the most frequent one within each ID fell from **6.82% to 4.25%** versus ranking by length. The model proposed 775 links. Of those, 653 were correct and 122 were wrong.
+
+We set the cutoff on the training clips. On validation, it flagged **376 of 775** links for review, including **92 of the 122 errors** and 284 correct links. It missed 30 errors.
 
 [Ranking source](src/remontada/identity.kao) · [English preprint](paper/identity.pdf) · [Reproduce the benchmark](benchmark/README.md) · [SportsMOT by Cui et al.](https://github.com/MCG-NJU/SportsMOT) (CC BY-NC 4.0)
 

@@ -59,6 +59,19 @@ The learned score exceeded forward extrapolation by **4.79 F1 points** using unr
 
 With each validation source omitted in turn, the first difference ranged from −2.69 to −2.40 points and the third from +3.46 to +5.42 points. This sensitivity check keeps the model fixed. Five source videos offer limited evidence about other competitions, cameras or detectors. These ranges are descriptive, with no claim of statistical significance.
 
+### Which links should a reviewer check first?
+
+The [Kaoly audit](audit.kao) flags low-scoring links among the learned model’s existing greedy suggestions. It leaves every ID and assignment in place. On the 15 training clips, we tried every distinct suggested score as a cutoff, keeping ties together. We chose the cutoff that retained the most suggestions while reaching **at least 95% pooled precision**. Keeping scores `≥ 0.8528577412714227` retained 444 of 874 training links, of which 422 were correct (95.05%).
+
+We froze that cutoff and applied it to the same 15 validation clips used above. This exploratory analysis counts flagged correct links as missed when scoring the retained set. Recall still uses all 740 eligible handovers. We did not simulate a reviewer correcting links.
+
+| Validation set | Links | Correct | Incorrect | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All suggestions | 775 | 653 | 122 | 84.26% | 88.24% | 86.20% |
+| Retained | 399 | 369 | 30 | 92.48% | 49.86% | 64.79% |
+
+Reviewing the **376 flagged links** first would surface 92 of 122 errors (75.41%) alongside 284 correct links. The retained set still contains 30 errors and falls short of the training precision target. In the [per-source results](audit.json), retained precision ranges from 90.43% to 100% across five validation videos. The 100% result covers just 16 links. Use the cutoff to prioritise review. It offers no guarantee that a link is safe to merge.
+
 ### Exploratory sensitivity
 
 After validation, we repeated the replay four times with new noise on the **same 15 clips**. The [script](sensitivity.kao) checks the frozen model digest, takes draw zero from [val.json](val.json) and changes only the seed input to `val-r{r}/{name}` for draws 1 through 4. It keeps all coefficients and thresholds fixed. Each [draw](sensitivity.json) pools its own clip counts.
@@ -104,6 +117,18 @@ git diff -- src/remontada/weights.json benchmark/train.json benchmark/val.json
 ```
 
 [Training commit d1b7aef](https://github.com/gabe-maxxing/remontada-analysis/commit/d1b7aef9687df704074bc95f9d59ff80d942070a) fixed the model before validation. Both reports record the same model SHA-256 digest, `d26992251f3ef5bd704f434ccf1623b9e8ac5aff1c7b274637888ab87bbb35af`. The [study script](study.kao) checks that the two splits share no source video prefix. It fits on training clips only. Validation reads the saved model without fitting. If a local refit differs, check library versions, numerical precision and the model digest before comparing results.
+
+**Optional link audit.** Use the environment and verified SportsMOT labels from the setup above, the shipped weights and the original `train.json` and `val.json` reports. The repository excludes the local replays. Run each replay command below unless its 15 files already exist under `data/replay/train/` or `data/replay/val/`. If you cannot access the labels, you can still inspect [the published audit](audit.json) and run the [audit tests](test_audit.kao) with the unit test command above.
+
+```sh
+python benchmark/replay.py --split train
+python benchmark/audit.py fit
+python benchmark/replay.py --split val
+python benchmark/audit.py validate
+git diff -- benchmark/audit.json
+```
+
+`fit` replaces `benchmark/audit.json` with the training results and cutoff. It runs without validation data and leaves the model unchanged. `validate` reads that saved cutoff and adds the validation results. Both stages check the model digest and original pooled counts against the corresponding study report.
 
 **Optional exploratory replay.** Once the verified labels, published model and validation report are in place, run the following to regenerate `benchmark/sensitivity.json` in two CPU processes. The additional observations stay in memory.
 

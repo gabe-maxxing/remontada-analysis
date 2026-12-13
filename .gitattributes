@@ -17,5 +17,6 @@ assets/kaoly.svg linguist-generated=true
 paper/*.py linguist-generated=true
 # Count the authored Kaoly pipeline separately from its HTML presentation templates.
 assets/board.template.html linguist-detectable=false
-benchmark/inspect_ids.template.html linguist-detectable=false
+src/remontada/inspect_ids.template.html linguist-detectable=false
 src/remontada/player.html linguist-detectable=false
+src/remontada/review_panel.html linguist-detectable=false

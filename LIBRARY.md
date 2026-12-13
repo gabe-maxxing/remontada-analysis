@@ -1,6 +1,6 @@
 # Remontada for Python
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.3.0)
 
 Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
 
@@ -31,6 +31,37 @@ for link in result['links']:
 The equivalent CLI command is `remontada rank examples/tracks.json --out my-ranking.json`. Choose a fresh file. The report needs `width`, `fps` and ordered `frames` with integer `frame` and `shot` values and a `people` array. Each observation has an `id`, a foot point `xy` in pixels and optional `confidence` in [0, 1]. Confidence is shown for reference. Each shot starts a separate ID space.
 
 Higher weights favour keeping a track. The offline model looks both ways in time. Suggested continuations span up to 0.84 seconds between endpoints. A gap counts the missing frames. Scores are uncalibrated. Inspect the footage before joining IDs. All points remain in the input report.
+
+## Review a handover offline
+
+[Open the 37-ID demo](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/) · [Kaoly review module](src/remontada/review.kao) · [Threshold study](benchmark/README.md)
+
+```sh
+remontada review examples/tracks.json --out my-review.html
+```
+
+Open the file in a browser. **Start review** opens the weakest suggested link. Jump from the last observation of the first ID to the first of the next. Use **Same**, **Different** or **Unsure**, then **Next**. **Below cutoff** narrows the sample to six of the ten suggestions. **Undecided** hides all labeled pairs, including those marked **Unsure**.
+
+Labels stay in the tab until you close or reload it. Choose **Download JSON** to save them as `labels.json` and **Load JSON** to resume. To validate a saved file and count labels by category, run
+
+```sh
+remontada review examples/tracks.json --decisions labels.json
+```
+
+The same functions work in Python with the report loaded above.
+
+```python
+from remontada import review_html, review_summary
+
+page = review_html(report)
+labels = json.loads(Path('labels.json').read_text(encoding='utf-8'))
+counts = review_summary(report, labels)
+print(counts['total'], counts['belowCutoff'])
+```
+
+The inspector needs a positive image `height`, consecutive frames starting at zero, at least one observation and numeric `shot.track` strings such as `1.24` in shot 1. This is the format produced by [the tracker](trace.kao). The HTML contains positions, confidence values, frame information and scores. Share it only if you can share those data. No footage or server is required.
+
+The smaller JSON records the schema, a SHA-256 fingerprint of the ordered observations, shots and image settings, the model version and each labeled pair. Both import paths reject foreign reports, unknown or duplicate suggestions and unsupported labels. Decisions never change the input or merge IDs. `belowCutoff` is a subset of `total`. Both include `pending` for unlabeled suggestions. The cutoff prioritises human review. Even a high-scoring link may be incorrect.
 
 ## Draw once
 

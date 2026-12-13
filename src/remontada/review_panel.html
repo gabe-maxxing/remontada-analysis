@@ -1,0 +1,186 @@
+<style>
+#reviewPanel{margin-bottom:14px;padding:12px 15px;display:grid;gap:9px}
+#reviewPanel .row{gap:7px 14px}
+#reviewPanel .review-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#reviewPanel progress{width:7em;height:7px;accent-color:var(--sea)}
+#reviewPanel button,#reviewPanel select{font-size:14px}
+#reviewNext:enabled{color:var(--ink);background:var(--gold);border-color:var(--gold);font-weight:600}
+#reviewNext:enabled:hover{background:var(--paper)}
+#reviewPair{overflow-wrap:anywhere}
+#reviewStatus{color:var(--gold)}
+@media(max-width:790px){
+ #reviewPanel{padding:10px;gap:7px}
+ #reviewPanel .review-group{width:100%;gap:4px}
+ #reviewPanel button,#reviewPanel select{flex:auto;font-size:14px;padding:8px 4px}
+ #reviewPanel progress{flex:1;min-width:24px;width:40px}
+ #reviewPanel h2{font-size:15px}
+}
+</style>
+<section class="panel" id="reviewPanel" aria-labelledby="reviewTitle">
+ <div class="row">
+  <div class="review-group">
+   <h2 id="reviewTitle">Review links</h2>
+   <progress id="reviewProgress" aria-label="Suggestions reviewed" value="0" max="1"></progress>
+   <small id="reviewCount"></small>
+  </div>
+  <div class="review-group">
+   <select id="reviewFilter" aria-label="Review queue">
+    <option value="all">All suggestions</option>
+    <option value="low">Below cutoff</option>
+    <option value="pending">Undecided</option>
+   </select>
+   <button id="reviewPrev" disabled>Previous</button>
+   <button id="reviewNext">Start review</button>
+  </div>
+  <div class="review-group">
+   <button id="reviewSave" disabled>Download JSON</button>
+   <button id="reviewLoad">Load JSON</button>
+   <input id="reviewFile" type="file" accept=".json,application/json" hidden>
+  </div>
+ </div>
+ <div class="row">
+  <div aria-live="polite" aria-atomic="true">
+   <b id="reviewPair"></b> <span id="reviewScore"></span>
+   <p class="fine" id="reviewHint"></p>
+  </div>
+  <div class="review-group" role="group" aria-label="Do both IDs belong to the same person?">
+   <button id="reviewSame" aria-pressed="false" disabled>Same</button>
+   <button id="reviewDifferent" aria-pressed="false" disabled>Different</button>
+   <button id="reviewUnsure" aria-pressed="false" disabled>Unsure</button>
+   <button id="reviewClear" disabled>Clear</button>
+  </div>
+ </div>
+ <p class="fine">Labels stay in this tab and never merge tracks. Download before closing or reloading. <span id="reviewStatus" role="status"></span></p>
+</section>
+<script>
+function setupReview(data, openPair) {
+  'use strict';
+  const el = name => document.getElementById('review' + name);
+  const schema = 'remontada-review-v1';
+  const {reportId, model, reviewCutoff} = data;
+  const queue = data.links.filter(link => link.suggested).sort((a, b) => a.score - b.score);
+  const key = ({shot, source, target}) => JSON.stringify([shot, source, target]);
+  const suggestions = new Map(queue.map(link => [key(link), link]));
+  const labels = new Map([['same', el('Same')], ['different', el('Different')], ['unsure', el('Unsure')]]);
+  const filter = el('Filter'), status = el('Status'), file = el('File');
+  let current = null, decisions = new Map();
+
+  function eligible(link) {
+    if (filter.value === 'low') return link.score < reviewCutoff;
+    if (filter.value === 'pending') return !decisions.has(link);
+    return true;
+  }
+
+  function render() {
+    const matches = queue.filter(eligible);
+    const index = matches.indexOf(current);
+    const another = matches.length > (index < 0 ? 0 : 1);
+    el('Progress').max = queue.length || 1;
+    el('Progress').value = decisions.size;
+    el('Count').textContent = decisions.size + ' / ' + queue.length + ' reviewed';
+    el('Save').disabled = !decisions.size;
+    el('Prev').disabled = !current || !another;
+    el('Next').disabled = !another;
+    el('Next').textContent = current ? 'Next' : 'Start review';
+    el('Pair').textContent = current ? current.source + ' → ' + current.target + ' · Same person?'
+      : matches.length ? 'Start with the lowest score.' : 'No suggestions in this queue.';
+    const score = el('Score');
+    score.textContent = current ? 'Score ' + current.score.toFixed(3) +
+      (current.score < reviewCutoff ? ' · below cutoff' : ' · meets cutoff') : '';
+    score.className = current && current.score < reviewCutoff ? 'rose' : 'gold';
+    const position = index < 0 ? matches.length + ' in queue' : (index + 1) + ' of ' + matches.length;
+    el('Hint').textContent = position + ' · Lowest scores first · Review cutoff ≈ ' + reviewCutoff.toFixed(3);
+    for (const [label, button] of labels) {
+      button.disabled = !current;
+      button.setAttribute('aria-pressed', decisions.get(current) === label);
+    }
+    el('Clear').disabled = !decisions.has(current);
+  }
+
+  // A new decision may remove the current link from the undecided queue.
+  // Keep the pair visible for corrections and step from its original rank.
+  function step(direction) {
+    const start = queue.indexOf(current);
+    for (let i = 1; i <= queue.length; i++) {
+      const link = queue[(start + direction * i + queue.length) % queue.length];
+      if (link !== current && eligible(link)) return openPair(link);
+    }
+  }
+  el('Prev').onclick = () => step(-1);
+  el('Next').onclick = () => step(1);
+  filter.onchange = () => {
+    const first = queue.find(eligible);
+    if (first) openPair(first);
+    else render();
+  };
+  function mark(label) {
+    if (!current) return;
+    if (label) decisions.set(current, label);
+    else decisions.delete(current);
+    status.textContent = '';
+    render();
+  }
+  for (const [label, button] of labels) button.onclick = () => mark(label);
+  el('Clear').onclick = () => mark(null);
+
+  el('Save').onclick = () => {
+    const rows = queue.filter(link => decisions.has(link)).map(link => ({
+      shot: link.shot, source: link.source, target: link.target, decision: decisions.get(link)
+    }));
+    const json = JSON.stringify({schema, reportId, model, decisions: rows}, null, 2);
+    const url = URL.createObjectURL(new Blob([json], {type: 'application/json'}));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'remontada-review-' + reportId.slice(0, 12) + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  function exactFields(obj, fields) {
+    return obj && typeof obj === 'object' && !Array.isArray(obj) &&
+      Object.keys(obj).length === fields.length && fields.every(field => Object.hasOwn(obj, field));
+  }
+  function validate(doc) {
+    if (!exactFields(doc, ['schema', 'reportId', 'model', 'decisions']) || doc.schema !== schema ||
+        doc.reportId !== reportId || doc.model !== model || !Array.isArray(doc.decisions)) return null;
+    const parsed = new Map();
+    for (const row of doc.decisions) {
+      if (!exactFields(row, ['shot', 'source', 'target', 'decision'])) return null;
+      const link = suggestions.get(key(row));
+      if (!link || parsed.has(link) || !labels.has(row.decision)) return null;
+      parsed.set(link, row.decision);
+    }
+    return parsed;
+  }
+  el('Load').onclick = () => file.click();
+  file.onchange = async () => {
+    const selected = file.files[0];
+    file.value = '';
+    if (!selected) return;
+    let parsed;
+    try {
+      parsed = validate(JSON.parse(await selected.text()));
+    } catch {
+      status.textContent = 'Could not read the file as JSON.';
+      return;
+    }
+    if (!parsed) {
+      status.textContent = 'Invalid labels or a different report or model. No labels changed.';
+      return;
+    }
+    if (decisions.size && !window.confirm('Replace all ' + decisions.size + ' labels in this tab with ' + parsed.size + ' from the file?')) {
+      status.textContent = 'Import canceled.';
+      return;
+    }
+    decisions = parsed;
+    status.textContent = 'Loaded ' + parsed.size + ' labels.';
+    render();
+  };
+
+  render();
+  return function selectPair(pair) {
+    current = pair && suggestions.get(key(pair)) || null;
+    render();
+  };
+}
+</script>

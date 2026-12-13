@@ -100,11 +100,12 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 }
 </style></head>
 <body>
-<header><span class="brand">REMONTADA ANALYSIS</span><span class="eyebrow">Track inspector &nbsp; / &nbsp; Bundesliga sample</span></header>
+<header><span class="brand">REMONTADA ANALYSIS</span><span class="eyebrow">Track inspector &nbsp; / &nbsp; @@LABEL@@</span></header>
 <div class="intro">
 <div><h1 id="headline"></h1><p>Select a temporary ID to follow its path. One person can have several IDs.</p></div>
-<div class="comparison"><b id="cutoff"></b><p id="removed"></p><button id="example">Compare 1.24 → 1.47 · nine observations each</button></div>
+<div class="comparison"><b id="cutoff"></b><p id="removed"></p><button id="example" hidden></button></div>
 </div>
+@@REVIEW_PANEL@@
 <main>
 <aside class="panel directory" id="directory">
 <div class="row"><h2>Track IDs</h2><small id="seen" aria-live="polite"></small></div>
@@ -146,10 +147,13 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 <div class="neighbors"><h3>Nearby IDs</h3><p class="fine" id="distance"></p><div id="near"></div></div>
 </aside>
 </main>
-<details><summary>How to read this sample</summary>
-<p>Roboflow Sports · Bundesliga clip 2e57b9_0.mp4. The points are estimated foot positions from YOLO11n and ByteTrack. They include officials and may include people near the touchline. Camera motion changes image coordinates. The paths show movement in pixels from the top left of the video.</p>
+<details><summary>How to read this report</summary>
+<p>@@SOURCE@@Tracks can include officials and people near the touchline. Camera motion changes image coordinates. The paths show movement in pixels from the top left of the video.</p>
 <p>Frames are numbered from zero. Solid and dashed lines join consecutive observations of one ID. Gaps stay blank. The pale green trails show up to twelve recent steps for other IDs. Use Next link to compare suggested matches in descending score order. The strip marks recorded frames for the selected ID. Tap a dot on its path to jump to that frame.</p>
 <p>The duration filter keeps IDs with more than ten observations, counting only frames in which the ID appears. Weight ranks the tracks separately. Support increases with observation count. Coverage measures how often the ID appears between its first and last frame. Continuity measures how well neighbouring observations predict each intermediate point. Distinctness increases with distance from other IDs. These are four of the model’s inputs. The detector’s confidence is displayed for reference only.</p>
+<p>Choose Start review to compare the lowest scoring suggestion first. Jump between the last frame of the first ID and the first frame of the second. Look for nearby tracks, a jump in position or a change in direction. Choose Unsure when the paths alone do not tell you enough.</p>
+<p>Below cutoff shows scores under <span id="reviewBoundary"></span>. In a separate <a href="https://github.com/gabe-maxxing/remontada-analysis/tree/main/benchmark">SportsMOT replay study</a>, this filter flagged 92 incorrect links and 284 correct ones. Another 30 errors scored above the cutoff. These counts describe the study only.</p>
+<p>Download JSON saves your choices. Use Load JSON with the same report and model to continue. Only the shot and ID pairs, decisions, report fingerprint, schema and model name go into the file.</p>
 <p>The separate link model asks if two fragments could belong together. High scores are compatible with weak individual tracks. Neither score is a calibrated probability. No link merges tracks or confirms a player’s identity.</p>
 </details>
 <footer><span id="source"></span><span>Built with <a href="https://github.com/gabe-maxxing/remontada-analysis/blob/main/KAOLY.md">Kaoly (.kao)</a></span><span>@@CREDIT_ROLE@@ <a href="@@CREDIT_URL@@">@@CREDIT_NAME@@</a>.</span></footer>
@@ -157,15 +161,18 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const {frames,tracks,links,width:W,height:H,fps}=JSON.parse($('data').textContent);
+const data=JSON.parse($('data').textContent);
+const {frames,tracks,links,width:W,height:H,fps}=data;
+$('reviewBoundary').textContent=data.reviewCutoff;
 const N=frames.length, fmt=x=>Number(x).toFixed(2), sum=arr=>arr.reduce((s,t)=>s+t.count,0);
 const dropped=tracks.filter(t=>t.count<=10);
 const byId=new Map(tracks.map(t=>[t.id,{...t,hits:[]}]));
 frames.forEach((f,i)=>f.forEach(([id,x,y,confidence])=>byId.get(id).hits.push({i,x,y,confidence})));
 const suggested=links.filter(l=>l.suggested).sort((a,b)=>b.score-a.score);
 const tour=suggested.length?suggested:links;
-const example=suggested.find(l=>l.source==='1.24'&&l.target==='1.47');
+const example=data.sample&&suggested.find(l=>l.source==='1.24'&&l.target==='1.47');
 $('example').hidden=!example;
+if(example)$('example').textContent='Compare '+example.source+' → '+example.target+' · nine observations each';
 const score=x=>x>0&&x<.001?'<0.001':Number(x).toFixed(3);
 const display=x=>score(x).replace('<','&lt;');
 $('nextLink').hidden=!tour.length;
@@ -175,7 +182,7 @@ const gold='#ffcc67',sea='#8ce1cc',rose='#f18eb8';
 $('headline').textContent=tracks.length+' IDs in '+Number(fmt(N/fps))+' seconds.';
 $('cutoff').textContent='The >10 filter keeps '+(tracks.length-dropped.length)+' of '+tracks.length+' IDs';
 $('removed').textContent=dropped.length+' IDs and '+sum(dropped)+' of '+sum(tracks).toLocaleString('en-US')+' observations drop out.';
-$('source').textContent='Roboflow Sports · Bundesliga · '+N+' frames at '+fps+' fps · '+W+' × '+H+' px';
+$('source').textContent='@@LABEL@@ · '+N+' frames at '+fps+' fps · '+W+' × '+H+' px';
 $('end').textContent='Frame '+(N-1);
 $('frameNumber').max=$('frame').max=N-1;
 function numeric(a,b){return a.id.localeCompare(b.id,'en',{numeric:true})}
@@ -199,6 +206,7 @@ function compare(link){
  if(pair&&matchMedia('(max-width:1140px)').matches) $('viewer').scrollIntoView({block:'start'});
 }
 function report(){
+ selectReview(pair);
  const t=selected;
  $('chosen').textContent='ID '+t.id;
  $('weight').textContent=score(t.weight);
@@ -225,11 +233,17 @@ function report(){
 function view(){
  const t=selected, current=frames[now], p=t.hits.find(v=>v.i===now);
  const focus=p||t.hits.reduce((a,b)=>Math.abs(a.i-now)<=Math.abs(b.i-now)?a:b);
+ const sameShot=t.shot===data.shots[now];
  const partner=pair&&byId.get(pair.source===t.id?pair.target:pair.source);
- const scale=zoomed?(pair===example&&pair?7:2.75):1, w=W/scale,h=H/scale, pad=20/scale;
+ let scale=zoomed&&sameShot?(pair===example&&pair?7:2.75):1;
+ if(zoomed&&partner){
+   const other=partner.id===pair.source?partner.hits.at(-1):partner.hits[0];
+   scale=Math.max(1,Math.min(scale,W/(2.4*Math.abs(focus.x-other.x)),H/(2.4*Math.abs(focus.y-other.y))));
+ }
+ const w=W/scale,h=H/scale, pad=W/48/scale;
  const x=Math.min(W-w,Math.max(0,focus.x-w/2)),y=Math.min(H-h,Math.max(0,focus.y-h/2));
  $('plot').setAttribute('viewBox',`${x-pad} ${y-pad} ${w+2*pad} ${h+2*pad}`);
- const unit=1/scale;
+ const unit=W/960/scale;
  let marks=`<defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#1b3653" stroke-width="1"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#grid)" stroke="#375371" stroke-width="${unit*1.5}"/>`;
  function dot(id,cx,cy,r,color,i,opacity=1){
    return `<circle data-id="${id}" data-frame="${i}" cx="${cx}" cy="${cy}" r="${r*unit}" fill="${color}" opacity="${opacity}"><title>ID ${id} · frame ${i} · ${cx}, ${cy} px</title></circle>`;
@@ -254,8 +268,10 @@ function view(){
    }
    marks+=`<path d="${d}" stroke="${sea}" fill="none" stroke-width="${2.5*unit}" opacity=".37"/>`;
  }
- if(partner)path(partner,rose);
- path(t,gold);
+ if(sameShot){
+   if(partner)path(partner,rose);
+   path(t,gold);
+ }
  for(const [id,cx,cy] of current){
    if(id===t.id)continue;
    marks+=dot(id,cx,cy,9,id===partner?.id?rose:sea,now,.95);
@@ -265,7 +281,7 @@ function view(){
  const tag=p||focus;
  const right=tag.x<x+w-130*unit;
  const tx=tag.x+(right?20:-20)*unit,ty=tag.y+(tag.y<y+60*unit?40:-24)*unit;
- marks+=`<text x="${tx}" y="${ty}" text-anchor="${right?'start':'end'}" fill="${gold}" stroke="#09162a" stroke-width="${6*unit}" paint-order="stroke" font-family="monospace" font-size="${21*unit}" pointer-events="none">${p?t.id:'F '+tag.i}</text>`;
+ if(sameShot)marks+=`<text x="${tx}" y="${ty}" text-anchor="${right?'start':'end'}" fill="${gold}" stroke="#09162a" stroke-width="${6*unit}" paint-order="stroke" font-family="monospace" font-size="${21*unit}" pointer-events="none">${p?t.id:'F '+tag.i}</text>`;
 
  $('plot').innerHTML=marks+`<text x="${lx}" y="${ly}" fill="#b9c9de" font-family="monospace" font-size="${21*unit}" pointer-events="none">${current.length} active IDs</text>`;
  $('pairKey').hidden=!partner;
@@ -275,12 +291,18 @@ function view(){
  $('coverage').innerHTML=bar(t,gold,0)+(partner?bar(partner,rose,9):'');
  $('frame').value=now;
  $('frameNumber').value=now;
- $('seconds').textContent=fmt(now/fps)+' s · '+fps+' fps';
+ $('seconds').textContent='Shot '+data.shots[now]+' · '+fmt(now/fps)+' s · '+fps+' fps';
  $('back').disabled=now===0; $('ahead').disabled=now===N-1;
  $('status').textContent=p?`ID ${t.id} · (${p.x}, ${p.y}) px · confidence ${fmt(p.confidence)}`:`ID ${t.id} is absent in this frame.`;
  if(partner){
    const q=partner.hits.find(v=>v.i===now);
    $('status').textContent+=q?` · ID ${partner.id} at (${q.x}, ${q.y}) px`:` · ID ${partner.id} absent`;
+ }
+ if(!sameShot){
+   $('status').textContent='Camera cut · ID '+t.id+' belongs to shot '+t.shot+'. Use First hit to go back.';
+   $('distance').textContent='Distance comparisons stop at the shot boundary.';
+   $('near').replaceChildren();
+   return;
  }
  $('distance').textContent=p?'Pixel distance at frame '+now:'Reference point from frame '+focus.i+' · others at '+now;
  const nearby=current.filter(([id])=>id!==t.id).map(([id,cx,cy])=>[id,Math.hypot(cx-focus.x,cy-focus.y)]).sort((a,b)=>a[1]-b[1]).slice(0,4);
@@ -326,11 +348,15 @@ $('nextLink').onclick=()=>{
  $('nextLink').textContent='Next link · '+(cursor+1)+'/'+tour.length;
  refresh();
 };
-$('example').onclick=()=>{
- selected=byId.get(example.source);pair=example;now=selected.last;
- cursor=tour.indexOf(example);
+function openReview(link){
+ selected=byId.get(link.source);pair=link;now=selected.last;
+ cursor=tour.indexOf(link);
  $('nextLink').textContent='Next link · '+(cursor+1)+'/'+tour.length;
  setZoom(true);refresh();
+}
+const selectReview=setupReview(data,openReview);
+$('example').onclick=()=>{
+ openReview(example);
  $('viewer').scrollIntoView({block:'nearest'});
 };
 function setZoom(value){

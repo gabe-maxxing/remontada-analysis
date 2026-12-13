@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Escolta les 97 passades que Messi va completar a Wembley, ressegueix la jugada que va deixar Villa sol davant del porter en el 4–0 o descobreix què passa quan un sistema de seguiment perd de vista un jugador.
 
-[Escolta Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descarrega la versió 0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Guia de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
+[Escolta Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descarrega la versió 0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.3.0) · [Guia de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
 
 ## Llenguatge i tecnologies
 
@@ -25,7 +25,9 @@ En tres segons de vídeo de la Bundesliga, el sistema va assignar **37 identific
 
 **[Explora els 37 identificadors en línia](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
 
-[Descarrega l’exemple interactiu](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html) i obre `ids.html` a l’ordinador. Tria un ID, avança fotograma a fotograma i compara’n la trajectòria amb la que et proposa el sistema. La classificació t’ajuda a decidir què cal revisar. Cada enllaç suggereix que dues trajectòries podrien estar relacionades. Per si sol, no permet identificar el jugador.
+Prem **Start review** per comparar les trajectòries, començant per la proposta amb la puntuació més baixa. Amb **Below cutoff** veuràs només les propostes per sota del llindar. Les dues trajectòries corresponen a la mateixa persona? Tria **Same** (sí), **Different** (no) o **Unsure** (en dubto). Les etiquetes no fusionen els ID.
+
+[Descarrega l’exemple interactiu](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html) i obre `ids.html` a l’ordinador. Desa les etiquetes amb **Download JSON** abans de tancar la pestanya. Per reprendre la revisió del mateix informe, prem **Load JSON**.
 
 Així s’obté la classificació en **Kaoly** (`.kao`).
 
@@ -43,11 +45,14 @@ Per provar-ho en una còpia local del repositori, fes servir Python 3.10 o poste
 ```sh
 python -m pip install .
 remontada rank examples/tracks.json --out my-ranking.json
+remontada review examples/tracks.json --out my-review.html
 ```
 
 Compara el resultat amb [la classificació d’exemple](../../examples/ranking.json). L’**avaluació amb SportsMOT** és un experiment independent. A partir de les anotacions, s’eliminen alguns dels requadres que delimiten els jugadors i se’n desplacen d’altres abans de passar la seqüència a ByteTrack. Es fan servir 15 clips de futbol per a l’entrenament i 15 més per a la validació. Així s’estudia com respon la classificació a errors controlats. En l’exemple dels 37 ID no s’ha verificat a quin jugador correspon cadascun.
 
 En conservar el **80 % de les observacions**, la proporció que corresponia a una persona diferent de la més freqüent de cada identificador va baixar del **6,82 % al 4,25 %** en comparació amb la classificació per durada. De les 775 unions proposades, 653 van ser correctes i 122 errònies.
+
+Vam fixar el llindar amb els clips d’entrenament. En la validació, van quedar **376 de les 775** unions per revisar, entre les quals hi havia **92 de les 122 unions errònies** i 284 de correctes. Les altres 30 unions errònies van quedar fora de la llista.
 
 [Codi de la classificació](../../src/remontada/identity.kao) · [Prepublicació en anglès](../../paper/identity.pdf) · [Reprodueix l’avaluació](../../benchmark/README.md) · [SportsMOT, de Cui i col·laboradors](https://github.com/MCG-NJU/SportsMOT) (CC BY-NC 4.0)
 

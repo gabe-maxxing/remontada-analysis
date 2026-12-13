@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* 每一次传球，都是一个音符。听听梅西在温布利球场的 97 次成功传球，重温比利亚将比分改写为 4–0 的那次进攻，或者看看跟踪系统跟丢球员后会发生什么。
 
-[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
+[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.3.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
 
 ## 编程语言与技术栈
 
@@ -25,7 +25,9 @@
 
 **[在线查看全部 37 个 ID](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
 
-[下载交互式示例](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html)，在本地打开 `ids.html`。选中一个 ID，逐帧查看它的轨迹，并与系统建议匹配的轨迹对比。排名可以帮你决定优先检查哪些轨迹。系统建议关联两段轨迹，只代表它们可能属于同一个人，不能据此确认球员身份。
+点击 **Start review**，从得分最低的建议开始比较轨迹。选择 **Below cutoff** 可只查看低于阈值的建议。两段轨迹是否属于同一个人？请选择 **Same**（是）、**Different**（否）或 **Unsure**（不确定）。标注不会合并 ID。
+
+[下载交互式示例](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html)，在本地打开 `ids.html`。关闭标签页前，点击 **Download JSON** 保存标注。下次打开同一份报告时，点击 **Load JSON** 即可继续审核。
 
 下面这段 **Kaoly**（`.kao`）代码可以生成排名。
 
@@ -43,11 +45,14 @@ show(result['tracks'][0])
 ```sh
 python -m pip install .
 remontada rank examples/tracks.json --out my-ranking.json
+remontada review examples/tracks.json --out my-review.html
 ```
 
 你可以将输出与[示例排名](../../examples/ranking.json)对照。**SportsMOT 基准测试**是一项独立实验。我们从标注好的球员边界框中随机删除一部分，对其余框的位置施加扰动，再按帧输入 ByteTrack。实验使用 15 段足球视频进行训练，另用 15 段进行验证，以观察排名方法在可控误差下的表现。前面提到的 37 个 ID 所对应的球员身份未经核实。
 
 在同样保留 **80% 观测数据**的条件下，与按轨迹长度排序相比，各 ID 中不属于该 ID 下出现次数最多的那名球员的观测占比从 **6.82% 降至 4.25%**。模型提出了 775 个轨迹连接建议，其中 653 个正确，122 个错误。
+
+将训练集上选定的阈值用于验证集后，**775 个建议中有 376 个**被列入待审核清单，其中包括 **122 个错误建议中的 92 个**和 284 个正确建议。其余 30 个错误建议未被标记。
 
 [排名算法源码](../../src/remontada/identity.kao) · [英文预印本](../../paper/identity.pdf) · [复现基准测试](../../benchmark/README.md) · [Cui 等人的 SportsMOT 数据集](https://github.com/MCG-NJU/SportsMOT)（CC BY-NC 4.0）
 

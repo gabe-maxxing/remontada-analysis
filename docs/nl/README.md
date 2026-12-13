@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Luister naar Messi’s 97 geslaagde passes op Wembley, volg de aanval die Villa vrijspeelde voor de 4–0 of bekijk wat er gebeurt wanneer de trackingsoftware een speler uit het oog verliest.
 
-[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.2.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.2.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
+[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.3.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.3.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
 
 ## Programmeertaal en techstack
 
@@ -25,7 +25,9 @@ Een Bundesliga-fragment van drie seconden leverde **37 tijdelijke ID’s** op. A
 
 **[Bekijk de 37 ID’s in de interactieve demo](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
 
-[Download het interactieve voorbeeld](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html) en open `ids.html` lokaal. Kies een ID, blader door de beelden en vergelijk het spoor met een voorgestelde match. De rangschikking helpt je kiezen wat je eerst wilt nakijken. Een voorgestelde koppeling tussen twee sporen blijft een hypothese. De identiteit van de speler staat daarmee nog niet vast.
+Klik op **Start review** om de sporen te vergelijken, te beginnen bij de laagste score. Kies **Below cutoff** om alleen voorstellen onder de drempel te zien. Horen beide sporen bij dezelfde persoon? Kies **Same** (ja), **Different** (nee) of **Unsure** (ik twijfel). Je labels voegen geen ID’s samen.
+
+[Download het interactieve voorbeeld](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/ids.html) en open `ids.html` lokaal. Bewaar je labels met **Download JSON** vóór je het tabblad sluit. Via **Load JSON** kun je later verdergaan met hetzelfde rapport.
 
 Zo maak je de rangschikking in **Kaoly** (`.kao`).
 
@@ -43,11 +45,14 @@ Voer de volgende opdrachten uit in de projectmap met Python 3.10 of hoger in een
 ```sh
 python -m pip install .
 remontada rank examples/tracks.json --out my-ranking.json
+remontada review examples/tracks.json --out my-review.html
 ```
 
 Vergelijk je resultaat met [de voorbeeldrangschikking](../../examples/ranking.json). De **SportsMOT-benchmark** is een apart experiment. We laten ByteTrack de gemarkeerde spelers volgen nadat we een deel van de detectiekaders hebben weggelaten of verschoven. Met 15 voetbalfragmenten voor training en 15 voor validatie testen we hoe de rangschikking reageert op gecontroleerde fouten. Voor het voorbeeld met 37 ID’s zijn de spelersidentiteiten niet geverifieerd.
 
 Bij **80% dekking** daalde het aandeel waarnemingen dat bij een andere persoon hoorde dan de meest voorkomende persoon binnen elke ID van **6,82% naar 4,25%** ten opzichte van sorteren op lengte. Van de 775 voorgestelde koppelingen waren er 653 juist en 122 fout.
+
+Met de drempel uit de trainingsfragmenten kwamen **376 van de 775** koppelingen uit de validatie op de controlelijst. Daar zaten **92 van de 122 fouten** en 284 juiste koppelingen tussen. De overige 30 fouten bleven buiten beeld.
 
 [Broncode van de rangschikking](../../src/remontada/identity.kao) · [Engelstalige preprint](../../paper/identity.pdf) · [Benchmark herhalen](../../benchmark/README.md) · [SportsMOT van Cui en collega’s](https://github.com/MCG-NJU/SportsMOT) (CC BY-NC 4.0)
 

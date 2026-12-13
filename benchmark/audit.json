@@ -1,0 +1,321 @@
+{
+  "model_sha256": "d26992251f3ef5bd704f434ccf1623b9e8ac5aff1c7b274637888ab87bbb35af",
+  "target_precision": 0.95,
+  "threshold": 0.8528577412714227,
+  "train": {
+    "total": {
+      "clips": 15,
+      "positives": 846,
+      "original": {
+        "count": 874,
+        "tp": 750,
+        "fp": 124,
+        "fn": 96,
+        "precision": 0.8581235697940504,
+        "recall": 0.8865248226950354,
+        "f1": 0.872093023255814
+      },
+      "retained": {
+        "count": 444,
+        "tp": 422,
+        "fp": 22,
+        "fn": 424,
+        "precision": 0.9504504504504504,
+        "recall": 0.4988179669030733,
+        "f1": 0.6542635658914728
+      },
+      "flagged": {
+        "count": 430,
+        "tp": 328,
+        "fp": 102,
+        "share_of_original_fp": 0.8225806451612904
+      }
+    },
+    "sources": {
+      "v_1yHWGw8DH4A": {
+        "clips": 6,
+        "positives": 382,
+        "original": {
+          "count": 387,
+          "tp": 342,
+          "fp": 45,
+          "fn": 40,
+          "precision": 0.8837209302325582,
+          "recall": 0.8952879581151832,
+          "f1": 0.8894668400520156
+        },
+        "retained": {
+          "count": 225,
+          "tp": 218,
+          "fp": 7,
+          "fn": 164,
+          "precision": 0.9688888888888889,
+          "recall": 0.5706806282722513,
+          "f1": 0.7182866556836903
+        },
+        "flagged": {
+          "count": 162,
+          "tp": 124,
+          "fp": 38,
+          "share_of_original_fp": 0.8444444444444444
+        }
+      },
+      "v_HdiyOtliFiw": {
+        "clips": 5,
+        "positives": 246,
+        "original": {
+          "count": 269,
+          "tp": 222,
+          "fp": 47,
+          "fn": 24,
+          "precision": 0.8252788104089219,
+          "recall": 0.9024390243902439,
+          "f1": 0.8621359223300971
+        },
+        "retained": {
+          "count": 109,
+          "tp": 98,
+          "fp": 11,
+          "fn": 148,
+          "precision": 0.8990825688073395,
+          "recall": 0.3983739837398374,
+          "f1": 0.5521126760563381
+        },
+        "flagged": {
+          "count": 160,
+          "tp": 124,
+          "fp": 36,
+          "share_of_original_fp": 0.7659574468085106
+        }
+      },
+      "v_gQNyhv8y0QY": {
+        "clips": 3,
+        "positives": 149,
+        "original": {
+          "count": 139,
+          "tp": 122,
+          "fp": 17,
+          "fn": 27,
+          "precision": 0.8776978417266187,
+          "recall": 0.8187919463087249,
+          "f1": 0.8472222222222222
+        },
+        "retained": {
+          "count": 74,
+          "tp": 70,
+          "fp": 4,
+          "fn": 79,
+          "precision": 0.9459459459459459,
+          "recall": 0.4697986577181208,
+          "f1": 0.6278026905829597
+        },
+        "flagged": {
+          "count": 65,
+          "tp": 52,
+          "fp": 13,
+          "share_of_original_fp": 0.7647058823529411
+        }
+      },
+      "v_iIxMOsCGH58": {
+        "clips": 1,
+        "positives": 69,
+        "original": {
+          "count": 79,
+          "tp": 64,
+          "fp": 15,
+          "fn": 5,
+          "precision": 0.810126582278481,
+          "recall": 0.927536231884058,
+          "f1": 0.8648648648648649
+        },
+        "retained": {
+          "count": 36,
+          "tp": 36,
+          "fp": 0,
+          "fn": 33,
+          "precision": 1.0,
+          "recall": 0.5217391304347826,
+          "f1": 0.6857142857142857
+        },
+        "flagged": {
+          "count": 43,
+          "tp": 28,
+          "fp": 15,
+          "share_of_original_fp": 1.0
+        }
+      }
+    }
+  },
+  "val": {
+    "total": {
+      "clips": 15,
+      "positives": 740,
+      "original": {
+        "count": 775,
+        "tp": 653,
+        "fp": 122,
+        "fn": 87,
+        "precision": 0.8425806451612903,
+        "recall": 0.8824324324324324,
+        "f1": 0.862046204620462
+      },
+      "retained": {
+        "count": 399,
+        "tp": 369,
+        "fp": 30,
+        "fn": 371,
+        "precision": 0.924812030075188,
+        "recall": 0.49864864864864866,
+        "f1": 0.6479367866549605
+      },
+      "flagged": {
+        "count": 376,
+        "tp": 284,
+        "fp": 92,
+        "share_of_original_fp": 0.7540983606557377
+      }
+    },
+    "sources": {
+      "v_2QhNRucNC7E": {
+        "clips": 1,
+        "positives": 31,
+        "original": {
+          "count": 30,
+          "tp": 25,
+          "fp": 5,
+          "fn": 6,
+          "precision": 0.8333333333333334,
+          "recall": 0.8064516129032258,
+          "f1": 0.819672131147541
+        },
+        "retained": {
+          "count": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 15,
+          "precision": 1.0,
+          "recall": 0.5161290322580645,
+          "f1": 0.6808510638297872
+        },
+        "flagged": {
+          "count": 14,
+          "tp": 9,
+          "fp": 5,
+          "share_of_original_fp": 1.0
+        }
+      },
+      "v_G-vNjfx1GGc": {
+        "clips": 4,
+        "positives": 189,
+        "original": {
+          "count": 184,
+          "tp": 167,
+          "fp": 17,
+          "fn": 22,
+          "precision": 0.907608695652174,
+          "recall": 0.8835978835978836,
+          "f1": 0.8954423592493298
+        },
+        "retained": {
+          "count": 115,
+          "tp": 110,
+          "fp": 5,
+          "fn": 79,
+          "precision": 0.9565217391304348,
+          "recall": 0.582010582010582,
+          "f1": 0.7236842105263158
+        },
+        "flagged": {
+          "count": 69,
+          "tp": 57,
+          "fp": 12,
+          "share_of_original_fp": 0.7058823529411765
+        }
+      },
+      "v_ITo3sCnpw_k": {
+        "clips": 4,
+        "positives": 215,
+        "original": {
+          "count": 242,
+          "tp": 189,
+          "fp": 53,
+          "fn": 26,
+          "precision": 0.78099173553719,
+          "recall": 0.8790697674418605,
+          "f1": 0.8271334792122538
+        },
+        "retained": {
+          "count": 98,
+          "tp": 89,
+          "fp": 9,
+          "fn": 126,
+          "precision": 0.9081632653061225,
+          "recall": 0.413953488372093,
+          "f1": 0.5686900958466453
+        },
+        "flagged": {
+          "count": 144,
+          "tp": 100,
+          "fp": 44,
+          "share_of_original_fp": 0.8301886792452831
+        }
+      },
+      "v_dw7LOz17Omg": {
+        "clips": 2,
+        "positives": 85,
+        "original": {
+          "count": 96,
+          "tp": 82,
+          "fp": 14,
+          "fn": 3,
+          "precision": 0.8541666666666666,
+          "recall": 0.9647058823529412,
+          "f1": 0.9060773480662984
+        },
+        "retained": {
+          "count": 55,
+          "tp": 50,
+          "fp": 5,
+          "fn": 35,
+          "precision": 0.9090909090909091,
+          "recall": 0.5882352941176471,
+          "f1": 0.7142857142857143
+        },
+        "flagged": {
+          "count": 41,
+          "tp": 32,
+          "fp": 9,
+          "share_of_original_fp": 0.6428571428571429
+        }
+      },
+      "v_i2_L4qquVg0": {
+        "clips": 4,
+        "positives": 220,
+        "original": {
+          "count": 223,
+          "tp": 190,
+          "fp": 33,
+          "fn": 30,
+          "precision": 0.852017937219731,
+          "recall": 0.8636363636363636,
+          "f1": 0.8577878103837472
+        },
+        "retained": {
+          "count": 115,
+          "tp": 104,
+          "fp": 11,
+          "fn": 116,
+          "precision": 0.9043478260869565,
+          "recall": 0.4727272727272727,
+          "f1": 0.6208955223880597
+        },
+        "flagged": {
+          "count": 108,
+          "tp": 86,
+          "fp": 22,
+          "share_of_original_fp": 0.6666666666666666
+        }
+      }
+    }
+  }
+}
