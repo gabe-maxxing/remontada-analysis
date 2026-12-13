@@ -62,3 +62,24 @@ Elke actie bevat `id`, `clock`, `actor`, `kind`, `start` en `end`. De lijnen ver
 - **Uitvoer** — `tracks.json` bewaart per frame de tijd in seconden, het segment, zichtbare personen en mogelijke ballen. `xy` gebruikt pixels in het geschaalde beeld. Zonder kalibratie is `metres` gelijk aan `null`. `review.mp4` toont sporen vanaf de derde opeenvolgende waarneming.
 
 Een tracking-ID kan verspringen en kan ook bij een scheidsrechter horen. De software herkent geen teams of spelersnamen. `ball_candidates` bevat losse detectiekaders. Balbezit en passes vereisen afzonderlijke verificatie.
+
+## Python-library en Para Leo
+
+De library staat in `src/remontada/`. Kaoly 1.2 compileert iedere bron naar een gelijknamige Python-module. De wheel bevat beide versies en het HTML-sjabloon. De compiler is alleen nodig om aangepaste broncode opnieuw te bouwen.
+
+```mermaid
+flowchart LR
+    E["Lokale events"] --> S["score.kao"]
+    S --> N["Noten met tijd, toonhoogte, panorama en ontvanger"]
+    N --> A["Stereo PCM en MIDI"]
+    N --> T["tribute.kao"]
+    T --> V["scene.kao"]
+    V --> R["Pillow en SVG"]
+    R --> M["media.kao · FFmpeg"]
+    A --> M
+    M --> C["MP4 en controleblad"]
+    A --> P["Interactieve HTML-speler"]
+    R --> P
+```
+
+Een muzikale tel staat los van de wedstrijdklok. De namen en tonen verschijnen in de oorspronkelijke volgorde van de geslaagde passes. De twee assists tegen Madrid staan op een afzonderlijke kaart. De totaalcontrole, de afspeelbare bestanden en de lokale herbouw staan in [de handleiding](LIBRARY.md).

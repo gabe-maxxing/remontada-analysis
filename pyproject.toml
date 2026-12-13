@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "remontada-kao"
+version = "0.1.0"
+description = "Kaoly toolkit for football sonification, SVG, Pillow and FFmpeg"
+readme = "LIBRARY.md"
+requires-python = ">=3.10"
+dependencies = ["Pillow>=11.0", "numpy>=1.24", "fonttools>=4.40"]
+
+[project.scripts]
+remontada = "remontada.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["remontada"]
+
+[tool.setuptools.package-data]
+remontada = ["*.kao", "*.html"]

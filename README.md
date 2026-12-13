@@ -1,5 +1,31 @@
 # Remontada Analysis
 
+**[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site)** · [Python library](LIBRARY.md) · [Download MP4, MP3, MIDI and artwork](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.1.0) · [Wembley research](WEMBLEY.md)
+
+**Leo, vos jugás. Yo lo escucho así.** Each of Messi’s 97 completed passes at Wembley becomes a note. Eleven teammates give the melody eleven different sounds. The flip side shows two left-footed assists for David Villa in the 5–0 Clásico.
+
+<a href="https://para-leo-remontada.lithenoodle8.chatgpt.site"><img width="48%" src="examples/para-leo/para-leo.png" alt="Para Leo. A record with 97 coloured marks for Messi’s 97 completed passes."></a>
+<a href="examples/para-leo/antes-del-gol.svg"><img width="48%" src="examples/para-leo/antes-del-gol.png" alt="Two assists from Messi to Villa in the 2010 Clásico."></a>
+
+[La dedicatoria en español](examples/para-leo/) · [Kaoly source](src/remontada/) · [StatsBomb Open Data](https://github.com/hudl/open-data)
+
+## Python quick start
+
+From a checkout, run `python -m pip install .`. The wheel includes Kaoly source and its generated Python modules. Use the same scene for SVG and Pillow.
+
+```python
+from remontada import Scene
+
+scene = Scene(600, 400, '#101f3a')
+scene.line(60, 315, 500, 94, '#ffcc67', 7).circle(60, 315, 14, '#8ce1cc')
+scene.text(42, 72, 'La zurda del 10', 34, '#fcf1d9')
+scene.save('pass.svg').save('pass.png', scale=2)
+```
+
+[Installation, FFmpeg and music examples](LIBRARY.md) · [Tactical board and tracking](#lokaal-starten)
+
+## De wedstrijden
+
 Hoe zet Messi Villa vrij voor de 4–0? Volg de passes op een interactief veld of analyseer een eigen clip met persoonsdetectie, korte loopsporen en een gekalibreerde minikaart. De analyse is geschreven in **Kaoly 1.2** (`.kao`). Een meegeleverde Python-build werkt zonder de Kaoly-compiler.
 
 | Barcelona 5–0 Real Madrid · vierde goal | Videotracking · afzonderlijk Bundesliga-fragment |

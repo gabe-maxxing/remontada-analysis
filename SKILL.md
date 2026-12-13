@@ -20,3 +20,7 @@ Vergelijk de 3–0 en de 4–0. Beide keren speelt Messi de laatste pass op Vill
 ![StatsBomb](assets/statsbomb.png)
 
 Bron voor de wedstrijdanalyse · [StatsBomb Open Data](https://github.com/hudl/open-data), wedstrijd 69299.
+
+## Muziek en drukwerk
+
+Bouw met `remontada tribute --out renders` de twee hoezen, de partituur, de offline speler en de video. Controleer `renders/review.jpg` op leesbaarheid en gebruik `remontada probe renders/para-leo.mp4` voor de videogegevens. Verifieer de audiostream apart met ffprobe. Presenteer de melodie als artistieke vertaling van de passeervolgorde. Vermeld bij gebruik van de ontwerpen de StatsBomb-bron en behoud het logo.

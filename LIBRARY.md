@@ -1,0 +1,73 @@
+# Remontada for Python
+
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.1.0)
+
+Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
+
+## Install
+
+Use Python 3.10+ and run `python -m pip install .` from the repository root or install the wheel from the release. Import the package as `remontada`. The library needs Pillow, NumPy and fontTools. Media commands additionally need local FFmpeg and ffprobe binaries with libx264, AAC and libmp3lame support. The tribute uses DejaVu Sans, Mono, Sans Condensed Bold and Serif Italic. On Debian or Ubuntu install `ffmpeg fonts-dejavu-core fonts-dejavu-extra`.
+
+## Draw once
+
+```python
+from remontada import Scene
+
+poster = Scene(600, 400, '#101f3a')
+poster.line(60, 315, 500, 94, '#ffcc67', 7).circle(60, 315, 14, '#8ce1cc')
+poster.text(42, 72, 'La zurda del 10', 34, '#fcf1d9')
+poster.save('pass.svg').save('pass.png', scale=2)
+pil_image = poster.image()
+```
+
+All primitives return the same scene. Coordinates start at the upper left. Use RGB hex strings and positive sizes. The renderer supports rectangles, circles, lines, polylines, polygons, baseline text and embedded Pillow images. `text` takes a TrueType font path and a start, middle or end anchor. SVG exports outline Latin glyphs for portability when the font file is accessible. The fallback uses browser text. Complex scripts may need shaping outside this renderer. Raster scale does not affect the SVG viewBox.
+
+## Listen to a match
+
+Run `python generated/data.py` from a checkout after reading [StatsBomb’s terms](https://github.com/hudl/open-data/blob/master/LICENSE.pdf). It downloads and verifies the four source files. Keep them local.
+
+```python
+import json
+from pathlib import Path
+from remontada import score, render_audio, write_wav, write_midi
+
+events = json.loads(Path('data/events/18236.json').read_text(encoding='utf-8'))
+notes = score(events, player_id=5503, bpm=100)
+write_wav('wembley.wav', render_audio(notes))
+write_midi('wembley.mid', notes, bpm=100)
+```
+
+The example counts 97 passes without an explicit outcome from 104 recorded attempts, including restarts. The other seven include one unknown outcome. The 97 completed passes reached 11 teammates. Xavi received 33 and Iniesta 26. The score preserves event order, uses a swing pattern and adds a break between halves. The timing is a composition. Pass endpoints map from a 120 × 80 pitch to D minor pentatonic notes and stereo pan. A stable harmonic colour identifies each recipient and longer passes generally play louder. The WAV synthesizer uses no sampled recordings. The MIDI arrangement uses General MIDI instruments, so it will sound different. MIDI supports 15 pitched channels and can share panning between overlapping notes of one voice.
+
+## Make and verify a video
+
+```python
+from remontada import Scene, encode, probe, soundtrack, contact_sheet
+
+def frames():
+    for index in range(90):
+        yield Scene(640, 360, '#101f3a').circle(50 + index*6, 180, 15, '#ffcc67').image()
+
+encode(frames(), 'three-seconds.mp4', fps=30)
+soundtrack('three-seconds.mp4', 'wembley.wav', 'mix.mp4')
+print(probe('mix.mp4'))
+contact_sheet('mix.mp4', count=6, width=240).save('inspection.png')
+```
+
+The encoder streams frames, pads odd dimensions, uses H.264 with CRF 16, YUV420p and fast start, and checks the output before publishing the local file. It rejects mixed frame sizes. Video writes require `overwrite=True` to replace an existing file. Soundtrack export pads or trims audio to the video. The contact sheet uses average frame rate to seek. Timestamps can be approximate on variable-frame-rate input. Use trusted local files. Other exports, including the demo, replace files with the same names.
+
+## CLI and development
+
+```sh
+remontada tribute --out renders
+remontada song data/events/69299.json 5503 clasico.mid
+remontada probe renders/para-leo.mp4
+remontada sheet renders/para-leo.mp4 review.png --count 9
+python -m unittest discover -s tests -v
+```
+
+The tribute command expects the match files under `data/events` and the logo under `assets/statsbomb.png` in the current directory. Override with `--events` and `--logo`. It also produces an offline HTML player. Use `--no-video` to skip MP4 creation. The MP3 still requires FFmpeg.
+
+Edit the Kaoly sources in `src/remontada` and `tests`. Rebuild each changed file with Kaoly 1.2.0, for example `kaoly build src/remontada/score.kao -o /tmp/score.py`, inspect the diff and replace its generated sibling. The static player template uses HTML, CSS and JavaScript. No private compiler or skill source is distributed.
+
+The media workflow draws on the author's Compound editorial and jiu-jitsu review practices and [Kaoly Cluster Atlas](https://github.com/gabe-maxxing/kaoly-cluster-atlas). The tracks, artwork and diagrams are independent fan analyses of [StatsBomb Open Data](https://github.com/hudl/open-data), matches 18236 and 69299. Keep them non-commercial and retain the credit. No club, player or UEFA endorsement is implied.

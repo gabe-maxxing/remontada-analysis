@@ -1,3 +1,8 @@
 *.kao text eol=lf
 generated/*.py linguist-generated=true
 *.png binary
+src/remontada/*.py linguist-generated=true
+tests/*.py linguist-generated=true
+*.pdf binary
+*.mp3 binary
+*.mid binary
