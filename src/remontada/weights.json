@@ -1,0 +1,66 @@
+{
+  "version": "remontada-0.2.0",
+  "track": {
+    "features": [
+      "support",
+      "coverage",
+      "continuity",
+      "distinctness",
+      "worst_jump",
+      "worst_residual",
+      "close_fraction",
+      "worst_gap",
+      "log_count",
+      "mean_speed",
+      "peak_speed",
+      "edge_support"
+    ],
+    "coef": [
+      11.059157364,
+      0.6517428352,
+      -1.5537590175,
+      12.5450326407,
+      0.0400320763,
+      -2.0444958615,
+      1.1341231778,
+      -0.4696283817,
+      -0.6922092051,
+      -1.007327189,
+      -0.3674747895,
+      -1.5535739322
+    ],
+    "bias": -9.541054024
+  },
+  "pair": {
+    "features": [
+      "log_distance",
+      "log_forward",
+      "log_backward",
+      "log_midpoint",
+      "log_velocity",
+      "gap_seconds",
+      "shorter",
+      "longer",
+      "competition_out",
+      "competition_in"
+    ],
+    "coef": [
+      -0.2319369962,
+      -0.3123264309,
+      -0.3352040422,
+      -0.4247559657,
+      0.2809508485,
+      -2.3879933438,
+      -2.3738870785,
+      -1.478982369,
+      1.2727066221,
+      1.381819914
+    ],
+    "bias": 2.4100922505
+  },
+  "threshold": 0.29338816824823194,
+  "baselines": {
+    "nearest": 0.9452866546938704,
+    "one_way": 0.9395477172174578
+  }
+}

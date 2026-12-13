@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "remontada-kao"
-version = "0.1.1"
-description = "Kaoly toolkit for football sonification, SVG, Pillow and FFmpeg"
+version = "0.2.0"
+description = "Kaoly toolkit for football ID ranking, sonification, SVG, Pillow and FFmpeg"
 readme = "LIBRARY.md"
 requires-python = ">=3.10"
 dependencies = ["Pillow>=11.0", "numpy>=1.24", "fonttools>=4.40"]
@@ -18,4 +18,4 @@ package-dir = {"" = "src"}
 packages = ["remontada"]
 
 [tool.setuptools.package-data]
-remontada = ["*.kao", "*.html", "credit.json"]
+remontada = ["*.kao", "*.html", "credit.json", "weights.json"]
