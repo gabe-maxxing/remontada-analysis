@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* 每一次传球，都是一个音符。听听梅西在温布利球场的 97 次成功传球，重温比利亚将比分改写为 4–0 的那次进攻，或者看看跟踪系统跟丢球员后会发生什么。
 
-[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.5.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
+[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.6.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
 
 ## 编程语言与技术栈
 
@@ -61,6 +61,10 @@ remontada review examples/tracks.json --out my-review.html
 ```
 
 你可以将输出与[示例排名](../../examples/ranking.json)对照。**SportsMOT 基准测试**是一项独立实验。我们从标注好的球员边界框中随机删除一部分，对其余框的位置施加扰动，再按帧输入 ByteTrack。实验使用 15 段足球视频进行训练，另用 15 段进行验证，以观察排名方法在可控误差下的表现。前面提到的 37 个 ID 所对应的球员身份未经核实。
+
+### v0.6 · 当球员交叉跑动时
+
+如果有球衣数据，`--hybrid` 会结合外观和运动信息进行匹配。它会标记需要人工复核的模糊匹配，并在缺乏视觉信息时仅根据运动轨迹判断。 [比较完整和部分球衣数据下的结果](../../benchmark/HYBRID.md)
 
 ### v0.5 · 在 SportsMOT 上找回更多轨迹连接
 

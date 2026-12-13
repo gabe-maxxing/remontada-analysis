@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Hear Messi’s 97 completed passes at Wembley, trace the move that put Villa through for 4–0, or inspect what happens when a football tracker loses a player.
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.5.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.6.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
 
 ## Language & tech stack
 
@@ -61,6 +61,10 @@ remontada review examples/tracks.json --out my-review.html
 ```
 
 Compare your output with [the example ranking](examples/ranking.json). The **SportsMOT benchmark** is a separate experiment. It replays annotated player boxes through ByteTrack with some boxes removed and others shifted. It uses 15 football clips for training and 15 for validation. This tests how the ranking behaves under controlled errors. The 37-ID example has no verified player identities.
+
+### v0.6 · When players cross
+
+With shirt data, `--hybrid` checks both appearance and motion. It flags ambiguous matches for review and uses motion alone when evidence is missing. [Compare full and partial shirt data](benchmark/HYBRID.md)
 
 ### v0.5 · Recovering more handovers on SportsMOT
 

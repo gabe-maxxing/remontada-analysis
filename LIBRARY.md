@@ -1,6 +1,6 @@
 # Remontada for Python
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0)
 
 Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
 
@@ -40,7 +40,7 @@ remontada select examples/tracks.json --recall --out my-recall.json
 
 In Python, call `from remontada import recall_ids` and then `result = recall_ids(report)`. The optional [Kaoly model](src/remontada/recall.kao) uses the relative motion of nearby tracks and the evidence on each side of a gap. It re-scores the same candidate links and leaves the track weights intact. Compare each link’s `selected` and `selection_score` with `previous_selected` and `previous_score`. The top-level `previous_model` and `previous_threshold` identify the reference rule. The new scores are uncalibrated. No IDs are merged.
 
-Choose either `--recall` or `--verify` for one run. The recall model ignores kit and appearance priors in its own scores. On [controlled SportsMOT replays](benchmark/RECALL.md), it found 717 of 740 eligible handovers. On synthetic crossings it made many false links, so review the footage before accepting a match. The default `select_ids` stays at v0.4.
+Choose one of `--recall`, `--verify` and `--hybrid` per run. The recall model ignores kit and appearance priors in its own scores. On [controlled SportsMOT replays](benchmark/RECALL.md), it found 717 of 740 eligible handovers. On synthetic crossings it made many false links, so review the footage before accepting a match. The default `select_ids` stays at v0.4.
 
 ## Choose links for high precision
 
@@ -90,6 +90,12 @@ remontada select tracks.json --verify --out checked.json
 The [vision module](src/remontada/vision.kao) estimates cumulative camera translation from optical flow and a RANSAC homography. Each shot starts at zero. This helps with panning. Zoom and parallax can remain. Provide a `camera` pair in image pixels for every frame in a shot or omit it throughout. Each observation can carry a 64-dimensional `embedding` from a soft RGB histogram of the shirt, tentative local kit group `team` (A, B or unknown), `team_confidence` and `occlusion` in [0, 1]. Overlap is a box-area proxy with unknown depth ordering. Kit grouping can abstain. A and B have no club names and can change between shots.
 
 `--verify` calls [verify_ids](src/remontada/verification.kao). It adds an independent **experimental** `verified` flag. The method asks for at least six usable shirt vectors per side, fits up to 0.8 seconds per endpoint and requires agreement on motion and appearance, a mutual best match and separation from competitors. Missing evidence leads to abstention. A positive flag only means the rule passed. Similar kits, substitutes and camera changes remain hard. The [synthetic test](benchmark/VERIFICATION.md) uses idealised trajectories. This rule has no measured accuracy on independently labelled real images.
+
+### Combine shirt checks with motion
+
+Run `remontada select tracks.json --hybrid --out hybrid.json` on a report from `trace.py --enrich`, or call `remontada.hybrid_ids(report)`. The [Kaoly policy](src/remontada/hybrid.kao) reserves mutually verified links first. It sends supported but conflicting pairs to review. Where either endpoint lacks sufficient evidence, it keeps an existing motion pick only if both slots remain free. Without shirt vectors, it preserves every v0.5 recall decision.
+
+Read `selected` for the final proposal and `decision` for the reason. The fields `motion_selected`, `selection_model`, `selection_score` and `selection_threshold` describe v0.5 motion alone. `decision_policy` identifies the hybrid rule. A high motion score can still lead to review. The [crossing benchmark](benchmark/HYBRID.md) shows why missing shirt data matters. No tracks are merged.
 
 ## Review a handover offline
 

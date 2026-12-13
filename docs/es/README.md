@@ -8,7 +8,7 @@
 
 *Cada pase, una nota.* Escucha los 97 pases que completó Messi en Wembley, sigue la jugada que dejó a Villa solo ante el portero en el 4–0 o descubre qué ocurre cuando un sistema de seguimiento pierde de vista a un jugador.
 
-[Escuchar Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar la versión 0.5.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0) · [Guía de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
+[Escuchar Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar la versión 0.6.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0) · [Guía de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
 
 ## Lenguaje y tecnologías
 
@@ -61,6 +61,10 @@ remontada review examples/tracks.json --out my-review.html
 ```
 
 Compara el resultado con [la clasificación de ejemplo](../../examples/ranking.json). La **evaluación con SportsMOT** es un experimento independiente. A partir de las anotaciones, se eliminan algunos recuadros que delimitan a los jugadores y se desplazan otros antes de pasar la secuencia a ByteTrack. Se usan 15 clips de fútbol para el entrenamiento y otros 15 para la validación. Así se estudia cómo responde la clasificación a errores controlados. En el ejemplo de los 37 ID no se ha verificado a qué jugador corresponde cada uno.
+
+### v0.6 · Cuando los jugadores se cruzan
+
+Si hay datos de las camisetas, `--hybrid` compara la apariencia y el movimiento. Marca las coincidencias dudosas para su revisión y usa solo el movimiento cuando faltan datos visuales. [Comparar datos completos y parciales de las camisetas](../../benchmark/HYBRID.md)
 
 ### v0.5 · Más enlaces recuperados en SportsMOT
 

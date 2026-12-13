@@ -1,0 +1,145 @@
+{
+  "model_sha256": "a7441ac055244837ef85c03488d3000f7c292f1940436ee239bcbe92f373fd88",
+  "selection_sha256": "668e9334326481030b2f54339f761ee74fcbeffed95e256fbeffbc34285a90ea",
+  "original": {
+    "clips": 120,
+    "positives": 1200,
+    "methods": {
+      "recall": {
+        "count": 951,
+        "tp": 536,
+        "fp": 415,
+        "fn": 664,
+        "precision": 0.5636172450052577,
+        "recall": 0.44666666666666666,
+        "f1": 0.49837284983728497,
+        "decoy_links": 112
+      },
+      "verified": {
+        "count": 1198,
+        "tp": 1198,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.9983333333333333,
+        "f1": 0.9991659716430359,
+        "decoy_links": 0
+      },
+      "hybrid": {
+        "count": 1198,
+        "tp": 1198,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.9983333333333333,
+        "f1": 0.9991659716430359,
+        "decoy_links": 0
+      }
+    },
+    "corpus_sha256": "33ba6b79a3d4cd4db866705d72875e0e07063df7bd68f30f9893dc88c37c0c95",
+    "first_index": 0,
+    "last_index": 23
+  },
+  "fresh_full": {
+    "clips": 120,
+    "positives": 1200,
+    "methods": {
+      "recall": {
+        "count": 942,
+        "tp": 559,
+        "fp": 383,
+        "fn": 641,
+        "precision": 0.5934182590233545,
+        "recall": 0.4658333333333333,
+        "f1": 0.5219421101774043,
+        "decoy_links": 117
+      },
+      "verified": {
+        "count": 1198,
+        "tp": 1198,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.9983333333333333,
+        "f1": 0.9991659716430359,
+        "decoy_links": 0
+      },
+      "hybrid": {
+        "count": 1198,
+        "tp": 1198,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.9983333333333333,
+        "f1": 0.9991659716430359,
+        "decoy_links": 0
+      }
+    },
+    "corpus_sha256": "d4e105105d10e2d1f566f8ee00bcefdc4b76c85248328292ea3f131699908356",
+    "first_index": 20000,
+    "last_index": 20023
+  },
+  "fresh_partial": {
+    "clips": 120,
+    "positives": 1200,
+    "methods": {
+      "recall": {
+        "count": 942,
+        "tp": 559,
+        "fp": 383,
+        "fn": 641,
+        "precision": 0.5934182590233545,
+        "recall": 0.4658333333333333,
+        "f1": 0.5219421101774043,
+        "decoy_links": 117
+      },
+      "verified": {
+        "count": 289,
+        "tp": 289,
+        "fp": 0,
+        "fn": 911,
+        "precision": 1.0,
+        "recall": 0.24083333333333334,
+        "f1": 0.38817998656816655,
+        "decoy_links": 0
+      },
+      "hybrid": {
+        "count": 948,
+        "tp": 714,
+        "fp": 234,
+        "fn": 486,
+        "precision": 0.7531645569620253,
+        "recall": 0.595,
+        "f1": 0.664804469273743,
+        "decoy_links": 91
+      }
+    },
+    "masked_tracks": 1326,
+    "tracks": 2640
+  },
+  "sportsmot": {
+    "clips": 15,
+    "positives": 740,
+    "changed_links": 0,
+    "methods": {
+      "recall": {
+        "count": 731,
+        "tp": 717,
+        "fp": 14,
+        "fn": 23,
+        "precision": 0.9808481532147743,
+        "recall": 0.9689189189189189,
+        "f1": 0.9748470428280082
+      },
+      "hybrid": {
+        "count": 731,
+        "tp": 717,
+        "fp": 14,
+        "fn": 23,
+        "precision": 0.9808481532147743,
+        "recall": 0.9689189189189189,
+        "f1": 0.9748470428280082
+      }
+    }
+  }
+}

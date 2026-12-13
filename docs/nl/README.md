@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Luister naar Messi’s 97 geslaagde passes op Wembley, volg de aanval die Villa vrijspeelde voor de 4–0 of bekijk wat er gebeurt wanneer de trackingsoftware een speler uit het oog verliest.
 
-[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.5.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.5.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
+[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.6.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
 
 ## Programmeertaal en techstack
 
@@ -61,6 +61,10 @@ remontada review examples/tracks.json --out my-review.html
 ```
 
 Vergelijk je resultaat met [de voorbeeldrangschikking](../../examples/ranking.json). De **SportsMOT-benchmark** is een apart experiment. We laten ByteTrack de gemarkeerde spelers volgen nadat we een deel van de detectiekaders hebben weggelaten of verschoven. Met 15 voetbalfragmenten voor training en 15 voor validatie testen we hoe de rangschikking reageert op gecontroleerde fouten. Voor het voorbeeld met 37 ID’s zijn de spelersidentiteiten niet geverifieerd.
+
+### v0.6 · Als spelers elkaar kruisen
+
+Met shirtgegevens controleert `--hybrid` zowel het uiterlijk als de beweging. Het markeert twijfelgevallen voor controle en gebruikt alleen beweging als er te weinig beeldinformatie is. [Vergelijk de resultaten met volledige en gedeeltelijke shirtgegevens](../../benchmark/HYBRID.md)
 
 ### v0.5 · Meer koppelingen terugvinden op SportsMOT
 

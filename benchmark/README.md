@@ -2,6 +2,8 @@
 
 [Preprint](../paper/identity.pdf) · [Kaoly ranker](../src/remontada/identity.kao) · [Frozen weights](../src/remontada/weights.json) · [Training results](train.json) · [Validation results](val.json)
 
+**v0.6 hybrid selection** · [Compare motion and shirt checks on crossings](HYBRID.md), including a run with half of the tracks missing shirt information.
+
 **v0.5 recall study** · [See why 205 handovers were recovered and one was lost](RECALL.md) across the same validation replays, six further noise draws and a separate synthetic stress test.
 
 **v0.4 update** · [Compare the 11 benchmark reports](SUITE.md), including the high-precision selection, eight tracker configurations, review effort, robustness checks and synthetic crossings. The original paper and the experiments below retain their published definitions.
