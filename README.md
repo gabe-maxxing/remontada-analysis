@@ -227,6 +227,8 @@ diff generated/map.py /tmp/remontada-map.py
 
 ## Verification and credits
 
+**Gràcies, professor.** I studied Algorithms and Data Structures with **Prof. Gunnar Brinkmann**. In my football tracking experiments, I used the [Brinkmann graph](https://en.wikipedia.org/wiki/Brinkmann_graph) to choose which frames to compare. Gunnar Brinkmann and Markus Meringer published the graph in 1997.
+
 - [Checks](check.kao) cover five maps, nine goals, the pitch projection and recorded observations. Run Python without optimisation so assertions stay active.
 - The [Roboflow Sports sample](https://github.com/roboflow/sports/blob/main/examples/soccer/setup.sh) uses the first 75 frames of `2e57b9_0.mp4` at 25 fps. With `PITCH=sample.json FRAMES=75`, the tracker recorded 1,339 visible person observations. A person can appear in many frames. Accuracy requires a separate evaluation.
 - [StatsBomb Open Data](https://github.com/hudl/open-data) supplied matches 69299 and 18236. Keep analyses non-commercial, retain the [logo](https://github.com/hudl/open-data/tree/master/img) and follow the data terms. Keep downloaded JSON files and the HTML board with embedded data local.
