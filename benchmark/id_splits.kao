@@ -1,0 +1,325 @@
+"""Freeze the ID-change denominators and score split proposals on the SportsMOT replay.
+
+Offline evaluation only. Splitters and linkers receive the anonymous report
+(shot-local IDs, foot points, frames). Source labels are read afterwards, for
+scoring only. Run sportsmot.py --fetch first, then this script with
+PYTHONPATH=src:benchmark. Replays stay in memory. The output holds aggregate
+counts only and never per-observation labels.
+
+A split (ID, F) starts a new segment of that ID at its first observation at or
+after frame F. Splits never move, add or delete a box, so every policy is
+scored on identical boxes. The oracle reads labels and is an upper bound. The
+random control spends the same number of splits per clip as a named policy.
+"""
+import argparse
+from bisect import bisect_right
+from collections import Counter, defaultdict
+import hashlib
+from importlib import import_module
+from importlib.metadata import version
+import json
+from pathlib import Path
+import platform
+from time import perf_counter_ns
+
+import numpy as np
+
+let HERE = Path(__file__).resolve().parent
+# Same window as identity.MAX_SECONDS at 25 fps. Changed only with a new denominator.
+let LIMIT = 21
+let FROZEN = dict(val=dict(observations=98957, ids=1673, mixed_ids=504, changes=3014,
+                           internal=2087, long_gap=187, eligible=740, internal_over_limit=56))
+
+
+define replay(split, name, relative, digest):
+    """Run Supervision ByteTrack once. Return report, labels, boxes and frame accounting."""
+    import supervision as sv
+    from replay import noisy_frames
+    from sportsmot import _verified
+    tracker = sv.ByteTrack(frame_rate=25, track_activation_threshold=0.25)
+    frames, truth, reference, ids, rects, accounting = [], {}, [], [], [], []
+    for f, inputs, origins, boxes in noisy_frames(_verified(relative, digest), split, name):
+        det = sv.Detections(xyxy=boxes, confidence=np.full(len(boxes), 0.9),
+                            data={"row": np.arange(len(boxes))})
+        out = tracker.update_with_detections(det)
+        people, keys = [], []
+        for i, tid in enumerate(out.tracker_id):
+            key = "1." + str(int(tid))
+            truth.setdefault(key, {})[f] = int(origins[out.data["row"][i]])
+            x1, y1, x2, y2 = out.xyxy[i]
+            people.append(dict(id=key, xy=[float((x1+x2)/2), float(y2)], confidence=0.9))
+            keys.append(key)
+        frames.append(dict(frame=f, shot=1, people=people))
+        reference.append(inputs)
+        ids.append(keys)
+        rects.append(out.xyxy)
+        accounting.append((len(inputs), len(boxes), len(keys)))
+    report = dict(width=1280, height=720, fps=25, frames=frames)
+    return report, truth, reference, ids, rects, accounting
+
+
+define observations(truth):
+    return {key: sorted(labels.items()) for key, labels in truth.items()}
+
+
+define true_cuts(obs):
+    """Frames at which an ID's source label differs from its previous observation."""
+    return {key: [b[0] for a, b in zip(rows, rows[1:]) if a[1] != b[1]] for key, rows in obs.items()}
+
+
+define segment_map(obs, splits):
+    """Map (ID, frame) to a segment key and each segment to its first and last frame."""
+    seg, spans = {}, {}
+    for key, rows in obs.items():
+        points = sorted(set(splits.get(key, ())))
+        for f, _ in rows:
+            s = key if not points else key + "~" + str(bisect_right(points, f))
+            seg[key, f] = s
+            first, last = spans.get(s, (f, f))
+            spans[s] = (min(first, f), max(last, f))
+    return seg, spans
+
+
+define person_changes(obs, seg=None):
+    """Successive observations of one source person under different keys."""
+    people = defaultdict(list)
+    for key, rows in obs.items():
+        for f, person in rows:
+            people[person].append((f, key))
+    result = []
+    for person in sorted(people):
+        rows = sorted(people[person])
+        if len({f for f, _ in rows}) != len(rows):
+            raise ValueError("A source person has two IDs in one frame")
+        for (f1, a), (f2, b) in zip(rows, rows[1:]):
+            ka, kb = (a, b) if seg is None else (seg[a, f1], seg[b, f2])
+            if ka != kb:
+                result.append((person, a, f1, b, f2, ka, kb))
+    return result
+
+
+define classify(change, spans):
+    """Apply the ID-GAPS order: internal or overlapping, then long gap, then eligible."""
+    _, _, f1, _, f2, ka, kb = change
+    if spans[ka][1] > f1 or spans[kb][0] < f2:
+        return "internal"
+    return "long_gap" if f2 - f1 > LIMIT else "eligible"
+
+
+define score_splits(obs, splits):
+    """Proposal counts on one clip. Cuts must fall exactly between the two labels."""
+    cuts = true_cuts(obs)
+    base_seg, base_spans = segment_map(obs, {})
+    base = [c for c in person_changes(obs, base_seg)]
+    seg, spans = segment_map(obs, splits)
+    after = person_changes(obs, seg)
+    exposed = Counter()
+    for c in base:
+        moved = (*c[:5], seg[c[1], c[2]], seg[c[3], c[4]])
+        if classify(moved, spans) == "eligible":
+            exposed[classify(c, base_spans)] += 1
+    artificial = [c for c in after if c[1] == c[3]]
+    proposed = pure = hits = near = 0
+    for key, frames in splits.items():
+        rows = obs[key]
+        times = [f for f, _ in rows]
+        mixed = bool(cuts[key])
+        for point in sorted(set(frames)):
+            i = bisect_right(times, point - 1)
+            if i == 0 or i == len(times):
+                continue
+            proposed += 1
+            pure += not mixed
+            if times[i] in cuts[key]:
+                hits += 1
+            elif any(abs(j - i) <= 2 for j in (times.index(c) for c in cuts[key])):
+                near += 1
+    members = defaultdict(Counter)
+    for key, rows in obs.items():
+        for f, person in rows:
+            members[seg[key, f]][person] += 1
+    mixed_segments = sum(len(m) > 1 for m in members.values())
+    minority = sum(sum(m.values()) - max(m.values()) for m in members.values())
+    return dict(proposed=proposed, in_pure_ids=pure, exact=hits, within_two=near,
+                true_cuts=sum(map(len, cuts.values())), changes=len(base),
+                exposed=sum(exposed.values()), exposed_from=dict(exposed),
+                artificial_changes=len(artificial), segments=len(members),
+                mixed_segments=mixed_segments, minority_obs=minority)
+
+
+define oracle(obs):
+    return {key: frames for key, frames in true_cuts(obs).items() if frames}
+
+
+define matched_random(obs, count, seed_text):
+    """Negative control: the same number of interior splits, uniform over observations."""
+    seed = int.from_bytes(hashlib.sha256(seed_text.encode()).digest()[:8], "big")
+    rng = np.random.Generator(np.random.PCG64(seed))
+    slots = [(key, f) for key in sorted(obs) for f, _ in obs[key][1:]]
+    picks = rng.choice(len(slots), size=min(count, len(slots)), replace=False) if slots else []
+    result = defaultdict(list)
+    for i in sorted(int(i) for i in picks):
+        key, f = slots[i]
+        result[key].append(f)
+    return dict(result)
+
+
+define split_keys(ids, splits):
+    """Rename keys frame by frame. Boxes and frame order stay unchanged."""
+    points = {key: sorted(set(v)) for key, v in splits.items()}
+    renamed = []
+    for f, keys in enumerate(ids, start=1):
+        renamed.append([key if key not in points else key + "~" + str(bisect_right(points[key], f))
+                        for key in keys])
+    return renamed
+
+
+define relabel(report, renamed):
+    frames = []
+    for frame, keys in zip(report["frames"], renamed, strict=True):
+        people = [dict(p, id=key) for p, key in zip(frame["people"], keys, strict=True)]
+        frames.append(dict(frame, people=people))
+    return dict(report, frames=frames)
+
+
+define link_counts(links, renamed, truth_by_key):
+    """Correct links join consecutive observations of one source person."""
+    first, last = {}, {}
+    for f, keys in enumerate(renamed, start=1):
+        for key in keys:
+            first.setdefault(key, f)
+            last[key] = f
+    seen = defaultdict(list)
+    for key, labels in truth_by_key.items():
+        for f, person in labels.items():
+            seen[person].append(f)
+    for frames in seen.values():
+        frames.sort()
+    tp = artificial = 0
+    for a, b in links:
+        end, start = last[a], first[b]
+        person = truth_by_key[a][end]
+        if end < start and truth_by_key[b][start] == person:
+            frames = seen[person]
+            if frames[bisect_right(frames, end)] == start:
+                tp += 1
+                artificial += a.split("~")[0] == b.split("~")[0]
+    return dict(selected=len(links), correct=tp, rejoined_own_split=artificial)
+
+
+define renamed_truth(truth, ids, renamed):
+    result = defaultdict(dict)
+    for f, (keys, new) in enumerate(zip(ids, renamed, strict=True), start=1):
+        for key, alias in zip(keys, new, strict=True):
+            result[alias][f] = truth[key][f]
+    return dict(result)
+
+
+define load_splitter(spec):
+    module, _, name = spec.partition(":")
+    return getattr(import_module(module), name or "split_ids")
+
+
+define run(split, splitters, linker_name, with_tracks):
+    from sportsmot import _labels
+    from remontada.recall import recall_ids
+    from remontada.selection import select_ids
+    import tracking
+    scorers = tracking.metrics() if with_tracks else None
+    linkers = dict(v04=select_ids, v05=recall_ids)
+    policies = ["none", "oracle", *splitters]
+    if splitters:
+        policies.append("random~" + splitters[0])
+    proposal = {p: Counter() for p in policies}
+    nested = {p: defaultdict(Counter) for p in policies}
+    whole = defaultdict(dict)
+    links = defaultdict(Counter)
+    totals = Counter()
+    timing = defaultdict(int)
+    by_frame = defaultdict(Counter)
+    sources = defaultdict(lambda: defaultdict(Counter))
+    for name, relative, digest in _labels(split):
+        report, truth, reference, ids, rects, accounting = replay(split, name, relative, digest)
+        obs = observations(truth)
+        totals.update(clips=1, frames=len(ids), ground_truth=sum(a for a, _, _ in accounting),
+                      inputs=sum(b for _, b, _ in accounting), observations=sum(c for _, _, c in accounting),
+                      ids=len(obs), mixed_ids=sum(bool(c) for c in true_cuts(obs).values()))
+        for i, (gt, kept, out) in enumerate(accounting, start=1):
+            bucket = str(i) if i <= 3 else "4+"
+            by_frame[bucket].update(frames=1, ground_truth=gt, inputs=kept, emitted=out)
+        chosen = dict(none={}, oracle=oracle(obs))
+        for spec in splitters:
+            start = perf_counter_ns()
+            chosen[spec] = {k: list(v) for k, v in load_splitter(spec)(report).items()}
+            timing[spec] += perf_counter_ns() - start
+        if splitters:
+            count = score_splits(obs, chosen[splitters[0]])["proposed"]
+            chosen["random~" + splitters[0]] = matched_random(obs, count, split + "/" + name)
+        source = name.rsplit("_c", 1)[0]
+        for policy in policies:
+            row = score_splits(obs, chosen[policy])
+            for k, v in row.items():
+                if isinstance(v, dict):
+                    nested[policy][k].update(v)
+                else:
+                    proposal[policy][k] += v
+            sources[policy][source].update(changes=row["changes"], exposed=row["exposed"],
+                                           true_cuts=row["true_cuts"], exact=row["exact"],
+                                           proposed=row["proposed"])
+            if not with_tracks:
+                continue
+            renamed = split_keys(ids, chosen[policy])
+            truth_by_key = renamed_truth(truth, ids, renamed)
+            variants = dict(split=lambda r: [])
+            for key, fn in linkers.items():
+                if policy == "none" or key == linker_name:
+                    variants[key] = lambda r, fn=fn: [(l["source"], l["target"]) for l in fn(r)["links"]
+                                                     if l["selected"]]
+            for variant, choose in variants.items():
+                start = perf_counter_ns()
+                pairs = choose(relabel(report, renamed))
+                elapsed = perf_counter_ns() - start
+                joined = tracking.join_ids(renamed, pairs)
+                scored = tracking.evaluate(scorers, reference, joined, rects)
+                whole[policy + "+" + variant][name] = (scored, elapsed, len(pairs))
+                links[policy + "+" + variant].update(link_counts(pairs, renamed, truth_by_key))
+        print("Scored", name, flush=True)
+    result = dict(split=split, limit_frames=LIMIT, totals=dict(totals),
+                  frame_accounting={k: dict(v) for k, v in sorted(by_frame.items())},
+                  proposals={p: dict(proposal[p], **{k: dict(v) for k, v in nested[p].items()})
+                             for p in policies},
+                  by_source={p: {s: dict(c) for s, c in sorted(v.items())} for p, v in sources.items()},
+                  splitter_ms={k: round(v / 1e6, 3) for k, v in timing.items()})
+    if with_tracks:
+        result["whole_track"] = {k: dict(tracking.combine(scorers, rows, totals["frames"]),
+                                          **dict(links[k]))
+                                 for k, rows in whole.items()}
+    frozen = FROZEN.get(split)
+    if frozen:
+        none = result["proposals"]["none"]
+        observed = dict(observations=totals["observations"], ids=totals["ids"], mixed_ids=totals["mixed_ids"],
+                        changes=none["changes"], eligible=none["exposed"])
+        drift = {k: (observed[k], frozen[k]) for k in observed if observed[k] != frozen[k]}
+        if drift:
+            raise ValueError("Frozen denominators changed: " + json.dumps(drift))
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--split", choices=("train", "val"), default="val")
+    parser.add_argument("--splitter", action="append", default=[],
+                        help="module:function returning {id: [frames]} from a report. Repeatable.")
+    parser.add_argument("--linker", choices=("v04", "v05"), default="v05")
+    parser.add_argument("--no-tracks", action="store_true", help="Skip TrackEval rescoring.")
+    parser.add_argument("--out", type=Path, required=True, help="Fresh JSON file")
+    args = parser.parse_args()
+    if args.out.exists():
+        parser.error("Choose a new output file")
+    result = run(args.split, args.splitter, args.linker, not args.no_tracks)
+    result.update(manifest_sha256=hashlib.sha256((HERE / "labels.sha256").read_bytes()).hexdigest(),
+                  environment=dict(python=platform.python_version(), machine=platform.machine(),
+                                   versions={k: version(k) for k in ("supervision", "numpy", "trackeval")}))
+    with args.out.open("x", encoding="utf-8") as output:
+        output.write(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    show(json.dumps(result["proposals"], indent=2))
