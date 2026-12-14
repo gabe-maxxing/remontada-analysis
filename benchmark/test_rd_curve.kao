@@ -1,0 +1,87 @@
+"""Rate comparisons use the same clip and reference regions on both sides."""
+import json
+from unittest import TestCase
+from unittest.mock import patch
+
+from rd_curve import AXES, CRFS, compare, summarize, sweep
+
+
+define candidate(size, ssim, ball, player):
+    return dict(candidate_with_overhead_bytes=size, video_bytes=size-70, ssim_y_mean=ssim,
+                ssim_y_min=ssim-.01, turf_eligible_pct=10, quality_ok=True,
+                regions=dict(ball=dict(regions=2, psnr_y_db=ball),
+                             players=dict(regions=8, psnr_y_db=player)))
+
+
+define point(crf):
+    q = 50-crf
+    row = candidate(100*q,.99-crf*.002,q,q+1)
+    return dict(width=200,height=200,frames=3,fps=25,crf=crf,track_bytes=10,envelope_bytes=60,
+                source_bytes=500,pixel_pairs=80000,encoder='libsvtav1',
+                abs_luma_change_gt_pct={str(i):1 for i in (0,2,5,10,20)},
+                candidates=dict(ordinary=row,football=dict(row),negative=dict(row)))
+
+
+class RateCurveTests(TestCase):
+    define test_log_linear_integral_and_endpoints(self):
+        # At .9 ordinary interpolates to sqrt(400*1600)=800. Both shared
+        # endpoints cost exactly half as much with the pitch candidate.
+        rows = [dict(crf=18,ordinary=candidate(1600,1,40,40),pitch=candidate(800,1,40,40)),
+                dict(crf=42,ordinary=candidate(400,.8,20,20),pitch=candidate(400,.9,30,30))]
+        for axis, row in compare(rows)['pitch'].items():
+            self.assertEqual(row['bd_rate_pct'], -50)
+            self.assertEqual(row['anchors'][-1]['rate_pct'], -50)
+            self.assertEqual(row['overlap'], [.9,1] if axis=='ssim_y_mean' else [30,40])
+
+    define test_missing_region_disjoint_and_touching_ranges(self):
+        rows = [dict(crf=18,ordinary=candidate(700,.99,30,40),pitch=candidate(600,.89,None,30)),
+                dict(crf=42,ordinary=candidate(400,.90,20,30),pitch=candidate(350,.80,None,20))]
+        result = compare(rows)['pitch']
+        for axis in AXES:
+            self.assertIsNone(result[axis]['bd_rate_pct'])
+        self.assertIsNone(result['ssim_y_mean']['anchors'][0]['rate_pct'])
+        self.assertEqual(result['ball_psnr_y_db']['candidate_points'], 0)
+
+    define test_supplied_rounded_drill_sweep(self):
+        pairs = [
+            (18,(1951436,.98654,39.86,39.98),(1882911,.98071,39.79,39.99)),
+            (24,(1434824,.98321,37.79,37.84),(1355050,.97833,37.78,37.92)),
+            (30,(942996,.97775,35.22,35.33),(884910,.97300,35.07,35.31)),
+            (36,(590933,.97188,32.17,32.59),(562129,.96880,32.13,32.63)),
+            (42,(390937,.96737,29.32,30.26),(375012,.96579,29.29,30.27))]
+        result = compare([dict(crf=c,ordinary=candidate(*a),pitch=candidate(*b))
+                          for c,a,b in pairs])['pitch']
+        self.assertAlmostEqual(result['ssim_y_mean']['bd_rate_pct'], 35.252, places=3)
+        self.assertAlmostEqual(result['ball_psnr_y_db']['bd_rate_pct'], -4.193, places=3)
+        self.assertAlmostEqual(result['player_psnr_y_db']['bd_rate_pct'], -5.556, places=3)
+        self.assertIsNone(result['ssim_y_mean']['anchors'][-1]['rate_pct'])
+
+    define test_reject_changed_overhead_encoder_or_scoring_regions(self):
+        for key in ('encoder','track_bytes','regions'):
+            points = [point(c) for c in CRFS]
+            if key == 'regions':
+                points[1]['candidates']['negative']['regions']['players']['regions'] = 0
+            else:
+                points[1][key] = 'libaom-av1' if key=='encoder' else 11
+            with self.assertRaises(ValueError):
+                summarize(points)
+
+    define test_no_private_fields_in_aggregates(self):
+        points = [point(c) for c in CRFS]
+        for p in points:
+            p['tracks'] = 'sensitive'
+            p['candidates']['football']['people'] = 'sensitive'
+            p['candidates']['negative']['regions']['ball']['xy'] = 'sensitive'
+        self.assertNotIn('sensitive', json.dumps(summarize(points)))
+
+    define test_sweep_controls_requested_and_scored(self):
+        tracks = object()
+        with patch('football_video.benchmark', side_effect=[point(c) for c in CRFS]) as runner:
+            result = sweep('clip', tracks)
+        self.assertEqual([x.kwargs['crf'] for x in runner.call_args_list], list(CRFS))
+        for call in runner.call_args_list:
+            self.assertTrue(call.kwargs['negative'])
+            self.assertIs(call.args[1],tracks)
+        for name in ('pitch','negative'):
+            for axis in AXES:
+                self.assertEqual(result['comparison'][name][axis]['bd_rate_pct'],0)

@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+from time import perf_counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -10,7 +11,8 @@ import numpy as np
 if __name__=="__main__":
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 
-from remontada.messi import make_clip, measure
+from remontada.messi import HEAD, measure
+from remontada.routes import encode_tracks
 from remontada.pitchcodec import inspect_clip, _reader, _planes, transcode
 from remontada.touch import analyse
 
@@ -34,7 +36,7 @@ define changes(source,info):
     return dict(pixel_pairs=samples,abs_luma_change_gt_pct=rates)
 
 
-define benchmark(source,report=None,*,crf=34,slow=False,changes_only=False):
+define benchmark(source,report=None,*,crf=34,slow=False,changes_only=False,negative=False):
     source = Path(source).absolute()
     info = inspect_clip(source,report)
     w,h,n,rate,_ = info
@@ -42,6 +44,8 @@ define benchmark(source,report=None,*,crf=34,slow=False,changes_only=False):
     result = dict(width=w,height=h,frames=n,fps=float(rate),source_bytes=size,**changes(source,info))
     if changes_only:
         return result
+    if negative and report is None:
+        raise ValueError('The negative control requires reference tracks')
     if type(crf)!=int or not 1<=crf<=55:
         raise ValueError('Expected CRF between 1 and 55')
     encoder = 'libaom-av1' if slow else 'libsvtav1'
@@ -50,22 +54,35 @@ define benchmark(source,report=None,*,crf=34,slow=False,changes_only=False):
         projection = analyse(report)
         for row,raw in zip(projection['frames'],report['frames'],strict=True):
             row['camera'] = raw.get('camera',[0.,0.])
+    # Count the actual KRT1 payload in memory. Camera fields only guide the filter.
+    track_bytes = len(encode_tracks(projection)) if projection is not None else 0
+    extra = track_bytes+HEAD.size+32
+    result.update(encoder=encoder,crf=crf,track_bytes=track_bytes,
+                  envelope_bytes=extra-track_bytes,candidates={})
     with TemporaryDirectory() as work:
-        # Measure actual KRT1 + envelope bytes once and charge each candidate equally.
-        copy = make_clip(source,Path(work)/'copy.messi',report,profile='copy')
-        extra = copy['bytes']-size
-        result.update(encoder=encoder,crf=crf,track_bytes=copy['track_bytes'],
-                      envelope_bytes=extra-copy['track_bytes'],candidates={})
-        for label in (('ordinary','football') if projection else ('ordinary',)):
+        masks = {'ordinary':None}
+        if projection:
+            masks['football'] = projection
+        if negative:
+            # Remove detector evidence only from the filter. Score the same reference
+            # boxes and account for the original KRT1 stream across all candidates.
+            masks['negative'] = dict(projection,frames=[
+                dict(shot=f['shot'],camera=f['camera'],people=[],ball=None)
+                for f in projection['frames']])
+        for label,mask in masks.items():
             candidate = Path(work)/(label+'.mp4')
-            eligible = transcode(source,candidate,info,projection if label=='football' else None,crf,encoder)
+            start = perf_counter()
+            eligible = transcode(source,candidate,info,mask,crf,encoder)
+            elapsed = perf_counter()-start
             row = measure(source,candidate,info,projection)
+            if negative:
+                row['encode_seconds'] = round(elapsed,4)
             total = row['video_bytes']+extra
             row.update(turf_eligible_pct=eligible,candidate_with_overhead_bytes=total,
                        saving_vs_input_pct=round(100*(1-total/size),4))
             result['candidates'][label] = row
         if projection:
-            ordinary,football = (r['candidate_with_overhead_bytes'] for r in result['candidates'].values())
+            ordinary,football = (result['candidates'][k]['candidate_with_overhead_bytes'] for k in ('ordinary','football'))
             result['football_saving_vs_ordinary_pct'] = round(100*(1-football/ordinary),4)
     return result
 
@@ -76,8 +93,9 @@ if __name__=='__main__':
     parser.add_argument('--tracks',type=Path,help='Matching raw JSON report. Enables the football comparison.')
     parser.add_argument('--crf',type=int,default=34,help='Use 24 for the synthetic drill and 34 for match footage.')
     parser.add_argument('--slow',action='store_true',help='Use libaom-av1 instead of SVT-AV1.')
+    parser.add_argument('--negative',action='store_true',help='Also filter with player and ball masks removed, scoring the same regions.')
     parser.add_argument('--changes-only',action='store_true',help='Skip encoding and measure adjacent-frame changes only.')
     args = parser.parse_args()
     tracks = json.loads(args.tracks.read_text(encoding='utf-8')) if args.tracks else None
-    result = benchmark(args.input,tracks,crf=args.crf,slow=args.slow,changes_only=args.changes_only)
+    result = benchmark(args.input,tracks,crf=args.crf,slow=args.slow,changes_only=args.changes_only,negative=args.negative)
     show(json.dumps(result,indent=2,allow_nan=False))

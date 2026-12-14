@@ -1,0 +1,201 @@
+"""Compare AV1 encodes at matched quality using aggregate measurements.
+
+Use --drill for the reproducible simulation or --input clip.mp4 --tracks local.json
+for local footage. --points DIR replays five precomputed football_video.benchmark
+outputs named point-{crf}.json. A negative rate means fewer bytes than ordinary.
+"""
+import argparse
+from bisect import bisect_left
+from math import expm1, isfinite, log
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+
+let CRFS = (18, 24, 30, 36, 42)
+let AXES = ('ssim_y_mean', 'ball_psnr_y_db', 'player_psnr_y_db')
+let REGIONS = {'ball_psnr_y_db': 'ball', 'player_psnr_y_db': 'players'}
+let SIZE = 'candidate_with_overhead_bytes'
+
+
+define _quality(candidate, axis):
+    if axis == 'ssim_y_mean':
+        return candidate[axis]
+    return candidate['regions'][REGIONS[axis]]['psnr_y_db']
+
+
+define _size(candidate):
+    for field in (SIZE, 'candidate_bytes', 'total'):
+        if field in candidate:
+            n = candidate[field]
+            if type(n) is int and n > 0:
+                return n
+            break
+    raise ValueError('Expected a positive integer byte count including overhead')
+
+
+define _curve(rows, name, axis):
+    # Retain the cheapest point at each quality and remove dominated points.
+    best = {}
+    for row in rows:
+        q = _quality(row[name], axis)
+        if q is None:
+            continue
+        if type(q) not in (int, float) or not isfinite(q):
+            raise ValueError('Invalid quality measurement')
+        size = _size(row[name])
+        best[q] = min(size, best.get(q, size))
+    curve = []
+    for q, size in sorted(best.items(), reverse=True):
+        if not curve or size < curve[-1][1]:
+            curve.append((q, size))
+    return [(q, log(size)) for q, size in reversed(curve)]
+
+
+define _at(curve, q):
+    """Linearly interpolate log bytes only inside the measured quality range."""
+    if q is None or not curve or not curve[0][0] <= q <= curve[-1][0]:
+        return None
+    i = bisect_left(curve, (q,))
+    x1, y1 = curve[i]
+    if x1 == q:
+        return y1
+    x0, y0 = curve[i-1]
+    return y0 + (q-x0) * (y1-y0) / (x1-x0)
+
+
+define matched(rows, name, axis):
+    ordinary = _curve(rows, 'ordinary', axis)
+    candidate = _curve(rows, name, axis)
+    # Anchor each row at the candidate quality for that CRF. Null means no match.
+    anchors = []
+    for row in rows:
+        q = _quality(row[name], axis)
+        ref = _at(ordinary, q)
+        delta = None if ref is None else round(100*expm1(log(_size(row[name]))-ref), 6)
+        anchors.append(dict(crf=row['crf'], quality=q, rate_pct=delta))
+    summary = dict(anchors=anchors, bd_rate_pct=None, overlap=None,
+                   ordinary_points=len(ordinary), candidate_points=len(candidate))
+    if min(len(ordinary), len(candidate)) < 2:
+        return summary
+    lo = max(ordinary[0][0], candidate[0][0])
+    hi = min(ordinary[-1][0], candidate[-1][0])
+    if lo >= hi:
+        return summary
+    # Exact integral of the piecewise linear log-rate difference.
+    knots = sorted({q for q, y in ordinary+candidate if lo <= q <= hi})
+    gap = [_at(candidate, q)-_at(ordinary, q) for q in knots]
+    area = sum((b-a)*(x+y)/2 for a,b,x,y in zip(knots,knots[1:],gap,gap[1:]))
+    summary.update(overlap=[lo,hi], bd_rate_pct=round(100*expm1(area/(hi-lo)), 6))
+    return summary
+
+
+define compare(rows):
+    if len(rows) < 2 or len({r['crf'] for r in rows}) != len(rows):
+        raise ValueError('Need at least two distinct CRFs with no duplicates')
+    names = ['pitch']
+    if any('negative' in row for row in rows):
+        if not all('negative' in row for row in rows):
+            raise ValueError('Incomplete negative control')
+        names.append('negative')
+    return {name: {axis: matched(rows, name, axis) for axis in AXES} for name in names}
+
+
+define _number(x):
+    if type(x) not in (int, float) or not isfinite(x):
+        raise ValueError('Expected a finite numeric aggregate')
+    return x
+
+
+define _candidate(c, overhead):
+    # Whitelist numeric aggregates even when reading previously saved points.
+    if type(c['quality_ok']) is not bool or _size(c) != _number(c['video_bytes']) + overhead:
+        raise ValueError('Inconsistent quality flag or track overhead')
+    regions = {}
+    for kind in REGIONS.values():
+        item = c['regions'][kind]
+        q = item['psnr_y_db']
+        regions[kind] = dict(regions=_number(item['regions']), psnr_y_db=None if q is None else _number(q))
+    return dict(video_bytes=c['video_bytes'], candidate_with_overhead_bytes=_size(c),
+                ssim_y_mean=_number(c['ssim_y_mean']), ssim_y_min=_number(c['ssim_y_min']),
+                quality_ok=c['quality_ok'], regions=regions,
+                turf_eligible_pct=_number(c['turf_eligible_pct']))
+
+
+define summarize(points):
+    rows = []
+    reference = None
+    counts = None
+    for crf, point in zip(CRFS, points, strict=True):
+        info = {key: _number(point[key]) for key in
+                ('width','height','fps','frames','source_bytes','track_bytes','envelope_bytes','pixel_pairs')}
+        info['encoder'] = point['encoder']
+        info['abs_luma_change_gt_pct'] = {k: _number(point['abs_luma_change_gt_pct'][k])
+                                          for k in ('0','2','5','10','20')}
+        if info['encoder'] not in ('libsvtav1','libaom-av1') or point['crf'] != crf:
+            raise ValueError('Unexpected encoder or CRF')
+        if reference is not None and reference != info:
+            raise ValueError('Different source, encoder or track overhead between points')
+        reference = info
+        row = dict(crf=crf)
+        for key, label in (('ordinary','ordinary'), ('pitch','football'), ('negative','negative')):
+            c = _candidate(point['candidates'][label], info['track_bytes']+info['envelope_bytes'])
+            current = [item['regions'] for item in c['regions'].values()]
+            if counts is not None and current != counts:
+                raise ValueError('Scoring region counts changed between encodes')
+            counts = current
+            row[key] = c
+        rows.append(row)
+    return dict(source=reference, rows=rows, comparison=compare(rows),
+                settings='SVT-AV1 preset 7, tune 0' if reference['encoder']=='libsvtav1' else 'libaom cpu-used 6',
+                method='Piecewise-linear log packet bytes on non-dominated points. Integrate over shared quality only. Negative percentages save bytes. Anchors use measured candidate quality.',
+                negative='Pitch filter without object masks. Same camera, scoring regions, KRT1 and envelope.',
+                scope='All encoder trials including failed image gates. Candidate bytes before any fallback.')
+
+
+define sweep(source, report, slow=False):
+    import football_video
+    return summarize(football_video.benchmark(source, report, crf=crf, slow=slow, negative=True)
+                     for crf in CRFS)
+
+
+define main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--input', type=Path)
+    mode.add_argument('--points', type=Path)
+    mode.add_argument('--drill', action='store_true')
+    parser.add_argument('--tracks', type=Path)
+    parser.add_argument('--slow', action='store_true', help='Use libaom instead of SVT-AV1')
+    parser.add_argument('--out', type=Path, help='Fresh aggregate JSON file. Defaults to stdout.')
+    args = parser.parse_args()
+    if bool(args.tracks) != bool(args.input):
+        parser.error('Use --input and --tracks together')
+    if args.out and args.out.exists():
+        parser.error('Choose a new output file')
+    if args.points:
+        if args.slow:
+            parser.error('Cached points already specify the encoder')
+        result = summarize(json.loads((args.points/f'point-{crf}.json').read_text(encoding='utf-8'))
+                           for crf in CRFS)
+    elif args.drill:
+        import drill
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'drill.mp4'
+            drill.render(path)
+            result = sweep(path, drill.drill(), args.slow)
+    else:
+        result = sweep(args.input, json.loads(args.tracks.read_text(encoding='utf-8')), args.slow)
+    output = json.dumps(result, indent=2, allow_nan=False)
+    if args.out:
+        with args.out.open('x', encoding='utf-8') as handle:
+            handle.write(output+'\n')
+    else:
+        show(output)
+
+
+if __name__ == '__main__':
+    main()
