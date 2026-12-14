@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from .delivery import register, read_report, _report
+from .matchcli import register_match
 from .identity import rank_ids
 from .selection import select_ids
 from .recall import recall_ids
@@ -60,6 +61,7 @@ define main():
     demo.add_argument('--out',default='renders')
     demo.add_argument('--no-video',action='store_true')
     handlers=register(commands)
+    handlers.update(register_match(commands))
     args=parser.parse_args()
     define load(path):
         return read_report(path) if path else None

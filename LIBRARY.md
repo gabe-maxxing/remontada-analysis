@@ -1,10 +1,29 @@
 # Remontada for Python
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0)
 
 Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
 
 Editing workflow inspired by [Compound](https://compound.mov/).
+
+## Messi 10
+
+[Download the demo](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Messi-10.zip) and open `follow.html` in a recent browser. The video is an anonymous simulation. The [format and CLI guide](https://github.com/gabe-maxxing/remontada-analysis/blob/main/docs/MESSI.md) includes the football compression benchmark and four display palettes.
+
+```sh
+remontada follow examples/drill.messi --player 1.10 --out follow.html
+remontada unmessi examples/drill.messi --out match-review
+remontada unmessi examples/drill.messi --out positions.messi
+```
+
+```python
+from remontada import MessiClip, make_clip
+clip = MessiClip.open("examples/drill.messi")
+print(clip.frames, clip.rate)
+print(sum(f["owner"] is not None for f in clip.tracks["frames"]))
+```
+
+The Python layer decodes review data without a model or compiler. Encoding needs FFmpeg with libsvtav1 or libaom-av1 and ffprobe. The video filter and guided ball tracing additionally use OpenCV. Keep edits and measurements on the original. A `.messi` file may contain video, tactical data, or both. The projected review excludes the original shirt descriptors and full detection records.
 
 ## Kaoly Lab
 

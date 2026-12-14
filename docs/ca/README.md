@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Escolta les 97 passades que Messi va completar a Wembley, ressegueix la jugada que va deixar Villa sol davant del porter en el 4–0 o descobreix què passa quan un sistema de seguiment perd de vista un jugador.
 
-[Escolta Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descarrega la versió 0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Guia de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
+[Escolta Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descarrega la versió 0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Guia de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
 
 ## Llenguatge i tecnologies
 
@@ -18,6 +18,20 @@
 | Seguiment de jugadors | YOLO11n · ByteTrack |
 | So i música | NumPy · MIDI |
 | Gràfics i vídeo | Pillow · SVG · FFmpeg |
+
+## Messi 10 · segueix un jugador
+
+**[Descarrega Messi 10](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Messi-10.zip)**, descomprimeix el fitxer i obre `follow.html`. Segueix l’ID `1.10` o qualsevol altre en una simulació amb jugadors anònims. La fletxa blanca indica qui podria controlar la pilota.
+
+Un cop instal·lada l’eina de línia d’ordres, [obre un fitxer .messi](../../docs/MESSI.md) des de l’arrel del repositori.
+
+```sh
+remontada follow examples/drill.messi --player 1.10 --out follow.html
+```
+
+[Calibra les dues equipacions](../../docs/SHIRTREF.md) amb el vídeo original. [Les quatre paletes de contrast](../../docs/KITVIEW.md) només canvien la visualització. Posa el vídeo en pausa per [marcar la pilota a mà](../../docs/SEEDBALL.md), [revisar el possible control](../../docs/TOUCH.md) o examinar les [trajectòries comprimides](../../docs/ROUTES.md).
+
+[Les proves de seguiment](../../benchmark/ID-GAPS.md) expliquen com HOTA combina detecció i seguiment i com IDF1 mesura si cada jugador conserva l’ID correcte. [Guia de Claude Code](../../CLAUDE.md)
 
 ## Cinc experiments en Kaoly
 

@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Luister naar Messi’s 97 geslaagde passes op Wembley, volg de aanval die Villa vrijspeelde voor de 4–0 of bekijk wat er gebeurt wanneer de trackingsoftware een speler uit het oog verliest.
 
-[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
+[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
 
 ## Programmeertaal en techstack
 
@@ -18,6 +18,20 @@
 | Spelers volgen | YOLO11n · ByteTrack |
 | Geluid en muziek | NumPy · MIDI |
 | Beeld en video | Pillow · SVG · FFmpeg |
+
+## Messi 10 · volg één speler
+
+**[Download Messi 10](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Messi-10.zip)**, pak het zipbestand uit en open `follow.html`. Volg `1.10` of een andere ID in een simulatie met anonieme spelers. De witte pijl toont wie de bal mogelijk onder controle heeft.
+
+Installeer de CLI en [open een .messi-bestand](../../docs/MESSI.md) vanuit de hoofdmap van de repo.
+
+```sh
+remontada follow examples/drill.messi --player 1.10 --out follow.html
+```
+
+[Kalibreer de twee tenues](../../docs/SHIRTREF.md) op de originele beelden. De [vier contrastpaletten](../../docs/KITVIEW.md) veranderen alleen de weergave. Pauzeer de video om [de bal handmatig te markeren](../../docs/SEEDBALL.md), [mogelijke balcontrole te bekijken](../../docs/TOUCH.md) of de [gecomprimeerde looplijnen](../../docs/ROUTES.md) te onderzoeken.
+
+De [trackingtests](../../benchmark/ID-GAPS.md) laten zien hoe HOTA detectie en tracking combineert en hoe IDF1 meet of elke speler de juiste ID behoudt. [Gids voor Claude Code](../../CLAUDE.md)
 
 ## Vijf experimenten in Kaoly
 

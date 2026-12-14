@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* 每一次传球，都是一个音符。听听梅西在温布利球场的 97 次成功传球，重温比利亚将比分改写为 4–0 的那次进攻，或者看看跟踪系统跟丢球员后会发生什么。
 
-[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
+[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
 
 ## 编程语言与技术栈
 
@@ -18,6 +18,20 @@
 | 球员跟踪 | YOLO11n · ByteTrack |
 | 声音与音乐 | NumPy · MIDI |
 | 图形与视频 | Pillow · SVG · FFmpeg |
+
+## Messi 10 · 跟踪一名球员
+
+**[下载 Messi 10](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Messi-10.zip)**，解压后打开 `follow.html`。在匿名球员模拟训练中，选择 `1.10` 或其他任意 ID 进行跟踪。白色箭头指向可能正在控球的球员。
+
+安装命令行工具后，在仓库根目录下[打开 .messi 文件](../../docs/MESSI.md)。
+
+```sh
+remontada follow examples/drill.messi --player 1.10 --out follow.html
+```
+
+用原始视频[校准两队球衣](../../docs/SHIRTREF.md)。[四种对比配色](../../docs/KITVIEW.md)只影响显示效果。暂停视频后，可以[手动标记足球位置](../../docs/SEEDBALL.md)、[查看可能的控球情况](../../docs/TOUCH.md)或检查[压缩后的运动轨迹](../../docs/ROUTES.md)。
+
+[跟踪基准测试](../../benchmark/ID-GAPS.md)介绍了 HOTA 如何综合评估检测与跟踪效果，以及 IDF1 如何衡量每名球员能否始终匹配正确的 ID。[Claude Code 指南](../../CLAUDE.md)
 
 ## 用 Kaoly 做五个实验
 

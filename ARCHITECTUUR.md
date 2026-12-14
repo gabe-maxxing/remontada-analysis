@@ -1,6 +1,6 @@
 # Remontada Analysis · architectuur en techstack
 
-**Versie 0.7.0** · [Overzicht v0.6 op één pagina (PDF)](downloads/Remontada-architectuur.pdf) · [Kaoly](KAOLY.md) · [Python-library en CLI](LIBRARY.md) · [Video bekijken](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/) · [Overdracht aan Compound](examples/compound/HANDOFF.md)
+**Versie 0.8.0** · [Overzicht v0.6 op één pagina (PDF)](downloads/Remontada-architectuur.pdf) · [Kaoly](KAOLY.md) · [Python-library en CLI](LIBRARY.md) · [Video bekijken](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/) · [Overdracht aan Compound](examples/compound/HANDOFF.md)
 
 Remontada verwerkt twee soorten invoer. **Wedstrijdgegevens** leveren de namen en passes voor het tactiekbord en de muziek van *Para Leo*. De **videotracker** volgt personen met tijdelijke ID’s. De software koppelt die ID’s niet automatisch aan spelersnamen.
 
@@ -31,6 +31,13 @@ flowchart TB
   V2 --> G["KAOG · graaf met SHA-256 per blok"]
   K --> G
   H --> G
+  R --> CAL["Truikleuren ijken en bal markeren"]
+  CAL --> KRT["KRT1 · spelerstrajecten en mogelijke balcontrole"]
+  V --> AV["AV1 · grasfilter met vorige en volgende beelden"]
+  CAL --> AV
+  AV --> LM[".messi · video en tijdgebonden meetgegevens"]
+  KRT --> LM
+  LM --> REV["Lokale viewer · speler volgen en teamcontrast"]
   G --> U["Gekozen bestanden en ontbrekende blokken"]
 ```
 
@@ -47,6 +54,12 @@ flowchart TB
 | Evaluatie | SportsMOT, TrackEval, unittest en GitHub Actions | Afzonderlijke controles voor koppelingen, volledige trajecten, simulaties en softwarefouten. |
 
 De analyse draait lokaal zodra pakketten, data en modelgewichten beschikbaar zijn. De Python-uitvoer van de hoofdscripts staat in [generated/](generated/). Bij de library, benchmarks en tests staat die naast de Kaoly-broncode.
+
+## Messi 10
+
+De [nieuwe videolaag](docs/MESSI.md) vergelijkt helderheid op het gras met het vorige en volgende frame. De geschatte cameraverschuiving helpt daarbij. Rond herkende spelers en balposities blijft die voorbewerking uit. AV1 comprimeert het beeld daarna. [KRT1](docs/ROUTES.md) bewaart de trajecten apart, zodat je een tactische weergave kunt delen zonder video.
+
+De [teamkalibratie](docs/SHIRTREF.md) gebruikt de oorspronkelijke truitjes. De [contrastfilter](docs/KITVIEW.md) verandert alleen de weergave. [Handmatige balpunten](docs/SEEDBALL.md) ondersteunen de automatische schatting. De [volgviewer](docs/TOUCH.md) toont wie mogelijk controle heeft. [HOTA en IDF1](benchmark/ID-GAPS.md) beoordelen volledige trajecten.
 
 ## Van wedstrijd naar ontvanger
 

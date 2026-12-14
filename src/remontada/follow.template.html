@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101e36">
+<title>Follow · Remontada Analysis</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--navy:#101e36;--paper:#fbf6e9;--cream:#fffdf6;--gold:#ffcc67;--teal:#8ce1cc;--muted:#576375;--line:#c8c9c4;--light:#bed0e5;--a:#ffe052;--b:#132554;--mono:ui-monospace,Menlo,Consolas,monospace}
+body{margin:0 auto;padding:0 clamp(14px,3vw,48px);max-width:1750px;background:var(--paper);color:var(--navy);font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+h1,h2,p,figure,dl,dd{margin:0}
+header,.brand,.intro,.row,.tools,.tools label,.player,.rowgroup,.legend,.legend span,.times,footer{display:flex;align-items:center;gap:12px}
+header,.intro,.row,footer{justify-content:space-between}
+header{height:61px;border-bottom:1px solid var(--navy)}
+.brand,.kicker,dt,.time,#clock,.label,.tag,.legend,.frameinfo,footer{font:650 11px/1.45 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+.brand{font:850 12px system-ui,sans-serif;letter-spacing:.13em}
+.brand:before{content:"";width:23px;height:24px;background:linear-gradient(90deg,#1748ab 50%,#b52245 50%)}
+.tag,.label,dt,.kicker,footer{color:var(--muted)}
+.intro{margin:20px 0 16px}
+h1{font-size:clamp(34px,4.2vw,60px);letter-spacing:-.062em;line-height:1}
+em{font-family:Georgia,serif;font-weight:400;letter-spacing:-.048em;color:#a82040}
+h2{font-size:19px;letter-spacing:-.04em}
+button,select{background:var(--cream);border:1px solid #aeb3b7;border-radius:6px;min-height:40px;padding:7px 12px;color:inherit;font:600 14px/1.25 system-ui,sans-serif}
+button,select,input,summary{cursor:pointer}
+select{max-width:100%;min-width:0;text-overflow:ellipsis}
+button:hover,select:hover{border-color:#1748ab}
+button[aria-pressed=true]{color:white;background:#1748ab;border-color:#1748ab}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #078071;outline-offset:3px}
+#choose{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+#choose:hover{background:#1748ab}
+.intro small{display:block;color:var(--muted);font-size:12px;text-align:right;margin-top:3px}
+.rowgroup{gap:7px;flex-wrap:wrap}
+#notice{font-size:13px;border-left:3px solid #b52245;padding-left:9px;margin:12px 0;overflow-wrap:anywhere}
+.tools{flex-wrap:wrap;gap:10px 24px;margin:0 0 16px}
+.tools .selector{flex:1;max-width:440px;min-width:220px}
+#track{flex:1}
+.tools label{gap:8px;min-width:0}
+#colour{max-width:165px}
+main{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(295px,1fr);gap:16px;align-items:start}
+section,aside{min-width:0}
+.viewer{background:var(--navy);color:var(--paper);border-radius:13px;overflow:hidden}
+.viewer .row{padding:13px 15px;flex-wrap:wrap;gap:7px}
+.viewer .tag,.frameinfo{color:var(--light)}
+.viewer .tag{color:var(--teal)}
+.stage{position:relative;overflow:hidden;isolation:isolate;width:100%;background:#081528}
+video,#field{display:block;width:100%;height:100%;position:absolute;inset:0}
+video{object-fit:fill;transform-origin:top left;pointer-events:none}
+canvas{display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+#field{z-index:2}
+#gap{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--navy);padding:10px;border-radius:6px;pointer-events:none;z-index:4;font-size:13px}
+.player{padding:12px;gap:10px}
+.player button,.player select{font-size:16px;background:#1a3150;border-color:#526481;min-width:35px;padding:4px 8px;color:var(--paper)}
+.player select{font-size:13px}
+.player button:focus-visible,.player select:focus-visible,.player input:focus-visible{outline-color:var(--gold)}
+.player button:hover,.player select:hover{border-color:var(--gold)}
+#play{background:var(--gold);color:var(--navy);width:44px;height:44px;display:grid;place-items:center;border:none;border-radius:50%}
+#play:before{content:"";border-block:7px solid transparent;border-left:11px solid;margin-left:3px}
+#play[aria-label=Pause]:before{border-width:0 4px;border-style:solid;height:15px;width:5px;margin:0}
+.timeline{position:relative;flex:1;min-width:75px}
+#seek{display:block;margin:0;width:100%;height:30px;accent-color:var(--gold)}
+#cuts{position:absolute;height:4px;bottom:0;left:8px;right:8px;pointer-events:none}
+#cuts i{background:var(--teal);height:4px;width:2px;position:absolute}
+.times{gap:5px;font:12px var(--mono);color:var(--light);white-space:nowrap;letter-spacing:0}
+#clock{font-size:13px;color:var(--cream);letter-spacing:0}
+.legend{flex-wrap:wrap;color:var(--muted);gap:8px 17px;font-size:10px;margin:13px 0}
+.legend span{gap:6px}
+.legend i{display:block;width:13px;height:13px;background:var(--a);border:1.6px solid var(--navy);border-radius:50%}
+.legend .b{border-radius:1px;background:var(--b)}
+.legend .unknown{border-radius:1px;background:#ebeff5;transform:rotate(45deg);width:11px;height:11px}
+.legend .carrier{border-radius:0;background:white;clip-path:polygon(0 0,100% 0,50% 100%);background:var(--navy)}
+.legend .focus{background:none;border:3px solid #b77500;width:15px;height:15px}
+aside{display:grid;gap:12px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:15px;overflow-wrap:anywhere}
+.card .row{align-items:baseline;gap:8px;flex-wrap:wrap}
+#pitch{aspect-ratio:105/68;border-radius:6px;background:#0e5148;margin:10px 0}
+.card small,.card p{display:block;color:var(--muted);font-size:13px}
+#ball{border-radius:4px;background:#e6eeed;color:#115349;padding:3px 7px;font:650 11px var(--mono)}
+#ball[data-state=interpolated]{background:#ffefd0;color:#7a4500}
+#ball[data-state=missing]{background:#f6e3e1;color:#8c2635}
+#owner,#target{font-size:21px;font-weight:760;letter-spacing:-.04em;margin:9px 0 2px}
+#target{margin:0 0 4px}
+#owner{font-size:18px}
+#details{border-block:1px solid var(--line);padding:13px 0;margin-top:18px}
+summary{font-size:14px;font-weight:650}
+details p{max-width:94ch;color:var(--muted);font-size:14px;margin-top:8px}
+footer{padding:14px 0 22px;gap:8px;flex-wrap:wrap;font-size:10px}
+@media(min-width:1450px){main{grid-template-columns:minmax(0,2.3fr) minmax(330px,1fr)}.card{padding:19px}}
+@media(max-width:1050px){.player{flex-wrap:wrap}.timeline{order:-1;flex-basis:100%}.times{margin-left:auto}.tools{gap:10px}.tools .selector{max-width:none}.tools label .label{display:none}}
+@media(max-width:840px){main{grid-template-columns:minmax(0,1fr);gap:4px}aside{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#map{grid-row:span 2}.intro{margin:15px 0}.tools{margin-bottom:12px}.card{padding:12px}}
+@media(max-width:610px){header{height:51px}.brand{font-size:11px;gap:8px}header .tag{font-size:10px}h1{font-size:34px}.intro{flex-wrap:wrap;gap:9px}.intro small{display:none}.tools .selector{flex:1 0 100%}.tools .selector .label{display:block}.tools{gap:7px}.tools select,.tools button{font-size:13px;padding:7px 9px}.rowgroup{gap:5px}#colour{max-width:115px}aside{grid-template-columns:minmax(0,1fr);gap:8px}#map{grid-row:3}#possession{grid-row:1}.player{gap:6px;padding:8px}.player button{min-width:28px;min-height:36px;padding:3px 6px}.player select{font-size:12px;min-height:36px;padding:2px}#play{width:37px;height:37px}.times,#clock{font-size:11px}.viewer .row{padding:10px}.frameinfo,.viewer .tag{font-size:10px}.legend{gap:8px 13px}.card h2{font-size:17px}#owner,#target{font-size:17px}}
+@media(max-width:385px){.brand{font-size:10px}.brand:before{width:16px;height:19px}header .tag{font-size:9px;letter-spacing:0}.times{gap:3px;font-size:10px}.player .rowgroup{gap:4px}.player select{max-width:61px}.tools{gap:6px}.tools button,.tools select{font-size:12px;min-height:36px;padding:6px}.legend{font-size:9px}}
+.anchors{padding:10px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.anchors button{font-size:13px;padding:7px 10px;min-height:36px}
+#mark{display:flex;align-items:center;gap:7px}
+#mark:before{content:"";width:12px;height:12px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box}
+#anchorCount{font-size:12px;color:var(--muted)}
+#instructions{padding:7px 0;font-size:13px;color:var(--muted)}
+#field:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#ball[data-state=optical]{color:#173166;background:#dce7ff}
+#ball[data-state=manual]{color:#623905;background:#ffdd93}
+#cuts i.anchor{height:6px;width:3px;background:var(--gold);bottom:0}
+</style>
+</head>
+<body>
+<header><div class="brand">Remontada · Kaoly .kao</div><div class="tag" id="source"></div></header>
+<div class="intro">
+<h1>Follow <em>the play</em></h1>
+<div><div class="rowgroup">
+<button id="choose">Open local video</button><input id="file" type="file" accept="video/*" hidden>
+<button id="detach" hidden>Remove video</button>
+</div><small>Use the matching source clip. Video stays on this device.</small></div>
+</div>
+<p id="notice" role="status" hidden></p>
+<div class="tools" aria-label="Viewing options">
+<label class="selector"><span class="label">Follow</span><select id="track" aria-label="Follow a track or the estimated carrier"></select></label>
+<div class="rowgroup">
+<button id="carrier" aria-pressed="false">Carrier</button>
+<button id="trails" aria-pressed="true">Trails</button>
+<button id="labels" aria-pressed="true">IDs</button>
+</div>
+<label><span class="label">View</span><select id="zoom" aria-label="Camera magnification"><option value="1">Full frame</option><option value="1.7">1.7× follow</option><option value="2.6">2.6× follow</option></select></label>
+<label><span class="label">Kit colours</span><select id="colour" aria-label="Kit colour palette"><option value="contrast">Contrast</option><option value="protan">Protan</option><option value="deutan">Deutan</option><option value="tritan">Tritan</option></select></label>
+</div>
+<main>
+<section>
+<div class="viewer">
+<div class="row"><span id="mode" class="tag">Camera coordinates</span><span class="frameinfo" id="where"></span></div>
+<div class="stage" id="stage">
+<video id="video" data-embedded="@@VIDEO@@" muted playsinline preload="metadata" hidden></video>
+<canvas id="field" aria-label="Camera view. Pick a marker or use the Follow menu."></canvas>
+<div id="gap" hidden>No tracking sample</div>
+</div>
+<div class="player">
+<div class="rowgroup"><button id="prev" aria-label="Previous frame">‹</button><button id="play" aria-label="Play"></button><button id="next" aria-label="Next frame">›</button></div>
+<div class="timeline"><input id="seek" type="range" min="0" step="1" value="0" aria-label="Source frame"><div id="cuts"></div></div>
+<div class="times"><time id="clock">0:00.00</time> / <span id="duration"></span></div>
+<select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+</div>
+<div class="anchors">
+<button id="mark" aria-pressed="false" aria-describedby="instructions">Mark ball</button>
+<span id="anchorCount" aria-live="polite">0 marks</span>
+<button id="download" disabled>Save seeds.json</button>
+<button id="erase" hidden>Remove mark</button>
+<button id="clear" disabled>Reset all</button>
+</div>
+<p id="instructions" hidden></p>
+<div class="legend">
+<span><i></i>Kit A</span><span><i class="b"></i>Kit B</span><span><i class="unknown"></i>Unknown</span><span><i class="focus"></i>Following</span><span><i class="carrier"></i>Estimated carrier</span>
+</div>
+</section>
+<aside>
+<section class="card" id="map">
+<div class="row"><h2>Pitch map</h2><span class="tag">105 × 68 m</span></div>
+<canvas id="pitch" aria-label="Tactical pitch of calibrated tracks. Use Follow to choose a player."></canvas>
+<small id="coverage"></small>
+</section>
+<section class="card" id="possession">
+<div class="row"><h2>Estimated possession</h2><span id="ball"></span></div>
+<div id="owner"></div>
+<p id="reason"></p>
+</section>
+<section class="card">
+<div class="kicker">Following</div>
+<div id="target"></div>
+<p id="facts"></p>
+</section>
+</aside>
+</main>
+<details id="details">
+<summary>Controls and limits</summary>
+<p>Choose an ID on either view or in Follow. Selecting a track from another shot jumps to its first sample. Choose Carrier to follow the current estimate. Use a follow zoom for a closer look. Missing observations break trails, and each cut starts a separate set of IDs.</p>
+<p>Space starts or pauses playback. The left and right arrow keys step one frame. Home and End go to the ends. Use Tab to reach all controls. Mint ticks mark cuts. The timeline uses source frame numbers. Small views label only the selected ID and estimated carrier.</p>
+<p>Open the matching original video with the same frame rate, aspect ratio and time origin. It stays in your browser and plays muted. The camera view uses image pixels. The pitch shows measured positions only. The ball stays in the camera view because its location is in pixels.</p>
+<p>To correct a trace, attach a matching video and choose Mark ball. Click the ball centre while paused. Select another frame and repeat. For keyboard control, Tab to the camera, aim with the arrows and press Enter to set a mark. Escape or Play exits marking mode. Use Save seeds.json with <code>remontada ball</code>. Marks stay local to this page until downloaded. They do not update the existing report.</p>
+<p>A white pointer marks a possible carrier. The estimate can be wrong, especially during overlaps or occlusion. A hollow dashed ball was interpolated. No marker means the ball is missing. Kit colours are local groups and can change between shots. Marker shapes carry the same information as their colours.</p>
+</details>
+<footer><span id="meta"></span><span>Offline playback · No network required</span></footer>
+<script id="data" type="application/json">@@TRACKS@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('data').textContent),{frames,fps,width:W,height:H}=data;
+const first=frames[0].frame,last=frames[frames.length-1].frame;
+const video=$('video'),stage=$('stage'),seek=$('seek'),track=$('track');
+const lookup=new Map(),catalog=new Map(),cuts=new Set(),hit=new Map();
+const key=(shot,id)=>JSON.stringify([shot,id]);
+const palettes={contrast:['#ffe052','#132554'],protan:['#fceea1','#183479'],deutan:['#ffd874','#14275c'],tritan:['#90f7ea','#63153d']};
+const gold='#ffcc67',dark='#0b192c';
+const seeds=new Map(),pins=new Map();
+const canTrace=first===0&&last===frames.length-1&&[W,H].every(v=>Number.isInteger(v)&&v>=16&&v<=4096)&&W*H<=4194304&&H>=2*Math.round(W/240)+1;
+let marking=false,camera=null,aim=null;
+let n=first,playing=false,localURL=null,attached=false,raf=0,startTime=0,startFrame=first;
+let trails=true,labels=true,embedded=false,palette=palettes.contrast;
+function time(frame){
+ const ticks=Math.floor(frame*100/fps+.00001),sec=Math.floor(ticks/100);
+ return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+'.'+String(ticks%100).padStart(2,'0');
+}
+function tell(id,text){const e=$(id);if(e.textContent!==text)e.textContent=text}
+function note(text){tell('notice',text);$('notice').hidden=!text}
+function button(id,state){$(id).setAttribute('aria-pressed',String(state))}
+function option(value,text){track.add(new Option(text,value))}
+option('all','All players');option('carrier','Estimated ball carrier');
+for(let i=0;i<frames.length;i++){
+ const f=frames[i];lookup.set(f.frame,i);
+ if(i&&frames[i-1].shot!==f.shot){
+  cuts.add(f.frame);
+  const mark=document.createElement('i');mark.style.left=100*(f.frame-first)/(last-first)+'%';$('cuts').append(mark);
+ }
+ for(const p of f.people){
+  const k=key(f.shot,p.id),entry=catalog.get(k);
+  if(!entry)catalog.set(k,{id:p.id,shot:f.shot,first:f.frame,last:f.frame,metres:p.metres,distance:0,steps:0});
+  else{
+   if(entry.last===f.frame-1&&entry.metres&&p.metres){
+    entry.distance+=Math.hypot(entry.metres[0]-p.metres[0],entry.metres[1]-p.metres[1]);entry.steps++;
+   }
+   entry.last=f.frame;entry.metres=p.metres;
+  }
+ }
+}
+for(const [k,p] of [...catalog].sort((a,b)=>a[1].shot-b[1].shot||a[1].id.localeCompare(b[1].id,'en',{numeric:true}))){
+ option(k,'ID '+p.id+(cuts.size?' · shot '+p.shot:''));
+}
+if(data.player!==null){
+ const [k,p]=[...catalog].find(([,e])=>e.id===data.player);track.value=k;n=p.first;
+}
+seek.min=first;seek.max=last;
+stage.style.aspectRatio=W+'/'+H;
+tell('source',data.illustrative?'Simulated drill':'Tracking report');
+tell('meta',W+' × '+H+' px · '+Number(fps.toFixed(3))+' fps · '+frames.length+' samples · '+(cuts.size+1)+' shot'+(cuts.size?'s':''));
+tell('duration',time(last));
+function circle(c,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2)}
+function line(c,a,b){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
+function bound(x,a,b){return Math.max(a,Math.min(x,b))}
+function board(el){
+ const d=Math.min(2,window.devicePixelRatio||1),w=el.clientWidth,h=el.clientHeight;
+ const width=Math.round(w*d),height=Math.round(h*d);
+ if(el.width!==width||el.height!==height){el.width=width;el.height=height}
+ const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+ hit.set(el,[]);return [c,w,h];
+}
+function grass(c,w,h,map){
+ c.fillStyle=map?'#0c5046':'#134a44';c.fillRect(0,0,w,h);
+ c.fillStyle='#ffffff08';
+ for(let i=0;i<12;i+=2)c.fillRect(i*w/12,0,w/12,h);
+ c.strokeStyle=map?'#a7d6bf99':'#bde3cd25';c.lineWidth=1;
+ if(!map){
+  for(let i=1;i<12;i++)line(c,[w*i/12,0],[w*i/12,h]);
+  for(let i=1;i<7;i++)line(c,[0,h*i/7],[w,h*i/7]);
+  return;
+ }
+ const a=w/105,b=h/68;
+ c.strokeRect(1,1,w-2,h-2);line(c,[w/2,1],[w/2,h-1]);
+ circle(c,w/2,h/2,a*9.15);c.stroke();
+ for(const x of [0,w]){
+  const dir=x===0?1:-1;
+  c.strokeRect(x,13.84*b,dir*a*16.5,40.32*b);
+  c.strokeRect(x,24.84*b,dir*a*5.5,18.32*b);
+  circle(c,x+dir*11*a,h/2,1.3);c.stroke();
+ }
+}
+function marker(c,x,y,r,p,focused,owner,map){
+ const colour=p.team==='A'?palette[0]:p.team==='B'?palette[1]:'#e3ecf6';
+ if(focused){
+  circle(c,x,y,r+4);c.strokeStyle=dark;c.lineWidth=4;c.stroke();
+  c.strokeStyle=gold;c.lineWidth=2.4;c.stroke();
+ }
+ c.beginPath();
+ if(p.team==='A')circle(c,x,y,r);
+ else if(p.team==='B')c.rect(x-r*.86,y-r*.86,r*1.72,r*1.72);
+ else{c.moveTo(x,y-r*1.12);c.lineTo(x+r*1.12,y);c.lineTo(x,y+r*1.12);c.lineTo(x-r*1.12,y);c.closePath()}
+ c.fillStyle=colour;c.fill();c.strokeStyle=dark;c.lineWidth=3;c.stroke();c.strokeStyle='#fff';c.lineWidth=1.1;c.stroke();
+ if(owner){
+  const off=r+(focused?7:4);
+  c.beginPath();c.moveTo(x,y-off);c.lineTo(x-5,y-off-7);c.lineTo(x+5,y-off-7);c.closePath();
+  c.fillStyle='white';c.fill();c.lineWidth=1.2;c.strokeStyle=dark;c.stroke();
+ }
+ if(labels&&x>=0&&y>=0&&x<=c.canvas.clientWidth&&y<=c.canvas.clientHeight&&(focused||owner||!map&&c.canvas.clientWidth>=480)){
+  const id=p.id.length<=13?p.id:p.id.slice(0,11)+'…';
+  c.font='bold '+(map?10:r<6?10:12)+'px monospace';c.textAlign='center';c.textBaseline='middle';
+  const measure=c.measureText(id).width/2+4;
+  const px=bound(x,measure,c.canvas.clientWidth-measure);
+  const above=owner||y+r+23>c.canvas.clientHeight;
+  const py=bound(above?y-r-16-(owner?10:0):y+r+(focused?14:11),8,c.canvas.clientHeight-8);
+  c.fillStyle=focused?gold:'#0b192cdd';c.fillRect(px-measure,py-8,measure*2,16);
+  c.fillStyle=focused?dark:'white';c.fillText(id,px,py);
+ }
+}
+function draw(el,f,selected,map){
+ const [c,w,h]=board(el);if(!w||!h)return;
+ if(map||!attached)grass(c,w,h,map);
+ const z=!map&&selected?Number($('zoom').value):1;
+ const tx=z===1?0:bound(.5-z*selected.xy[0]/W,1-z,0)*w;
+ const ty=z===1?0:bound(.54-z*selected.xy[1]/H,1-z,0)*h;
+ if(!map)camera={tx,ty,w,h,z};
+ if(!map&&attached)video.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')';
+ const project=map?([x,y])=>[x*w/105,y*h/68]:([x,y])=>[tx+x*w*z/W,ty+y*h*z/H];
+ if(!f)return;
+ if(marking&&!map){
+  const pos=aim||seeds.get(n);
+  if(pos){
+   const [x,y]=project(pos);
+   for(const [ink,size] of [[dark,3.8],[aim?'#ffffff':gold,1.8]]){
+    c.strokeStyle=ink;c.lineWidth=size;circle(c,x,y,10);c.stroke();
+    for(const dir of [-1,1]){
+     line(c,[x+dir*6,y],[x+dir*16,y]);line(c,[x,y+dir*6],[x,y+dir*16]);
+    }
+   }
+  }
+  return;
+ }
+ const coord=p=>map?p.metres:p.xy;
+ const radius=map?bound(w/78,3.8,7):bound(w/110,4.5,9);
+ if(trails){
+  const index=lookup.get(f.frame);
+  let live=new Map(f.people.filter(coord).map(p=>[p.id,project(coord(p))]));
+  for(let i=index-1;i>=0&&i>=index-150&&live.size;i--){
+   const prev=frames[i],age=(n-prev.frame)/fps;
+   if(age>2.5||prev.shot!==f.shot||prev.frame+1!==frames[i+1].frame)break;
+   const earlier=new Map();
+   for(const p of prev.people){
+    if(!live.has(p.id)||!coord(p))continue;
+    const here=project(coord(p)),on=selected&&p.id===selected.id;
+    c.lineWidth=on?3:1.55;c.lineCap='round';c.strokeStyle=on?gold:'#e8ffff';
+    c.globalAlpha=(on?.98:.52)*(1-age/2.6);line(c,here,live.get(p.id));earlier.set(p.id,here);
+   }
+   live=earlier;
+  }
+  c.globalAlpha=1;
+ }
+ const people=f.people.filter(coord).sort((a,b)=>Number(a===selected)-Number(b===selected));
+ for(const p of people){
+  const [x,y]=project(coord(p)),on=selected===p;
+  let px=x,py=y;
+  const r=on?radius+1:radius;
+  if(!map&&p.box){
+   const [l,t]=project(p.box),[right,bottom]=project(p.box.slice(2));
+   px=(l+right)/2;py=t+.33*(bottom-t);
+   c.strokeStyle=on?gold:'#fff9';c.lineWidth=on?2:1;
+   if(on)c.strokeRect(l,t,right-l,bottom-t);
+   line(c,[px,py],[x,y]);circle(c,x,y,2);c.fillStyle=on?gold:'#fff';c.fill();
+  }
+  marker(c,px,py,r,p,on,p.id===f.owner,map);
+  if(!map&&p.box)hit.get(el).push({x,y,key:key(f.shot,p.id),r:12});
+  hit.get(el).push({x:px,y:py,key:key(f.shot,p.id),r:Math.max(14,r+5)});
+ }
+ if(!map&&f.ball.xy){
+  const [x,y]=project(f.ball.xy),estimated=f.ball.status==='interpolated';
+  circle(c,x,y,radius*.75+2);c.strokeStyle=dark;c.lineWidth=4;c.stroke();
+  if(estimated)c.setLineDash([3,3]);
+  else{c.fillStyle='white';c.fill()}
+  const source=f.ball.source;
+  c.lineWidth=2;c.strokeStyle=estimated||source==='manual'||source==='seed'?gold:source==='optical'?'#65e4ff':'white';c.stroke();c.setLineDash([]);
+  if(!estimated){circle(c,x,y,2);c.fillStyle=dark;c.fill()}
+ }
+}
+function render(){
+ const f=frames[lookup.get(n)],choice=track.value,follow=choice==='carrier';
+ const item=catalog.get(choice);
+ const cur=f?.people.find(p=>follow?p.id===f.owner:choice===key(f.shot,p.id));
+ const calibrated=f?.people.filter(p=>p.metres).length||0;
+ seek.value=n;seek.setAttribute('aria-valuetext','Frame '+n+' at '+time(n));tell('clock',time(n));
+ tell('where',(f?'Shot '+f.shot+' · ':'')+'Frame '+n+(cuts.has(n)?' · Cut':''));
+ tell('mode',marking?'Mark the ball centre':attached?(embedded?'Embedded video':'Local video'):'Camera coordinates · px');
+ updateMarks();
+ $('gap').hidden=!!f;
+ $('prev').disabled=n===first;$('next').disabled=n===last;$('play').disabled=last===first||!!localURL&&!attached;
+ $('play').setAttribute('aria-label',playing?'Pause':'Play');
+ button('carrier',follow);
+ const source=f?.ball.source;
+ const state=source==='seed'?'manual':source||f?.ball.status||'missing';
+ $('ball').dataset.state=state;
+ tell('ball',f?'Ball '+state:'No sample');
+ tell('owner',f?.owner!=null?'Possible carrier · '+f.owner:'Unassigned');
+ tell('reason',f?f.reason||'No evidence supplied.':'No observation at this frame.');
+ tell('target',cur?'ID '+cur.id:follow?'Carrier unknown':item?'ID '+item.id+' · out of view':'All players');
+ const stats=cur?catalog.get(key(f.shot,cur.id)):null;
+ const kit=cur?.team?'Kit '+cur.team+(cur.team_confidence==null?'':' · '+Math.round(cur.team_confidence*100)+'% kit confidence'):'Unknown kit';
+ const distance=stats?.steps?' · '+stats.distance.toFixed(1)+' m across measured steps in this shot':'';
+ tell('facts',cur?kit+distance:follow?'Waiting for a supported estimate.':item?'Track belongs to shot '+item.shot+'. The view resets at cuts and gaps.':'Choose an ID or select a marker. Attach the matching clip for a video overlay.');
+ tell('coverage',calibrated?calibrated+' of '+f.people.length+' tracks have pitch coordinates.':'No calibrated positions in this frame.');
+ draw($('field'),f,cur,false);draw($('pitch'),f,cur,true);
+}
+function tick(t){
+ if(!playing)return;
+ const next=attached?Math.floor(video.currentTime*fps+1e-6):startFrame+Math.floor((t-startTime)*fps*Number($('rate').value)/1000);
+ const target=bound(next,first,last);
+ if(target!==n){n=target;render()}
+ if(next>=last||attached&&video.ended){pause();return}
+ raf=requestAnimationFrame(tick);
+}
+function pause(){
+ if(attached&&playing)n=bound(Math.floor(video.currentTime*fps+1e-6),first,last);
+ playing=false;cancelAnimationFrame(raf);video.pause();render();
+}
+function jump(frame){
+ aim=null;playing=false;cancelAnimationFrame(raf);video.pause();n=bound(frame,first,last);
+ if(attached)video.currentTime=(n+.05)/fps;
+ render();
+}
+async function toggle(){
+ if(playing){pause();return}
+ if(n===last)jump(first);
+ if(last===first||localURL&&!attached)return;
+ marking=false;aim=null;startFrame=n;startTime=performance.now();playing=true;render();
+ if(attached){
+  try{await video.play()}catch(e){if(playing){pause();note('Playback failed. Try another locally supported video format.')}return}
+ }
+ if(playing)raf=requestAnimationFrame(tick);
+}
+function choose(k){
+ track.value=k;
+ const item=catalog.get(k),frame=frames[lookup.get(n)];
+ if(item&&(!frame||frame.shot!==item.shot||n<item.first||n>item.last))jump(item.first);
+ else render();
+}
+for(const el of [$('field'),$('pitch')]){
+ el.addEventListener('click',event=>{
+  const box=el.getBoundingClientRect();
+  if(marking&&el===$('field')){
+   const {tx,ty,w,h,z}=camera;
+   putMark([(event.clientX-box.left-tx)*W/(w*z),(event.clientY-box.top-ty)*H/(h*z)]);
+   return;
+  }
+  let best=null,low=Infinity;
+  for(const p of hit.get(el)||[]){
+   const d=Math.hypot(event.clientX-box.left-p.x,event.clientY-box.top-p.y);
+   if(d<=p.r&&d<low){best=p.key;low=d}
+  }
+  if(best!==null)choose(best);
+ });
+}
+track.onchange=()=>choose(track.value);
+$('carrier').onclick=()=>choose(track.value==='carrier'?'all':'carrier');
+$('trails').onclick=()=>{trails=!trails;button('trails',trails);render()};
+$('labels').onclick=()=>{labels=!labels;button('labels',labels);render()};
+$('zoom').onchange=render;
+$('colour').onchange=()=>{
+ palette=palettes[$('colour').value];
+ document.documentElement.style.setProperty('--a',palette[0]);
+ document.documentElement.style.setProperty('--b',palette[1]);render();
+};
+$('play').onclick=toggle;
+$('prev').onclick=()=>jump(n-1);$('next').onclick=()=>jump(n+1);
+seek.oninput=()=>jump(Number(seek.value));
+$('rate').onchange=()=>{
+ video.playbackRate=Number($('rate').value);startTime=performance.now();startFrame=n;
+};
+function updateMarks(){
+ const pos=seeds.get(n);
+ button('mark',marking);
+ $('mark').disabled=!canTrace;
+ $('field').tabIndex=marking?0:-1;
+ $('field').setAttribute('aria-label',marking?'Camera. Aim with arrow keys, press Enter to set the ball centre.':'Camera view. Pick a marker or use the Follow menu.');
+ $('erase').hidden=!pos;$('clear').disabled=$('download').disabled=!seeds.size;
+ tell('anchorCount',seeds.size+' mark'+(seeds.size===1?'':'s')+(pos?' · Frame '+n+' at '+pos.join(', ')+' px':''));
+ $('instructions').hidden=canTrace&&!marking;
+ tell('instructions',!canTrace?'Ball tracing requires consecutive frames starting at zero and a supported image size.':
+   'Click the ball centre. Arrow keys move one frame unless the camera has focus. Save seeds.json for remontada ball. The report stays unchanged.');
+}
+function putMark(pos){
+ if(!marking||!attached||playing||!lookup.has(n))return;
+ if(video.seeking||video.readyState<2){note('Wait for the frame to load before marking.');return}
+ const xy=pos.map((v,i)=>bound(Math.round(v*100)/100,0,(i?H:W)-.01));
+ seeds.set(n,xy);aim=null;note('');
+ if(!pins.has(n)){
+  const pin=document.createElement('i');pin.className='anchor';
+  pin.style.left=100*(n-first)/Math.max(1,last-first)+'%';$('cuts').append(pin);pins.set(n,pin);
+ }
+ render();
+}
+$('mark').onclick=()=>{
+ if(!attached){note('Open the matching local video to mark the ball centre.');return}
+ pause();marking=!marking;aim=null;note('');render();
+};
+$('erase').onclick=()=>{
+ seeds.delete(n);pins.get(n)?.remove();pins.delete(n);aim=null;render();
+};
+$('clear').onclick=()=>{
+ if(!seeds.size||!confirm('Remove all ball marks from this page?'))return;
+ for(const pin of pins.values())pin.remove();
+ pins.clear();seeds.clear();aim=null;render();
+};
+$('download').onclick=()=>{
+ if(!seeds.size)return;
+ const blob=new Blob([JSON.stringify(Object.fromEntries(seeds),null,2)+'\n'],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='seeds.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+$('field').addEventListener('keydown',e=>{
+ if(!marking)return;
+ const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]};
+ const {tx,ty,w,h,z}=camera;
+ const start=aim||seeds.get(n)||[(w/2-tx)*W/(w*z),(h/2-ty)*H/(h*z)];
+ if(Object.prototype.hasOwnProperty.call(moves,e.key)){
+  e.stopPropagation();e.preventDefault();
+  aim=start.map((v,i)=>bound(v+moves[e.key][i]*(e.shiftKey?10:1),0,(i?H:W)-.01));render();
+ }else if(e.key==='Enter'){e.preventDefault();putMark(start)}
+});
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&marking){marking=false;aim=null;render();return}
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select')||e.key===' '&&e.target.matches('button,summary'))return;
+ const handles={' ':toggle,ArrowLeft:()=>jump(n-1),ArrowRight:()=>jump(n+1),Home:()=>jump(first),End:()=>jump(last)};
+ if(Object.prototype.hasOwnProperty.call(handles,e.key)){e.preventDefault();handles[e.key]()}
+});
+function removeVideo(){
+ marking=false;aim=null;
+ pause();attached=false;video.hidden=true;video.removeAttribute('src');video.load();
+ if(localURL&&!embedded)URL.revokeObjectURL(localURL);
+ embedded=false;
+ localURL=null;$('detach').hidden=true;$('file').value='';note('');render();
+}
+$('choose').onclick=()=>$('file').click();
+$('detach').onclick=removeVideo;
+$('file').onchange=()=>{
+ const file=$('file').files[0];if(!file)return;
+ removeVideo();localURL=URL.createObjectURL(file);video.src=localURL;$('detach').hidden=false;render();
+};
+video.onloadedmetadata=()=>{
+ if(!localURL||!embedded&&video.currentSrc!==localURL)return;
+ if(Math.abs(video.videoWidth*H/(video.videoHeight*W)-1)>.01||!Number.isFinite(video.duration)||video.duration<=(last+.05)/fps){
+  removeVideo();note('This video has a different aspect ratio or ends before the last tracked frame. Open the matching source clip.');return;
+ }
+ attached=true;video.hidden=false;video.playbackRate=Number($('rate').value);
+ jump(n);if(!embedded)note('Local video attached. Check that the frame rate and starting frame match the report.');
+};
+video.onerror=()=>{if(localURL){removeVideo();note('Cannot play this video in your browser. Try a supported file.')}};
+if(video.dataset.embedded){
+ embedded=true;localURL=video.dataset.embedded;video.removeAttribute('data-embedded');
+ video.src=localURL;$('detach').hidden=false;
+}
+new ResizeObserver(render).observe(stage);
+new ResizeObserver(render).observe($('pitch'));
+render();
+</script>
+</body></html>

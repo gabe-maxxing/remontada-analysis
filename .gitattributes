@@ -29,3 +29,4 @@ examples/twin.html linguist-generated=true
 examples/vision.html linguist-generated=true
 examples/pressure.svg linguist-generated=true
 src/remontada/*.template.html linguist-detectable=false
+*.messi binary

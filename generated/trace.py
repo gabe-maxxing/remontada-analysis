@@ -132,6 +132,7 @@ def run():
                 visible.append(dict(id=key,xy=foot,metres=pitch,confidence=round(float(conf),3)))
                 if enrich:
                     visible[-1].update(evidence[j])
+                    visible[-1]['box'] = [round(float(z),2) for z in box]
                 cv2.polylines(img,[np.int32(pts)],False,(76,231,255),2,cv2.LINE_AA)
                 cv2.ellipse(img,foot,(10,4),0,0,360,(255,239,94),2,cv2.LINE_AA)
                 cv2.putText(img,str(ident),(foot[0]-6,int(y1)-5),0,.45,(255,255,255),1,cv2.LINE_AA)

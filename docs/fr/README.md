@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Chaque passe, une note. Écoutez les 97 passes réussies de Messi à Wembley, revivez l’action qui a permis à Villa de marquer le quatrième but ou découvrez ce qui se passe quand un système de suivi perd un joueur de vue.
 
-[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
+[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
 
 ## Langage et technologies
 
@@ -18,6 +18,20 @@
 | Suivi des joueurs | YOLO11n · ByteTrack |
 | Son et musique | NumPy · MIDI |
 | Graphisme et vidéo | Pillow · SVG · FFmpeg |
+
+## Messi 10 · suivre un joueur
+
+**[Téléchargez Messi 10](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Messi-10.zip)**, décompressez l’archive et ouvrez `follow.html`. Suivez l’ID `1.10` ou un autre dans une simulation avec des joueurs anonymes. La flèche blanche indique qui pourrait contrôler le ballon.
+
+Après avoir installé l’outil en ligne de commande, [ouvrez un fichier .messi](../../docs/MESSI.md) depuis la racine du dépôt.
+
+```sh
+remontada follow examples/drill.messi --player 1.10 --out follow.html
+```
+
+[Calibrez les deux maillots](../../docs/SHIRTREF.md) sur la vidéo originale. [Les quatre palettes de contraste](../../docs/KITVIEW.md) modifient uniquement l’affichage. Mettez la vidéo en pause pour [marquer le ballon à la main](../../docs/SEEDBALL.md), [examiner le contrôle possible du ballon](../../docs/TOUCH.md) ou consulter les [trajectoires compressées](../../docs/ROUTES.md).
+
+[Les tests de suivi](../../benchmark/ID-GAPS.md) expliquent comment HOTA combine détection et suivi et comment IDF1 mesure si chaque joueur conserve le bon identifiant. [Guide de Claude Code](../../CLAUDE.md)
 
 ## Cinq expériences en Kaoly
 

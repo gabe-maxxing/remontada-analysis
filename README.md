@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Hear Messi’s 97 completed passes at Wembley, trace the move that put Villa through for 4–0, or inspect what happens when a football tracker loses a player.
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
 
 ## Language & tech stack
 
@@ -18,6 +18,20 @@
 | Player tracking | YOLO11n · ByteTrack |
 | Sound and music | NumPy · MIDI |
 | Artwork and video | Pillow · SVG · FFmpeg |
+
+## Messi 10 · follow one player
+
+**[Download Messi 10](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Messi-10.zip)**, unzip it and open `follow.html`. Follow `1.10` or any other ID in an anonymous simulation. The white pointer suggests who might control the ball.
+
+[Open a .messi file](docs/MESSI.md) from the repository root after installing the CLI.
+
+```sh
+remontada follow examples/drill.messi --player 1.10 --out follow.html
+```
+
+[Calibrate the two kits](docs/SHIRTREF.md) on original footage. [Four contrast palettes](docs/KITVIEW.md) change the display only. Pause the video to [mark the ball manually](docs/SEEDBALL.md), [review possible control](docs/TOUCH.md) or inspect the [compact tracks](docs/ROUTES.md).
+
+[Tracking benchmarks](benchmark/ID-GAPS.md) explain how HOTA balances detection and tracking, and how IDF1 measures whether each player keeps the right ID. [Claude Code guide](CLAUDE.md)
 
 ## Five experiments in Kaoly
 

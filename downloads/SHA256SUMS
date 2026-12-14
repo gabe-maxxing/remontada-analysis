@@ -1,4 +1,5 @@
-c328244da93979a08488001b41d32e90af93902b90d8e406ea7c68885c7f13f4  remontada_kao-0.7.0-py3-none-any.whl
+312f6d97ff338ddd5e8fcb38138bc60384e7f84d5a19a5a7fa97c1a6c85630dd  remontada_kao-0.8.0-py3-none-any.whl
+4ab3740c6b63b6b0541d5ba347872ad6e6afeb577cbcf38f88c3dce2ed28b890  Messi-10.zip
 cb8867057ed119db42258196973c0bf9da5d83d8abcf1ff16ef78c2b7aca6e8e  Para-Leo-Compound.zip
 60365f791750f84cc7f6da0637b376db4fe5db986377333d4d530997e792c1a6  Para-Leo.zip
 6d397fedda31ac54f1408170b5d0e0de4e728fbfd9206b2173026713db630aba  Remontada-Lab.zip
@@ -9,8 +10,11 @@ cb8867057ed119db42258196973c0bf9da5d83d8abcf1ff16ef78c2b7aca6e8e  Para-Leo-Compo
 022a0e11aaf5710e9901e2264045df7605366be3134a5e5540b5be8f6e36c1cc  ../examples/compound/cues.csv
 7f4fa5abc44e660ad9601011ddf4422e2e92ce5a99320264f0b54589364eaba2  ../examples/compound/Compound-brief.pdf
 74b68148bd19f42fa60fe13a6a5f9b9a859e4bcd6aad861f170167227d834988  ../examples/audio.kaog
+893665877ad8c257010bbbe52b471002fda25cbf32cfd8f20fb32e095ccc53ce  ../examples/para-leo-lite.kaog
 0fd617cdc4ea88e8edc640529a0a563e33eea569a382c5d8bd11891c859aac06  ../examples/para-leo.kaog
 2de3934dc69665c460d66071cced38a3ee61f280d06e123dfcc152d6b844031e  ../examples/orchestra.kns
 497b708830d952bb01a86704767d909e444ec4298fd020e5f075b74e3f858fc7  ../examples/score.kns
 75b856b9186a55d4ef1e51645a62974b4ada9279f480c527809bc7bdf922b1a9  ../examples/orchestra.opus
 1930d0ed9697f6c4ef4da50bc6d5ec03e5f82e2d167ae7943d54b3d13b925791  ../examples/orchestra.mid
+3f25a51c632fc3ab1cf675896c16a18503431ab36b49624ca3dd7ae1428b8e7a  ../examples/drill.messi
+ae263c55500b199ae910555ca59ef07b7adf860af6bb92f7bdca2cf7fc73e81a  ../examples/tactics.messi

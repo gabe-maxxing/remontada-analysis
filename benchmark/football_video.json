@@ -1,0 +1,274 @@
+{
+  "release": "0.8.0",
+  "ffmpeg": "7.1.5",
+  "source": "Roboflow Sports 2e57b9_0.mp4 • first 75 packets via stream copy",
+  "drill_source": "benchmark/drill.kao • original simulation",
+  "methods": "Same AV1 encoder and CRF, identical KRT1 review layer within each pair. The two profiles use different encoders and CRFs.",
+  "fast": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 75,
+    "fps": 25.0,
+    "source_bytes": 2278333,
+    "pixel_pairs": 153446400,
+    "abs_luma_change_gt_pct": {
+      "0": 58.961109,
+      "2": 26.786695,
+      "5": 17.409381,
+      "10": 12.209174,
+      "20": 7.49587
+    },
+    "encoder": "libsvtav1",
+    "crf": 34,
+    "track_bytes": 10860,
+    "envelope_bytes": 60,
+    "candidates": {
+      "ordinary": {
+        "video_bytes": 1169486,
+        "ssim_y_mean": 0.983679,
+        "ssim_y_min": 0.979527,
+        "regions": {
+          "players": {
+            "regions": 1339,
+            "psnr_y_db": 34.871
+          },
+          "ball": {
+            "regions": 70,
+            "psnr_y_db": 37.009
+          }
+        },
+        "quality_ok": true,
+        "turf_eligible_pct": 0,
+        "candidate_with_overhead_bytes": 1180406,
+        "saving_vs_input_pct": 48.1899
+      },
+      "football": {
+        "video_bytes": 1166080,
+        "ssim_y_mean": 0.981881,
+        "ssim_y_min": 0.977239,
+        "regions": {
+          "players": {
+            "regions": 1339,
+            "psnr_y_db": 34.991
+          },
+          "ball": {
+            "regions": 70,
+            "psnr_y_db": 37.272
+          }
+        },
+        "quality_ok": true,
+        "turf_eligible_pct": 56.476,
+        "candidate_with_overhead_bytes": 1177000,
+        "saving_vs_input_pct": 48.3394
+      }
+    },
+    "football_saving_vs_ordinary_pct": 0.2885
+  },
+  "slow": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 75,
+    "fps": 25.0,
+    "source_bytes": 2278333,
+    "pixel_pairs": 153446400,
+    "abs_luma_change_gt_pct": {
+      "0": 58.961109,
+      "2": 26.786695,
+      "5": 17.409381,
+      "10": 12.209174,
+      "20": 7.49587
+    },
+    "encoder": "libaom-av1",
+    "crf": 33,
+    "track_bytes": 10860,
+    "envelope_bytes": 60,
+    "candidates": {
+      "ordinary": {
+        "video_bytes": 809849,
+        "ssim_y_mean": 0.979274,
+        "ssim_y_min": 0.972031,
+        "regions": {
+          "players": {
+            "regions": 1339,
+            "psnr_y_db": 34.043
+          },
+          "ball": {
+            "regions": 70,
+            "psnr_y_db": 36.406
+          }
+        },
+        "quality_ok": true,
+        "turf_eligible_pct": 0,
+        "candidate_with_overhead_bytes": 820769,
+        "saving_vs_input_pct": 63.975
+      },
+      "football": {
+        "video_bytes": 805814,
+        "ssim_y_mean": 0.97734,
+        "ssim_y_min": 0.971677,
+        "regions": {
+          "players": {
+            "regions": 1339,
+            "psnr_y_db": 34.025
+          },
+          "ball": {
+            "regions": 70,
+            "psnr_y_db": 36.368
+          }
+        },
+        "quality_ok": true,
+        "turf_eligible_pct": 56.476,
+        "candidate_with_overhead_bytes": 816734,
+        "saving_vs_input_pct": 64.1521
+      }
+    },
+    "football_saving_vs_ordinary_pct": 0.4916
+  },
+  "drill": {
+    "width": 960,
+    "height": 540,
+    "frames": 250,
+    "fps": 25.0,
+    "source_bytes": 2496445,
+    "pixel_pairs": 129081600,
+    "abs_luma_change_gt_pct": {
+      "0": 77.645212,
+      "2": 26.034333,
+      "5": 7.367488,
+      "10": 4.240756,
+      "20": 2.925603
+    },
+    "encoder": "libsvtav1",
+    "crf": 24,
+    "track_bytes": 17612,
+    "envelope_bytes": 60,
+    "candidates": {
+      "ordinary": {
+        "video_bytes": 1449771,
+        "ssim_y_mean": 0.98228,
+        "ssim_y_min": 0.979056,
+        "regions": {
+          "players": {
+            "regions": 5478,
+            "psnr_y_db": 37.726
+          },
+          "ball": {
+            "regions": 242,
+            "psnr_y_db": 37.43
+          }
+        },
+        "quality_ok": true,
+        "turf_eligible_pct": 0,
+        "candidate_with_overhead_bytes": 1467443,
+        "saving_vs_input_pct": 41.2187
+      },
+      "football": {
+        "video_bytes": 1350527,
+        "ssim_y_mean": 0.976903,
+        "ssim_y_min": 0.973817,
+        "regions": {
+          "players": {
+            "regions": 5478,
+            "psnr_y_db": 37.854
+          },
+          "ball": {
+            "regions": 242,
+            "psnr_y_db": 37.494
+          }
+        },
+        "quality_ok": true,
+        "turf_eligible_pct": 82.74,
+        "candidate_with_overhead_bytes": 1368199,
+        "saving_vs_input_pct": 45.1941
+      }
+    },
+    "football_saving_vs_ordinary_pct": 6.7631
+  },
+  "tribute": {
+    "width": 1080,
+    "height": 1920,
+    "frames": 615,
+    "fps": 30.0,
+    "source_bytes": 3218885,
+    "pixel_pairs": 1273190400,
+    "abs_luma_change_gt_pct": {
+      "0": 0.281856,
+      "2": 0.054781,
+      "5": 0.042654,
+      "10": 0.039651,
+      "20": 0.038282
+    },
+    "graphics": {
+      "source_bytes": 3218885,
+      "profile": "graphics",
+      "stored": "av1",
+      "crf": 30,
+      "encoder": "libaom-av1",
+      "turf_eligible_pct": 0,
+      "candidate": {
+        "video_bytes": 1067937,
+        "ssim_y_mean": 0.993169,
+        "ssim_y_min": 0.992215,
+        "regions": {},
+        "quality_ok": true
+      },
+      "bytes": 1067997,
+      "video_bytes": 1067937,
+      "track_bytes": 0,
+      "frames": 615,
+      "fps": 30.0,
+      "saving_pct": 66.821
+    },
+    "original_kaog_bytes": 2891957,
+    "stored_bytes": {
+      "Compound-brief.pdf": 445094,
+      "HANDOFF.md": 1883,
+      "audio.json": 75,
+      "credit.json": 92,
+      "cues.csv": 709,
+      "index.html": 2525,
+      "para-leo-vertical.mp4": 2314463,
+      "preview.jpg": 124236,
+      "prompt.txt": 334,
+      "score.kns": 1159
+    },
+    "manifest_and_header": 1387,
+    "lean_kaog_bytes": 1052692
+  },
+  "field_check": {
+    "before_kit_labels": {
+      "unknown": 203,
+      "A": 513,
+      "B": 623
+    },
+    "after_kit_labels": {
+      "unknown": 306,
+      "A": 452,
+      "B": 581
+    },
+    "calibration_ids_per_team": 2,
+    "baseline_ball": {
+      "observed": 11,
+      "interpolated": 2,
+      "missing": 62
+    },
+    "guided_ball": {
+      "manual": 5,
+      "optical": 65,
+      "none": 5
+    },
+    "possible_control_frames": 15,
+    "coverage_retracing_with_fixed_anchors": {
+      "source": 70,
+      "fast": 69,
+      "slow": 67
+    },
+    "reference_frames": 12,
+    "reference_available": {
+      "source": 12,
+      "fast": 11,
+      "slow": 11
+    },
+    "notes": "Local manual spot checks on the same shot. No independent team or possession labels. Video alone was varied for retracing, using the same seeds and detection report."
+  }
+}

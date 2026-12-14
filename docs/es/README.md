@@ -8,7 +8,7 @@
 
 *Cada pase, una nota.* Escucha los 97 pases que completó Messi en Wembley, sigue la jugada que dejó a Villa solo ante el portero en el 4–0 o descubre qué ocurre cuando un sistema de seguimiento pierde de vista a un jugador.
 
-[Escuchar Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar la versión 0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Guía de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
+[Escuchar Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar la versión 0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Guía de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
 
 ## Lenguaje y tecnologías
 
@@ -18,6 +18,20 @@
 | Seguimiento de jugadores | YOLO11n · ByteTrack |
 | Sonido y música | NumPy · MIDI |
 | Gráficos y vídeo | Pillow · SVG · FFmpeg |
+
+## Messi 10 · sigue a un jugador
+
+**[Descarga Messi 10](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Messi-10.zip)**, descomprime el archivo y abre `follow.html`. Sigue el ID `1.10` o cualquier otro en una simulación con jugadores anónimos. La flecha blanca indica quién podría controlar el balón.
+
+Tras instalar la herramienta de línea de comandos, [abre un archivo .messi](../../docs/MESSI.md) desde la raíz del repositorio.
+
+```sh
+remontada follow examples/drill.messi --player 1.10 --out follow.html
+```
+
+[Calibra las dos equipaciones](../../docs/SHIRTREF.md) con el vídeo original. [Las cuatro paletas de contraste](../../docs/KITVIEW.md) solo cambian la visualización. Pausa el vídeo para [marcar el balón a mano](../../docs/SEEDBALL.md), [revisar el posible control](../../docs/TOUCH.md) o examinar las [trayectorias comprimidas](../../docs/ROUTES.md).
+
+[Las pruebas de seguimiento](../../benchmark/ID-GAPS.md) explican cómo HOTA combina detección y seguimiento y cómo IDF1 mide si cada jugador conserva el ID correcto. [Guía de Claude Code](../../CLAUDE.md)
 
 ## Cinco experimentos en Kaoly
 

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "remontada-kao"
-version = "0.7.0"
-description = "Kaoly toolkit for football ID ranking, sonification, SVG, Pillow and FFmpeg"
+version = "0.8.0"
+description = "Kaoly football toolkit for .messi clips, player tracking, kit contrast, music and video"
 readme = "LIBRARY.md"
 requires-python = ">=3.10"
 dependencies = ["Pillow>=11.0", "numpy>=1.24", "fonttools>=4.40"]
