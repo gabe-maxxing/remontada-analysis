@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Luister naar Messi’s 97 geslaagde passes op Wembley, volg de aanval die Villa vrijspeelde voor de 4–0 of bekijk wat er gebeurt wanneer de trackingsoftware een speler uit het oog verliest.
 
-[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.6.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
+[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
 
 ## Programmeertaal en techstack
 
@@ -18,6 +18,16 @@
 | Spelers volgen | YOLO11n · ByteTrack |
 | Geluid en muziek | NumPy · MIDI |
 | Beeld en video | Pillow · SVG · FFmpeg |
+
+## Vijf experimenten in Kaoly
+
+[Download het offline lab](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Remontada-Lab.zip), pak het zipbestand uit en open `lab.html`.
+
+Met [Messi Vision en Football Multiverse](../../benchmark/VISION.md) rangschik je passopties. Verplaats een verdediger en kijk welke pass nu bovenaan staat. Bekijk een gesimuleerde oefening vanaf het veld in **3D Digital Twin**. Met [Kaoly Football Queries en Camp Nou Orchestra](../../docs/FOOTBALL.md) filter je passes en zet je de Wembleyfinale van 2011 om in 1.059 noten.
+
+[Handleiding voor het lab](../../docs/LAB.md) · [Verstuur alleen de bestanden die je nodig hebt](../../docs/PACKETS.md)
+
+[Vijf schoten op Wembley](../../docs/SHOTS.md) · [Live tracking](../../docs/LIVE.md) · [Snellere selectie](../../docs/PREPARED.md)
 
 ## Voetbaltracking · rangschik de ID’s
 

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Pitch twin · Remontada / Kaoly</title>
+<style>
+:root{color-scheme:dark;--base:#0a131c;--fg:#edf3f1;--muted:#a9bacc;--line:#263747;--a:#6df0ce;--b:#ff977e;--gold:#ffda8b;font-family:Inter,system-ui,sans-serif;background:var(--base);color:var(--fg)}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1700px;padding:0 clamp(12px,3vw,60px)}header,footer,.row,.bar,nav,.tools,.controls,.player,.status{display:flex;align-items:center;gap:12px}
+header,footer,.row,.bar{justify-content:space-between}header{height:72px}h1{font-size:clamp(17px,2.1vw,25px);letter-spacing:-.7px;margin:0;font-weight:650}h1 span{font-weight:400;color:var(--muted)}
+mark{background:none;color:var(--a)}.stamp,.num,.meta,.stats,.flag,output,time,.fine{font:12px ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}.stamp,.flag,.meta{letter-spacing:1.2px;text-transform:uppercase}.stamp{color:var(--gold);font-size:11px}.stamp:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
+main{border:1px solid var(--line);border-radius:18px;background:#0e1c29;overflow:hidden}.bar{padding:13px 18px;flex-wrap:wrap;border-bottom:1px solid var(--line)}button,select{font:600 13px system-ui;color:var(--fg);border:1px solid #36495c;background:#142533;border-radius:8px;padding:9px 13px;cursor:pointer;min-height:38px;white-space:nowrap}button:hover,select:hover{border-color:var(--a)}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}button[aria-pressed=true]{color:var(--a);background:#193c3e;border-color:#317168}button:disabled,select:disabled{opacity:.5;cursor:default}
+nav,.tools,.controls{gap:7px}.tools button{padding:7px 11px}.tools select{max-width:195px}.stage{position:relative;background:radial-gradient(ellipse at 50% 48%,#1d3b44 2%,#102631 55%,#0a161f 90%);overflow:hidden}
+canvas{display:block;width:100%;height:clamp(355px,57vh,800px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.meta,.compass,.flag{position:absolute;pointer-events:none;z-index:2}.meta,.flag{background:#07141edc;padding:9px 11px;border:1px solid #314858;border-radius:8px;font-size:10px}.meta{left:16px;top:15px;line-height:1.7;color:var(--muted)}.flag{bottom:15px;left:50%;transform:translateX(-50%);text-align:center;max-width:95%;width:max-content;color:var(--gold);line-height:1.5}.compass{right:18px;top:17px;border-radius:50%;width:48px;height:48px;border:1px solid #618089;display:grid;place-items:center;background:#06141bbd}.compass span{height:33px;width:2px;background:#4f6b78;display:block;position:relative}.compass span:before{content:'';position:absolute;top:-2px;left:-4px;border:5px solid transparent;border-bottom:14px solid var(--a);border-top:0}
+.zoom{position:absolute;bottom:15px;right:16px;display:grid;gap:5px}.zoom button{font:20px/1 system-ui;padding:0;width:36px;background:#0c1a28e8}.legend{pointer-events:none;position:absolute;bottom:18px;left:18px;font:12px system-ui;color:#c3d6dc;background:#06141bd9;padding:7px 9px;border-radius:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px 0 11px}.dot:first-child{margin-left:0}.stats{padding:13px 18px;background:#0b1722;border-block:1px solid var(--line);gap:10px;flex-wrap:wrap;color:var(--muted)}#loc{color:var(--a);overflow-wrap:anywhere}
+.player{padding:17px 18px;gap:14px}.controls button{padding:5px;min-width:36px;font-size:15px}#play{background:var(--a);color:var(--base);border:0;width:46px;font-size:17px;display:grid;place-items:center}
+#play::before{content:'';display:block;width:0;height:0;border-left:12px solid currentColor;border-block:8px solid transparent;margin-left:3px}
+#play[aria-label=Pause]::before{width:5px;height:15px;margin-left:0;border:0;border-inline:4px solid currentColor}
+.timeline{position:relative;flex:1;min-width:65px;height:32px;display:grid;align-items:center}#gaps{position:absolute;top:24px;width:100%;height:3px;pointer-events:none;border-radius:1px;overflow:hidden}#gaps i{position:absolute;top:0;bottom:0;background:var(--gold)}input{accent-color:var(--a);width:100%;margin:0;cursor:pointer}time{color:var(--muted);white-space:nowrap}time b{color:var(--fg);font-weight:500}.fine{color:var(--muted);font-size:11px}footer{min-height:49px;flex-wrap:wrap;padding:11px 1px;line-height:1.5}details{font:13px/1.6 system-ui;color:var(--muted);padding-bottom:18px}summary{cursor:pointer;width:max-content;color:var(--fg)}p{max-width:86ch}button svg{display:block}button[hidden],.flag[hidden]{display:none}
+@media(max-width:850px){.bar{padding:10px;gap:8px}header{height:62px}nav,.tools{flex:1 auto}.tools{justify-content:flex-end}.player{padding:12px;gap:9px;flex-wrap:wrap}.stats{padding:11px 12px}.tools select{max-width:149px}button,select{font-size:12px;padding:8px}.timeline{min-width:100%;order:-1}time{flex:1;text-align:center}.meta{top:9px;left:9px}.legend{bottom:10px;left:9px;font-size:11px}.flag{bottom:55px;max-width:70%}.zoom{right:10px;bottom:10px}.compass{top:10px;right:10px}.status{gap:7px}.stamp{font-size:10px}.stats{font-size:11px}canvas{height:clamp(310px,48vh,620px)}}
+@media(max-width:540px){nav,.tools{width:100%;justify-content:space-between}nav button{flex:1}.tools select{flex:1;max-width:calc(100% - 155px)}.tools button{padding:7px 9px}.player{gap:7px}time{font-size:11px}.controls{gap:4px}.controls button{min-width:30px}#play{width:34px}.stats{gap:7px}.fine{line-height:1.5}.bar{padding:8px}#rate{max-width:69px;padding:6px}.meta{letter-spacing:.5px;padding:6px}.stamp{max-width:103px;text-align:right;line-height:1.5}h1 span{display:block;font-size:13px;letter-spacing:0}}
+</style>
+</head>
+<body>
+<header><h1><mark>◩</mark> Pitch twin <span>/ Remontada</span></h1><div id="origin" class="stamp"></div></header>
+<main>
+<div class="bar">
+<nav aria-label="Camera mode"><button id="orbit" aria-pressed="true">Orbit</button><button id="top" aria-pressed="false">Overhead</button><button id="pov" aria-pressed="false">Player POV</button></nav>
+<div class="tools"><select id="track" aria-label="Follow track"></select><button id="labels" aria-pressed="true">Labels</button><button id="reset">Reset view</button></div>
+</div>
+<div class="stage">
+<canvas id="field" tabindex="0" aria-label="3D pitch. Drag or use arrow keys to turn, plus and minus to zoom. Select a marker to follow it."></canvas>
+<div class="meta"><div id="shot"></div><div id="frame"></div></div>
+<div class="compass" title="Pitch axis"><span id="needle"></span></div>
+<div class="legend" id="legend"></div>
+<div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div>
+<div class="flag" id="notice" hidden></div>
+</div>
+<div class="row stats"><span id="loc"></span><span id="view"></span></div>
+<div class="player">
+<div class="controls"><button id="back" aria-label="Previous frame">‹</button><button id="play" aria-label="Play"></button><button id="next" aria-label="Next frame">›</button></div>
+<div class="timeline"><input id="seek" aria-label="Replay frame" type="range" min="0" step="1" value="0"><div id="gaps"></div></div>
+<time><b id="time"></b> / <span id="length"></span></time>
+<select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+</main>
+<footer class="fine"><span>Drag to turn · Scroll to zoom · Space to play · Amber segments show gaps</span><span>105 × 68 m &nbsp; / &nbsp; Kaoly <mark>.kao</mark></span></footer>
+<details><summary>What the view represents</summary>
+<p id="source"></p>
+<p>The markers use recorded ground positions only. Heights and the stadium grid are schematic. POV places a virtual camera 1.65 m above the selected position. Drag to choose its heading. This does not measure eye direction or visibility. Colours indicate local kit groups, which can change after a cut.</p>
+<p>Missing positions are left blank. During a gap in POV the camera returns to an overview. Amber marks show missing frames within the selected track’s recorded span. The optional detection score is not a positional error bound. Camera calibration can drift. Ball detections in pixels have no 3D position in this viewer.</p>
+<p>Use Left and Right on the time slider to step through frames. Focus the pitch and use the arrow keys to rotate, or select a visible marker. Orbit and POV support vertical tilt.</p>
+</details>
+<script type="application/json" id="data">@@TRACKS@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {fps,frames,tracks,omitted,simulated}=JSON.parse($('data').textContent);
+const field=$('field'), g=field.getContext('2d'), seek=$('seek'), track=$('track');
+const tau=Math.PI*2, clamp=(n,a,b)=>Math.max(a,Math.min(n,b)), colors={A:'#6df0ce',B:'#ff977e',neutral:'#d8e4ed'};
+const first=frames[0][0], last=frames[frames.length-1][0], count=last-first+1;
+const lookup=new Map(frames.map(f=>[f[0],f])), samples=tracks.map(()=>[]), groups=new Set();
+for(const [n,s,people] of frames)for(const p of people){samples[p[0]].push(n);groups.add(p[3]||'neutral')}
+const lead=simulated?tracks.findIndex(t=>t[1]==='A07'):-1;
+let chosen=lead<0?0:lead, current=samples[chosen][0], mode='orbit', labels=true, playing=false, speed=1;
+let yaw=-.235, tilt=.70, zoom=1, W=0, H=0, pointer=null, targets=[], anchor=0, base=0, request=0;
+$('origin').textContent=simulated?'Simulated drill':'Calibrated replay';
+$('source').textContent=(simulated?'This demonstration is an invented drill with anonymous markers. ':'This replay uses the metre coordinates provided in your tracking report. ')+omitted+' observations without calibration omitted.';
+for(const name of ['A','B','neutral'])if(groups.has(name)){
+ const dot=document.createElement('span');dot.className='dot';dot.style.background=colors[name];
+ $('legend').append(dot,name==='neutral'?'Unknown':'Group '+name);
+}
+tracks.forEach(([s,id],i)=>track.add(new Option('S'+s+' · '+id,String(i))));
+track.value=String(chosen); seek.max=last-first; seek.disabled=count===1;
+function clock(t){const c=Math.round(t*100);return Math.floor(c/6000)+':'+((c%6000)/100).toFixed(2).padStart(5,'0')}
+$('length').textContent=clock(count/fps);
+function gaps(){
+ const box=$('gaps'), ts=samples[chosen];box.replaceChildren();
+ for(let i=1;i<ts.length;i++)if(ts[i]>ts[i-1]+1){
+  const seg=document.createElement('i');seg.style.left=100*(ts[i-1]+1-first)/count+'%';
+  seg.style.width=100*(ts[i]-ts[i-1]-1)/count+'%';box.append(seg);
+ }
+}
+function camera(at){
+ const isPOV=mode==='pov'&&!!at, a=mode==='pov'&&!at?-.235:yaw, b=mode==='pov'&&!at ? .70 : tilt;
+ const sn=Math.sin(a),cs=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b);
+ const cx=isPOV?at[1]:52.5,cy=isPOV?at[2]:34;
+ function space([x,y,z=0]){
+  x-=cx;y-=cy;if(isPOV)z-=1.65;
+  const forward=x*sn-y*cs;
+  return [x*cs+y*sn,-forward*sb-z*cb,forward*cb-z*sb+(isPOV?0:165)];
+ }
+ let near=.20, scale, dx=W/2, dy=H/2;
+ if(isPOV)scale=W*.64*zoom;
+ else{
+  const c=[[-3,-3],[108,-3],[108,71],[-3,71]].map(space);
+  const x=c.map(p=>p[0]/p[2]),y=c.map(p=>p[1]/p[2]);
+  const l=Math.min(...x),r=Math.max(...x),u=Math.min(...y),d=Math.max(...y);
+  scale=Math.min((W-28)/(r-l),(H-45)/(d-u))*(mode==='pov'?1:zoom);
+  dx-=(l+r)*scale/2;dy-=(u+d)*scale/2;
+ }
+ const project=p=>[dx+scale*p[0]/p[2],dy+scale*p[1]/p[2],p[2]];
+ const point=p=>{let v=space(p);return v[2]<near?null:project(v)};
+ function path(points,color,width=1,fill=false){
+  let list=points.map(space), prev=fill?list[list.length-1]:list[0],draw=false;
+  g.beginPath();
+  for(let p of list){
+   if((p[2]<near)!==(prev[2]<near)){
+    const k=(near-prev[2])/(p[2]-prev[2]),q=project([prev[0]+k*(p[0]-prev[0]),prev[1]+k*(p[1]-prev[1]),near]);
+    if(prev[2]<near&&!fill)g.moveTo(...q.slice(0,2));else g.lineTo(...q.slice(0,2));draw=true;
+   }
+   if(p[2]>=near){const q=project(p);if(!draw)g.moveTo(q[0],q[1]);else g.lineTo(q[0],q[1]);draw=true}
+   prev=p;
+  }
+  if(fill){g.fillStyle=color;g.fill()}else{g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+ }
+ const rect=(x,y,w,h,c)=>path([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],c,1,true);
+ $('needle').style.transform='rotate('+(-a)+'rad)';
+ return {point,path,rect,isPOV,scale};
+}
+function circle(x,y,r,start=0,end=tau,n=72){return Array.from({length:n+1},(_,i)=>[x+r*Math.cos(start+(end-start)*i/n),y+r*Math.sin(start+(end-start)*i/n)])}
+function pitch({path,rect,isPOV}){
+ const white='#d1f6e1d9', ink='#24404b', w=W>700?1.35:1;
+ if(isPOV){
+  const grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#07111d');grad.addColorStop(.52,'#28495a');grad.addColorStop(1,'#0b2228');
+  g.fillStyle=grad;g.fillRect(0,0,W,H);
+ }
+ for(let x=-22.5;x<=128;x+=5)path([[x,-40],[x,108]],ink,.65);
+ for(let y=-36;y<=105;y+=5)path([[-30,y],[135,y]],ink,.65);
+ rect(-3,-3,111,74,'#0b423e');
+ rect(0,0,105,68,'#176250');
+ for(let i=0;i<14;i+=2)rect(i*7.5,0,7.5,68,'#1a705c');
+ const line=pts=>path(pts,white,w);
+ line([[0,0],[105,0],[105,68],[0,68],[0,0]]);line([[52.5,0],[52.5,68]]);line(circle(52.5,34,9.15));
+ path(circle(52.5,34,.24),white,1,true);
+ for(const side of [0,105]){
+  const s=side===0?1:-1;
+  for(const [x,y] of [[16.5,20.16],[5.5,9.16]])line([[side,34-y],[side+s*x,34-y],[side+s*x,34+y],[side,34+y]]);
+  path(circle(side+11*s,34,.23),white,1,true);
+  const a=Math.acos(5.5/9.15),b=s===1?0:Math.PI;
+  line(circle(side+s*11,34,9.15,b-a,b+a,30));
+  const gx=side-2*s;
+  path([[gx,30.34,2.44],[gx,37.66,2.44],[gx,37.66],[gx,30.34]],'#d9faee3d',1,true);
+  for(let i=0;i<=12;i++){const y=30.34+i*7.32/12;path([[side,y,2.44],[gx,y,2.44],[gx,y]],'#d3f0e576',.65)}
+  for(const y of [30.34,37.66])path([[side,y,2.44],[gx,y,2.44],[gx,y],[side,y]],white,.9);
+  path([[side,30.34],[side,30.34,2.44],[side,37.66,2.44],[side,37.66]],'#edfffc',w*1.65);
+ }
+}
+function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+function render(){
+ g.clearRect(0,0,W,H);targets=[];
+ const data=lookup.get(current),people=data?data[2]:[],focus=people.find(p=>p[0]===chosen);
+ const cam=camera(focus),{isPOV,point,path}=cam;
+ pitch(cam);
+ if(focus&&!isPOV){
+  let trail=[];
+  for(let k=current;k>=Math.max(first,current-Math.ceil(fps*2));k--){
+   const f=lookup.get(k),p=f&&f[2].find(q=>q[0]===chosen);
+   if(!p)break;trail.push([p[1],p[2]]);
+  }
+  path(trail,'#ffde87',2.4);
+ }
+ const sorted=[],tags=[];
+ for(const p of people){
+  if(isPOV&&p===focus)continue;
+  const pt=point([p[1],p[2],.80]);if(!pt)continue;
+  const [x,y,d]=pt;
+  if(x<-40||x>W+40||y<-40||y>H+40)continue;
+  const radius=clamp(cam.scale*(isPOV ? .41 : .86)/d,isPOV?3:4.5,Math.min(H,W)*.17);
+  sorted.push({p,x,y,d,r:radius});
+ }
+ sorted.sort((a,b)=>b.d-a.d);
+ g.textAlign='center';g.textBaseline='middle';
+ for(const {p,x,y,r} of sorted){
+  const chosenHere=p===focus,c=colors[p[3]||'neutral'];
+  const foot=point([p[1],p[2]]);
+  if(foot){
+   g.beginPath();g.ellipse(foot[0]+r*.35,foot[1]+r*.2,r*1.28,r*.48,0,0,tau);g.fillStyle='#06181c77';g.fill();
+   if(isPOV)path([[p[1],p[2]],[p[1],p[2],.8]],c,Math.max(1,r*.48));
+  }
+  if(chosenHere){disc(x,y,r+5,'#ffda8b');disc(x,y,r+3,'#102733')}
+  disc(x,y,r+1.4,'#10282c');
+  const ball=g.createRadialGradient(x-.26*r,y-.38*r,r*.10,x+.12*r,y+.10*r,r*1.15);
+  ball.addColorStop(0,'#f9ffff');ball.addColorStop(.38,c);ball.addColorStop(.8,c);ball.addColorStop(1,'#183748');
+  disc(x,y,r,ball);targets.push({x,y,r,id:p[0]});
+  if(labels){
+   const id=tracks[p[0]][1],tag=id.length>15?id.slice(0,14)+'…':id;
+   g.font='600 '+(W<700?10:12)+'px ui-monospace,monospace';const span=g.measureText(tag).width+8,ty=y-r-(chosenHere?17:12);
+   tags.push({x,ty,span,tag,chosenHere});
+  }
+ }
+ const placed=[];
+ for(const {x,ty,span,tag,chosenHere} of tags.sort((a,b)=>Number(b.chosenHere)-Number(a.chosenHere))){
+  for(const offset of [0,-17,-34]){
+   const y=ty+offset;
+   if(y<8||y>H-8||x-span/2<1||x+span/2>W-1)continue;
+   if(placed.some(p=>Math.abs(p.x-x)<(p.span+span)/2+1&&Math.abs(p.y-y)<17))continue;
+   if(sorted.some(p=>Math.abs(p.x-x)<span/2+p.r+1&&Math.abs(p.y-y)<9+p.r))continue;
+   placed.push({x,y,span});
+   if(offset){g.strokeStyle='#c8e6e999';g.lineWidth=.9;g.beginPath();g.moveTo(x,y+8);g.lineTo(x,ty+7);g.stroke()}
+   g.fillStyle=chosenHere?'#ffda8b':'#081e26dc';g.fillRect(x-span/2,y-8,span,16);
+   g.fillStyle=chosenHere?'#112331':'#f1faf9';g.fillText(tag,x,y+.5);break;
+  }
+ }
+ $('loc').textContent=tracks[chosen][1]+'  ·  '+(focus?focus[1].toFixed(2)+' m  /  '+focus[2].toFixed(2)+' m'+(focus[4]===null?'':'  ·  Detection '+Math.round(focus[4]*100)+'%'):'No position');
+ $('view').textContent=isPOV?'Virtual eye · 1.65 m':people.length+' positions  /  '+(mode==='pov'?1:zoom).toFixed(2)+'×';
+ $('shot').textContent=data?'Shot '+data[1]:'No sample';
+ $('frame').textContent='Frame '+current+' / '+fps.toFixed(2)+' fps';
+ $('notice').hidden=!!focus;
+ $('notice').textContent=focus?'':(!people.length?'No calibrated positions':data[1]!==tracks[chosen][0]?'Track belongs to another shot':'Track gap · No position')+(mode==='pov'?' · Overview':'');
+ $('time').textContent=clock((current-first)/fps);seek.value=current-first;
+}
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);W=field.clientWidth;H=field.clientHeight;field.width=W*dpr;field.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);render()}
+function setMode(m){
+ mode=m;zoom=1;yaw=m==='pov'?Math.PI/2:m==='top'?0:-.235;tilt=m==='pov'?.075:m==='top'?Math.PI/2:.70;
+ for(const id of ['orbit','top','pov'])$(id).setAttribute('aria-pressed',String(m===id));
+ render();
+}
+for(const m of ['orbit','top','pov'])$(m).onclick=()=>setMode(m);
+$('reset').onclick=()=>setMode('orbit');
+function changeZoom(factor){zoom=clamp(zoom*factor,.55,3.8);render()}
+$('plus').onclick=()=>changeZoom(1.15);$('minus').onclick=()=>changeZoom(1/1.15);
+$('labels').onclick=()=>{labels=!labels;$('labels').setAttribute('aria-pressed',String(labels));render()};
+function choose(i){chosen=i;track.value=String(i);gaps();if(!samples[i].includes(current)){pause();current=samples[i][0]}render()}
+track.onchange=()=>choose(+track.value);
+function rotate(dx,dy){yaw-=dx*.009;if(mode!=='top')tilt=clamp(tilt+dy*.007,mode==='pov'?-.35:.15,mode==='pov' ? .72 : 1.5);render()}
+field.onwheel=e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.0012))};
+field.onpointerdown=e=>{pointer={x:e.clientX,y:e.clientY,dragged:false};field.setPointerCapture(e.pointerId)};
+field.onpointermove=e=>{if(!pointer)return;const x=e.clientX,y=e.clientY,dx=x-pointer.x,dy=y-pointer.y;
+ if(!pointer.dragged&&Math.abs(dx)+Math.abs(dy)<3)return;
+ pointer={x,y,dragged:true};rotate(dx,dy)};
+field.onpointerup=e=>{if(pointer&&!pointer.dragged){
+ const r=field.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ const hit=[...targets].reverse().find(t=>Math.hypot(x-t.x,y-t.y)<Math.max(t.r+5,12));if(hit)choose(hit.id);
+}pointer=null};
+field.onpointercancel=()=>{pointer=null};
+function pause(){cancelAnimationFrame(request);playing=false;$('play').setAttribute('aria-label','Play')}
+function tick(now){
+ if(!playing)return;const n=base+Math.floor(Math.max(0,now-anchor)*fps*speed/1000);
+ if(n>last){current=last;render();pause();return}
+ if(n!==current){current=n;render()}request=requestAnimationFrame(tick);
+}
+function play(){if(playing){pause();return}if(current===last)current=first;playing=true;anchor=performance.now();base=current;
+ $('play').setAttribute('aria-label','Pause');render();request=requestAnimationFrame(tick)}
+function jump(n){pause();current=clamp(n,first,last);render()}
+$('play').onclick=play;$('next').onclick=()=>jump(current+1);$('back').onclick=()=>jump(current-1);
+$('rate').onchange=()=>{speed=+$('rate').value;base=current;anchor=performance.now()};
+seek.oninput=()=>jump(first+Number(seek.value));
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'||e.target.tagName==='INPUT')return;
+ if(e.code==='Space'){e.preventDefault();play()}
+ if(e.key==='+'||e.key==='=')changeZoom(1.15);if(e.key==='-')changeZoom(1/1.15);
+ if(e.key.startsWith('Arrow')){e.preventDefault();rotate(e.key==='ArrowRight'?-8:e.key==='ArrowLeft'?8:0,e.key==='ArrowDown'?-8:e.key==='ArrowUp'?8:0)}
+};
+gaps();resize();new ResizeObserver(resize).observe(field);
+</script>
+</body>
+</html>

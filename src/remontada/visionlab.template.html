@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101f3a">
+<title>Messi Vision · Football Multiverse · Remontada</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0c192d;--paper:#fcf1d9;--gold:#ffcc67;--mint:#8ce1cc;--muted:#b7c8df;--line:#354962;--coral:#ff928f}
+body{margin:0 auto;padding:0 clamp(14px,4vw,60px);max-width:1450px;background:var(--ink);color:var(--paper);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header,footer,.row,.intro,.controls,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:18px 0;border-bottom:1px solid var(--line)}
+.brand,.eyebrow,.legend,footer,.type{font:600 12px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+.brand{font-family:system-ui;display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.11em}
+.brand:before{content:"";width:22px;height:24px;background:linear-gradient(90deg,#3663ff 50%,#da3357 50%)}
+.eyebrow{color:var(--mint)}.intro{margin:26px 0 20px;align-items:flex-end}
+h1,h2,p{margin:0}
+h1{font:clamp(44px,6.4vw,86px)/1.07 Georgia,serif;letter-spacing:-.055em}
+em,strong,.gold{color:var(--gold)}
+h2{font-size:20px;line-height:1.25}
+p,small,footer,.legend{color:var(--muted)}
+.intro p{max-width:420px;padding-bottom:5px}
+.controls{justify-content:flex-start;gap:8px;margin:12px 0 18px}
+button{color:inherit;background:#182c48;border:1px solid var(--line);border-radius:8px;font:inherit;cursor:pointer;max-width:100%;overflow-wrap:anywhere;min-height:44px;padding:8px 14px}
+button[aria-pressed=true]{color:var(--ink);background:var(--mint);border-color:var(--mint);font-weight:650}
+button:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr);align-items:start;gap:clamp(18px,2.4vw,36px)}
+section,aside{min-width:0}
+figure{margin:0}
+svg{display:block;width:100%;border-radius:12px;background:#105546;border:1px solid #3b7468}
+.pitchChoice{cursor:pointer}
+.pitchChoice:hover circle,.pitchChoice:focus-visible circle{stroke:white;stroke-width:.7}
+.legend{font-size:11px;gap:7px 18px;justify-content:flex-start;margin:11px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--paper)}
+.legend span:nth-child(2):before{background:var(--mint)}
+.legend span:nth-child(3):before{background:var(--coral);border-radius:2px}
+.legend span:nth-child(4):before{background:var(--gold)}
+aside>.row{margin-bottom:13px}
+#choices{display:grid;gap:8px;max-height:397px;overflow:auto;padding:3px}
+.option{width:100%;padding:11px 13px;text-align:left;background:#132742}
+.option[aria-pressed=true]{background:#293348;border-color:var(--gold);color:var(--paper)}
+.option .row{flex-wrap:nowrap;gap:10px}
+.option .target{font-size:17px;font-weight:700;min-width:0}
+.type{font-size:10px;color:var(--muted)}
+.rate{font-size:21px;font-weight:700;white-space:nowrap;margin-left:auto}
+.bar{margin:7px 0 4px;height:5px;background:#405573;border-radius:5px;display:block}
+.bar i{display:block;background:var(--mint);height:100%;border-radius:5px}
+.option[aria-pressed=true] .bar i{background:var(--gold)}
+.option small{font-size:12px;font-weight:450}
+#summary{border-left:3px solid var(--gold);padding-left:12px;margin:16px 3px 4px}
+#detail{padding:12px 0 20px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 0}
+.metrics dt{font-size:12px;color:var(--muted)}
+.metrics dd{margin:0;font:600 clamp(17px,2vw,24px)/1.4 system-ui}
+details{border-top:1px solid var(--line);padding:16px 0}
+summary{font-weight:600;cursor:pointer}
+details p{max-width:890px;margin-top:8px;font-size:14px}
+footer{border-top:1px solid var(--line);border-bottom:0;font-size:11px}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr);gap:10px}.intro{margin:16px 0}.intro p{max-width:100%}#detail{padding:5px 0 10px}aside{margin-bottom:18px}}
+@media(max-width:540px){.metrics{grid-template-columns:1fr 1fr}.controls{gap:6px}button{padding:8px 10px;font-size:14px}.intro p{font-size:14px}header{gap:8px;padding:14px 0}.legend{font-size:10px;gap:7px 12px}.brand,.eyebrow{font-size:11px}.row{gap:7px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Remontada Analysis</div><div class="eyebrow">Kaoly .kao &nbsp;/&nbsp; Football Multiverse</div></header>
+<div class="intro">
+<div><div class="eyebrow" id="status"></div><h1>Messi <em>Vision</em></h1></div>
+<p><strong>Which pass would you play?</strong> Change the moment of release or move a defender. The percentages show simulated completions under assumed conditions. They cannot tell us what would have happened in a match.</p>
+</div>
+<nav class="controls" id="controls" aria-label="Compare scenarios"></nav>
+<main>
+<section aria-label="Pitch and pass details">
+<figure>
+<svg id="pitch" role="group" aria-label="Choose a receiver on the pitch. Attack towards the right." viewBox="-4 -4 113 76">
+<defs><pattern id="grass" width="17.5" height="68" patternUnits="userSpaceOnUse"><rect width="8.75" height="68" fill="#ffffff" opacity=".034"/></pattern></defs>
+<rect width="105" height="68" fill="url(#grass)"/>
+<g fill="none" stroke="#90cdbc" stroke-width=".27" opacity=".74">
+<path d="M0 0H105V68H0Z M52.5 0V68 M0 13.84H16.5V54.16H0 M0 24.84H5.5V43.16H0 M105 13.84H88.5V54.16H105 M105 24.84H99.5V43.16H105 M0 30.34H-1.6V37.66H0 M105 30.34H106.6V37.66H105"/>
+<circle cx="52.5" cy="34" r="9.15"/><path d="M16.5 26.69A9.15 9.15 0 0 1 16.5 41.31M88.5 26.69A9.15 9.15 0 0 0 88.5 41.31"/>
+<g fill="#90cdbc"><circle cx="52.5" cy="34" r=".3"/><circle cx="11" cy="34" r=".3"/><circle cx="94" cy="34" r=".3"/></g>
+</g>
+<g id="lines"></g><g id="players"></g>
+</svg>
+<figcaption class="legend"><span>Ball</span><span>Receiver</span><span>Defender</span><span>Inspected pass</span></figcaption>
+</figure>
+<div id="detail" aria-live="polite"></div>
+</section>
+<aside aria-label="Receiver ranking">
+<div class="row"><h2>Pass ranking</h2><span class="eyebrow" id="trials"></span></div>
+<div id="choices"></div>
+<p id="summary" aria-live="polite"></p>
+</aside>
+</main>
+<details><summary>How to read this simulation</summary>
+<p>Options are ranked by a score combining simulated completion, progress and closeness to goal. The bar shows completion alone. The comparison uses the originally chosen pass in the same scenario. The interval quantifies only random sampling error within this model.</p>
+<p>The ball travels along a straight ground pass. Defenders can stretch 0.7 m immediately, then run in any direction after reacting. A negative margin means a defender reaches the nominal pass. The closest threat uses the smallest margin. The model omits offside, spin, airborne balls and pressure on the passer.</p>
+<p>Timing options move supplied players along their velocities before release. The passer stays fixed. Defender shifts move one opponent vertically. Unchanged or out-of-bounds scenarios are omitted. Each receiver faces the same sequence of random conditions.</p>
+</details>
+<footer><span>Attack from left to right &nbsp;→&nbsp; 105 × 68 m</span><span id="seed"></span></footer>
+<noscript>Enable JavaScript to inspect the precomputed scenarios offline.</noscript>
+<script id="data" type="application/json">@@SCENARIOS@@</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const scenes=JSON.parse(byId('data').textContent);
+const base=scenes[0].result;
+let scenario=0,focusId=base.best;
+const pct=p=>(p*100).toFixed(1)+'%';
+const metres=n=>n===null?'—':n.toFixed(2)+' m';
+const signed=n=>(n>0?'+':'')+n.toFixed(1);
+function element(tag,text,cls){
+ const e=document.createElement(tag); if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;
+}
+function vector(parent,tag,attrs,text){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+ if(text!==undefined)e.textContent=text; parent.append(e);return e;
+}
+const points=scenes.flatMap(({result:s})=>[s.origin,...s.teammates.map(p=>p.xy),...s.opponents.map(p=>p.xy)]);
+const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+const topY=Math.min(8,Math.min(...ys)-6),bottomY=Math.max(60,Math.max(...ys)+6);
+const left=Math.max(-4,Math.min(43,Math.min(...xs)-10,109-(bottomY-topY)*1.5));
+byId('pitch').setAttribute('viewBox',[left,topY,109-left,bottomY-topY].join(' '));
+byId('status').textContent=base.illustrative?'Fictional snapshot · Simulation':'Supplied snapshot · Simulation';
+byId('trials').textContent=base.trials.toLocaleString('en-US')+' trials each';
+byId('seed').textContent='Offline · Seed '+base.seed;
+scenes.forEach(({label},i)=>{
+ const btn=element('button',label);
+ btn.onclick=()=>{scenario=i;focusId=scenes[i].result.best;render()};
+ byId('controls').append(btn);
+});
+function draw(s){
+ const lines=byId('lines'),players=byId('players');
+ lines.replaceChildren(); players.replaceChildren();
+ for(const a of s.alternatives){
+  const active=a.id===focusId;
+  vector(lines,'line',{x1:s.origin[0],y1:s.origin[1],x2:a.xy[0],y2:a.xy[1],stroke:active?'#ffcc67':'#b0eedd','stroke-width':active?.68:.34,'stroke-dasharray':active?'none':'1.2 1.1'});
+ }
+ vector(players,'circle',{cx:s.origin[0],cy:s.origin[1],r:1.28,fill:'#fff6dc',stroke:'#0c192d','stroke-width':.35});
+ for(const d of s.opponents){
+  const dot=vector(players,'rect',{x:d.xy[0]-1.12,y:d.xy[1]-1.12,width:2.24,height:2.24,rx:.4,fill:'#ff928f',stroke:'#0c192d','stroke-width':.3});
+  vector(dot,'title',{},d.id);
+  vector(players,'text',{x:d.xy[0],y:d.xy[1]+(d.xy[1]>63?-2:3.85),'text-anchor':'middle','font-size':2.65,'font-weight':700,fill:'#ffd3ca'},d.id.slice(0,5));
+ }
+ for(const a of s.alternatives){
+  const g=vector(players,'g',{class:'pitchChoice',role:'button',tabindex:'0','aria-label':'Inspect pass to '+a.id,'aria-pressed':String(a.id===focusId),transform:'translate('+a.xy.join(' ')+')'});
+  vector(g,'title',{},a.id);
+  vector(g,'circle',{r:2.4,fill:a.id===focusId?'#ffcc67':'#8ce1cc',stroke:'#0c192d','stroke-width':.35});
+  vector(g,'text',{'font-size':a.id.length>1?1.95:2.7,'font-weight':800,'text-anchor':'middle',y:.94,fill:'#0c192d'},a.id.length<=2?a.id:String(a.rank));
+  g.onclick=()=>{focusId=a.id;render();byId('players').querySelector('[aria-pressed="true"]').focus({preventScroll:true})};
+  g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}};
+ }
+}
+function render(){
+ const s=scenes[scenario].result;
+ [...byId('controls').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===scenario)));
+ draw(s);
+ const choices=byId('choices');choices.replaceChildren();
+ for(const a of s.alternatives){
+  const btn=element('button',undefined,'option');
+  btn.setAttribute('aria-pressed',String(a.id===focusId));
+  const top=element('span',undefined,'row');
+  top.append(element('span','#'+a.rank+'  ·  '+a.id,'target'),element('span',pct(a.probability),'rate'));
+  const bar=element('span',undefined,'bar'),fill=element('i');fill.style.width=pct(a.probability);bar.append(fill);
+  btn.append(top,bar,element('small',(a.chosen?'Chosen pass · ':'')+'Score '+a.score.toFixed(3)+' · '+a.completed.toLocaleString('en-US')+' completed'));
+  btn.onclick=()=>{focusId=a.id;render();choices.querySelector('[aria-pressed="true"]').focus({preventScroll:true})};
+  choices.append(btn);
+ }
+ const selected=s.alternatives.find(a=>a.id===focusId),chosen=s.alternatives.find(a=>a.chosen);
+ const detail=byId('detail'),metrics=element('dl',undefined,'metrics');
+ for(const [name,value] of [['Flight',selected.flight_time.toFixed(2)+' s'],['Open lane',metres(selected.lane_clearance)],['Reach margin',metres(selected.reach_margin)],['Goal threat',selected.threat.toFixed(3)]]){
+  const cell=element('div');cell.append(element('dt',name),element('dd',value));metrics.append(cell);
+ }
+ detail.replaceChildren(element('div','Target '+focusId+' · Closest threat '+(selected.interceptor??'none'),'eyebrow'),metrics);
+ const delta=(selected.probability-chosen.probability)*100;
+ const note=selected.chosen?'This is the chosen pass.':signed(delta)+' percentage points in simulated completion compared with the chosen pass to '+chosen.id+'.';
+ const interval=selected.interval.map(pct).join(' – ');
+ byId('summary').replaceChildren(element('strong','To '+focusId+' · '+pct(selected.probability)),element('br'),document.createTextNode(note),element('br'),element('small','95% simulation interval '+interval));
+}
+render();
+</script>
+</body>
+</html>

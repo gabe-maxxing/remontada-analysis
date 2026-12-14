@@ -1,0 +1,65 @@
+{
+  "vertical": {
+    "input_bytes": 3218885,
+    "output_bytes": 2368382,
+    "ssim_y": 0.9950786666666667,
+    "min_ssim_y": 0.993509,
+    "changed": true,
+    "reason": "compressed"
+  },
+  "album": {
+    "input_bytes": 2916554,
+    "output_bytes": 2478228,
+    "ssim_y": 0.9983253311582382,
+    "min_ssim_y": 0.997574,
+    "changed": true,
+    "reason": "compressed"
+  },
+  "studio_pcm_sha256": "f347fb1c9b17d7ff536583ecc8799ac0f8369f9a78bc8207d54a452285e9644e",
+  "kit": {
+    "before": 9330539,
+    "after": 2891957,
+    "saved_pct": 69.01,
+    "sha256": "0fd617cdc4ea88e8edc640529a0a563e33eea569a382c5d8bd11891c859aac06"
+  },
+  "score_and_settings_vs_studio_wav": {
+    "before": 5904044,
+    "after": 1256,
+    "saved_pct": 99.98
+  },
+  "status_utf8": {
+    "before": 48,
+    "after": 32,
+    "saved_pct": 33.33
+  },
+  "audio_route_bytes": 1656,
+  "one_prompt_change": {
+    "before": 2891982,
+    "after": 1666,
+    "saved_pct": 99.94
+  },
+  "tracks.json": {
+    "before": 114335,
+    "after": 16612,
+    "saved_pct": 85.47,
+    "zlib_bytes": 17241
+  },
+  "hybrid.json": {
+    "before": 128842,
+    "after": 22788,
+    "saved_pct": 82.31,
+    "zlib_bytes": 26580
+  },
+  "model.json": {
+    "before": 114971,
+    "after": 37695,
+    "saved_pct": 67.21,
+    "zlib_bytes": 43458
+  },
+  "benchmark.json": {
+    "before": 36099,
+    "after": 4131,
+    "saved_pct": 88.56,
+    "zlib_bytes": 3958
+  }
+}

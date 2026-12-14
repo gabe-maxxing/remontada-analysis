@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!pyproject.toml
+!LIBRARY.md
+!src/
+!src/remontada/
+!src/remontada/*.kao
+!src/remontada/*.py
+!src/remontada/*.json
+!src/remontada/*.html
+**/__pycache__/

@@ -1,0 +1,42 @@
+{
+  "sample_sha256": "d870691e73c2bd19644ec2693993576ab943543f1a772c22df3065315217b32b",
+  "model_sha256": "a7441ac055244837ef85c03488d3000f7c292f1940436ee239bcbe92f373fd88",
+  "model": "remontada-recall-0.5.0",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "system": "Linux",
+  "repeats": 50,
+  "frames": 75,
+  "tracks": 37,
+  "candidates": 99,
+  "selected": 11,
+  "features": 48,
+  "trees": 150,
+  "threshold": 0.48834322268658864,
+  "absolute_tolerance": 1e-12,
+  "recall_pipeline": {
+    "median_ms": 76.731516,
+    "p95_ms": 158.498886,
+    "python_peak_bytes": 1466160
+  },
+  "python_model": {
+    "median_ms": 3.741125,
+    "p95_ms": 4.302135,
+    "python_peak_bytes": 3416
+  },
+  "onnx_model": {
+    "median_ms": 0.155068,
+    "p95_ms": 0.24006,
+    "python_peak_bytes": 3751,
+    "max_absolute_error": 4.440892098500626e-16,
+    "changed_decisions": 0,
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "numpy": "2.3.5",
+    "provider": "CPUExecutionProvider",
+    "threads": 1,
+    "model_bytes": 72801,
+    "sha256": "23093da6138fc82a6479177740194a7b4b4dd96316fdf08f3429abc6077860c2"
+  },
+  "linux_process_peak_rss_bytes": 88752128
+}

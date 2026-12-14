@@ -30,15 +30,34 @@ define camera(old, gray):
 define run():
     parser = argparse.ArgumentParser(description='Track one local CLIP')
     parser.add_argument('--enrich',action='store_true',help='Add camera, jersey, kit group and overlap evidence')
-    enrich = parser.parse_args().enrich
-    if enrich:
+    parser.add_argument('--live-dir',type=Path,help='Publish the latest frame to a new dedicated local directory')
+    parser.add_argument('--packet',action='store_true',help='Write tracks.kaog instead of tracks.json')
+    args = parser.parse_args()
+    enrich = args.enrich
+    if enrich or args.live_dir is not None or args.packet:
         root = Path(__file__).resolve().parent
         sys.path.insert(0,str((root.parent if root.name=='generated' else root)/'src'))
+    if enrich:
         from remontada.vision import camera_offset, observations, assign_teams
         offset_xy = [0.0,0.0]
     source = Path(os.environ['CLIP'])
-    if source.resolve() in (Path('review.mp4').resolve(), Path('tracks.json').resolve()):
+    output = Path('tracks.kaog' if args.packet else 'tracks.json')
+    targets = (Path('review.mp4').resolve(),output.resolve())
+    if source.resolve() in targets:
         raise ValueError('Gebruik een andere bestandsnaam voor je bronclip')
+    if args.packet:
+        from remontada.graph import pack
+        if output.exists() or output.is_symlink():
+            parser.error('tracks.kaog already exists. Choose a fresh working folder')
+    if args.live_dir is not None:
+        from remontada.live import write_live
+        live = args.live_dir.resolve()
+        if any(live.is_relative_to(target) or target.is_relative_to(live) for target in targets):
+            parser.error('Choose a live directory separate from the output files')
+        try:
+            args.live_dir.mkdir(parents=True,exist_ok=False)
+        except FileExistsError:
+            parser.error('--live-dir requires a new directory for each run')
     let video = cv2.VideoCapture(str(source))
     fps = video.get(cv2.CAP_PROP_FPS)
     if not video.isOpened() or fps <= 0:
@@ -120,6 +139,8 @@ define run():
             frames.append(dict(frame=i,seconds=i/fps,shot=shot,people=visible,ball_candidates=balls.xyxy.tolist()))
             if enrich:
                 frames[-1]['camera'] = offset_xy
+            if args.live_dir is not None:
+                write_live(args.live_dir,dict(width=w,height=h,fps=fps,frames=[frames[-1]]))
             if field is not None and h >= 144:
                 offset = h - 540
                 cv2.rectangle(img,(360,397+offset),(600,537+offset),(36,48,25),-1)
@@ -144,6 +165,12 @@ define run():
     if enrich:
         assign_teams(frames)
     report = dict(width=w,height=h,fps=fps,shots=shot,hidden_observations=hidden,frames=frames)
-    Path('tracks.json').write_text(json.dumps(report))
+    data = json.dumps(report)
+    if args.packet:
+        payload = pack({'tracks.json':data.encode('utf-8')})
+        with output.open('xb') as archive:
+            archive.write(payload)
+    else:
+        output.write_text(data)
     show(f'{len(frames)} frames • {shot} segmenten • {sum(len(f["people"]) for f in frames)} zichtbare observaties')
 run()

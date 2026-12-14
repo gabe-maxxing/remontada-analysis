@@ -5,10 +5,10 @@ type: software
 authors:
   - family-names: "Van Langenhove"
     given-names: "Gabriel"
-version: 0.6.0
-date-released: "2026-12-13"
+version: 0.7.0
+date-released: "2026-12-14"
 repository-code: "https://github.com/gabe-maxxing/remontada-analysis"
-url: "https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0"
+url: "https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0"
 keywords:
   - Kaoly
   - football tracking

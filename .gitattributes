@@ -21,3 +21,11 @@ src/remontada/inspect_ids.template.html linguist-detectable=false
 src/remontada/player.html linguist-detectable=false
 src/remontada/review_panel.html linguist-detectable=false
 examples/compound/index.html linguist-detectable=false
+*.kaog binary
+*.kns binary
+*.opus binary
+examples/graph.html linguist-generated=true
+examples/twin.html linguist-generated=true
+examples/vision.html linguist-generated=true
+examples/pressure.svg linguist-generated=true
+src/remontada/*.template.html linguist-detectable=false

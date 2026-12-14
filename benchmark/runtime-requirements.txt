@@ -1,0 +1,5 @@
+# Optional CPU inference and local experiment logs for runtime.py.
+numpy==2.3.5
+onnx==1.20.1
+onnxruntime==1.24.4
+mlflow-skinny==3.10.1

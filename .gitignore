@@ -29,3 +29,9 @@ data/
 /paper/*.out
 /paper/*.fls
 /paper/*.fdb_latexmk
+/live/
+/lab/
+/tactics.html
+/tactics.json
+/tracks.kaog
+/mlruns/

@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Hear Messi’s 97 completed passes at Wembley, trace the move that put Villa through for 4–0, or inspect what happens when a football tracker loses a player.
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.6.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
 
 ## Language & tech stack
 
@@ -18,6 +18,16 @@
 | Player tracking | YOLO11n · ByteTrack |
 | Sound and music | NumPy · MIDI |
 | Artwork and video | Pillow · SVG · FFmpeg |
+
+## Five experiments in Kaoly
+
+[Download the offline lab](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Remontada-Lab.zip), unzip it and open `lab.html`.
+
+[Messi Vision and Football Multiverse](benchmark/VISION.md) let you rank passing options, move a defender and see how the ranking changes. Explore a simulated drill from pitch level in **3D Digital Twin**. Use [Kaoly Football Queries and Camp Nou Orchestra](docs/FOOTBALL.md) to filter passes and turn the 2011 Wembley final into 1,059 notes.
+
+[Lab guide](docs/LAB.md) · [Send only the files you need](docs/PACKETS.md)
+
+[Five shots at Wembley](docs/SHOTS.md) · [Live tracking](docs/LIVE.md) · [Faster selection](docs/PREPARED.md)
 
 ## Football tracking · rank the IDs
 

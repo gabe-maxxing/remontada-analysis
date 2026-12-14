@@ -1,6 +1,6 @@
 # Remontada Analysis · architectuur en techstack
 
-**Versie 0.6.0** · [Overzicht op één pagina (PDF)](downloads/Remontada-architectuur.pdf) · [Kaoly](KAOLY.md) · [Python-library en CLI](LIBRARY.md) · [Video bekijken](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/) · [Overdracht aan Compound](examples/compound/HANDOFF.md)
+**Versie 0.7.0** · [Overzicht v0.6 op één pagina (PDF)](downloads/Remontada-architectuur.pdf) · [Kaoly](KAOLY.md) · [Python-library en CLI](LIBRARY.md) · [Video bekijken](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/) · [Overdracht aan Compound](examples/compound/HANDOFF.md)
 
 Remontada verwerkt twee soorten invoer. **Wedstrijdgegevens** leveren de namen en passes voor het tactiekbord en de muziek van *Para Leo*. De **videotracker** volgt personen met tijdelijke ID’s. De software koppelt die ID’s niet automatisch aan spelersnamen.
 
@@ -21,6 +21,17 @@ flowchart TB
   I --> H["JSON en lokale controle"]
   E["SportsMOT en gesimuleerde kruisingen"] --> Q["Benchmark per methode"]
   I --> Q
+  D --> F["Kaoly-query’s en tactisch dashboard"]
+  D --> X["Schotmomenten en passimulaties"]
+  F --> A["Orkest · 1.059 noten"]
+  A --> K["KNS1 · partituur naar 24-bit PCM"]
+  N --> K
+  R --> L["Lokale monitor en 3D-weergave"]
+  M --> V2["FFmpeg · gecontroleerde kopie"]
+  V2 --> G["KAOG · graaf met SHA-256 per blok"]
+  K --> G
+  H --> G
+  G --> U["Gekozen bestanden en ontbrekende blokken"]
 ```
 
 ## Techstack
@@ -36,6 +47,13 @@ flowchart TB
 | Evaluatie | SportsMOT, TrackEval, unittest en GitHub Actions | Afzonderlijke controles voor koppelingen, volledige trajecten, simulaties en softwarefouten. |
 
 De analyse draait lokaal zodra pakketten, data en modelgewichten beschikbaar zijn. De Python-uitvoer van de hoofdscripts staat in [generated/](generated/). Bij de library, benchmarks en tests staat die naast de Kaoly-broncode.
+
+## Van wedstrijd naar ontvanger
+
+- **Analyse** · [Tactiek](docs/TACTICS.md) combineert geregistreerde xG met een aparte schatting van terreinwinst. [Vijf schotmomenten](docs/SHOTS.md) leveren 14 hypothetische passopties. Voor de [interactieve proef](benchmark/VISION.md) gebruiken we een fictieve situatie.
+- **Tracking** · De [lokale monitor](docs/LIVE.md) leest telkens de nieuwste posities. [Veldkalibratie](docs/CALIBRATION.md) projecteert pixelcoördinaten op het veld. De [uitbreiding](docs/TRACKPLUS.md) markeert geschatte balposities en mogelijke ID-koppelingen. [Herbruikbare kenmerken](docs/PREPARED.md) versnellen de hybride selectie. [ONNX en MLflow](docs/RUNTIME.md) zijn optioneel voor lokale metingen.
+- **Distributie** · [KNS1](src/remontada/scorepack.kao) bewaart de partituur. Een ontvanger met de synthesizer kan de stereomix opnieuw maken. [KAOG](docs/PACKETS.md) bewaart bestanden en hun afhankelijkheden, deelt identieke blokken en verstuurt desgewenst alleen wijzigingen. Crowzip kan korte Engelstalige statusberichten inkorten.
+- **Uitvoering** · [De vijf experimenten](docs/LAB.md) werken lokaal. De [Docker-image](Dockerfile) bevat de Python-library en FFmpeg. De privécompiler blijft buiten het pakket.
 
 ## Van pass naar muziek
 

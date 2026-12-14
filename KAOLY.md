@@ -75,13 +75,13 @@ Editing workflow inspired by [Compound](https://compound.mov/).
 
 | Subsystem | Files | Nonblank lines | Bytes | Relative size |
 | :--- | ---: | ---: | ---: | :--- |
-| [Library and CLI](src/remontada/) | 14 | 1,675 | 83,492 | ████████ |
-| [Match analysis and exports](./) | 9 | 645 | 31,348 | ███ |
-| [Tracking benchmark](benchmark/) | 29 | 2,477 | 131,864 | ████████████ |
-| [Tests](tests/) | 11 | 935 | 49,373 | █████ |
-| [Project tools](tools/) | 2 | 259 | 12,763 | █ |
+| [Library and CLI](src/remontada/) | 28 | 3,470 | 172,400 | ████████████ |
+| [Match analysis and exports](./) | 9 | 672 | 32,709 | ██ |
+| [Tracking benchmark](benchmark/) | 32 | 2,829 | 149,457 | ██████████ |
+| [Tests](tests/) | 25 | 2,094 | 109,788 | ███████ |
+| [Project tools](tools/) | 3 | 303 | 15,154 | █ |
 | [Research paper](paper/) | 1 | 237 | 15,166 | █ |
-| **Total** | **66** | **6,228** | **324,006** | |
+| **Total** | **98** | **9,605** | **494,674** | |
 
 <!-- kaoly:end -->
 

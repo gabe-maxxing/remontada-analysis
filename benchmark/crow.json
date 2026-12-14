@@ -1,0 +1,65 @@
+{
+  "origin": {
+    "url": "https://github.com/gabe-maxxing/crowzip.git",
+    "vcs_info": {
+      "commit_id": "69b08e31a2ec8f86507204b03f0e84d189bfcb1f",
+      "requested_revision": "69b08e31a2ec8f86507204b03f0e84d189bfcb1f",
+      "vcs": "git"
+    }
+  },
+  "book_sha256": "96922dc297970384ddca7dd0c7db9c21b5c31e6f08313d49a2127f2e9404cced",
+  "unit": "UTF-8 bytes",
+  "before": 468,
+  "after": 337,
+  "reduction_pct": 27.99,
+  "examples": [
+    {
+      "text": "The build is complete. All tests passed. The pull request is ready for review.",
+      "compressed": "build complete. All ✓. PR ready for review.",
+      "before": 78,
+      "after": 45
+    },
+    {
+      "text": "Task 7 is done. All tests passed. The video is ready for review.",
+      "compressed": "T7 done. All ✓. video ready for review.",
+      "before": 64,
+      "after": 41
+    },
+    {
+      "text": "The vertical cut is ready for the final edit in Compound.",
+      "compressed": "vertical cut ready for final edit in Compound.",
+      "before": 57,
+      "after": 46
+    },
+    {
+      "text": "The stereo master is ready. The closing card is in sync.",
+      "compressed": "stereo master ready. closing card in sync.",
+      "before": 56,
+      "after": 42
+    },
+    {
+      "text": "The hybrid benchmark is complete. The test data is ready for review.",
+      "compressed": "hybrid benchmark complete. test data ready for review.",
+      "before": 68,
+      "after": 54
+    },
+    {
+      "text": "The benchmark did not meet the precision target.",
+      "compressed": "benchmark not meet precision target.",
+      "before": 48,
+      "after": 36
+    },
+    {
+      "text": "The 97 notes are ready. The 46 cues are in sync.",
+      "compressed": "97 notes ready. 46 cues in sync.",
+      "before": 48,
+      "after": 32
+    },
+    {
+      "text": "The player tracking results are ready for review.",
+      "compressed": "player tracking results ready for review.",
+      "before": 49,
+      "after": 41
+    }
+  ]
+}

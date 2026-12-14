@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Chaque passe, une note. Écoutez les 97 passes réussies de Messi à Wembley, revivez l’action qui a permis à Villa de marquer le quatrième but ou découvrez ce qui se passe quand un système de suivi perd un joueur de vue.
 
-[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.6.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
+[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
 
 ## Langage et technologies
 
@@ -18,6 +18,16 @@
 | Suivi des joueurs | YOLO11n · ByteTrack |
 | Son et musique | NumPy · MIDI |
 | Graphisme et vidéo | Pillow · SVG · FFmpeg |
+
+## Cinq expériences en Kaoly
+
+[Téléchargez le laboratoire hors ligne](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Remontada-Lab.zip), décompressez l’archive et ouvrez `lab.html`.
+
+Avec [Messi Vision et Football Multiverse](../../benchmark/VISION.md), classez les options de passe, déplacez un défenseur et observez comment le classement évolue. Explorez un exercice simulé au niveau de la pelouse dans **3D Digital Twin**. Utilisez [Kaoly Football Queries et Camp Nou Orchestra](../../docs/FOOTBALL.md) pour filtrer les passes et transformer la finale de Wembley de 2011 en 1 059 notes.
+
+[Guide du laboratoire](../../docs/LAB.md) · [Envoyer uniquement les fichiers nécessaires](../../docs/PACKETS.md)
+
+[Cinq tirs à Wembley](../../docs/SHOTS.md) · [Suivi en direct](../../docs/LIVE.md) · [Sélection accélérée](../../docs/PREPARED.md)
 
 ## Suivi des joueurs · classer les identifiants
 

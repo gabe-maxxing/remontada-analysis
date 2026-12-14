@@ -1,6 +1,6 @@
 # Para Leo
 
-[Escuchar el homenaje](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar el disco y las dos láminas](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0)
+[Escuchar el homenaje](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar el disco y las dos láminas](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0)
 
 Editing workflow inspired by [Compound](https://compound.mov/).
 

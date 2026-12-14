@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* 每一次传球，都是一个音符。听听梅西在温布利球场的 97 次成功传球，重温比利亚将比分改写为 4–0 的那次进攻，或者看看跟踪系统跟丢球员后会发生什么。
 
-[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.6.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
+[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.7.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
 
 ## 编程语言与技术栈
 
@@ -18,6 +18,16 @@
 | 球员跟踪 | YOLO11n · ByteTrack |
 | 声音与音乐 | NumPy · MIDI |
 | 图形与视频 | Pillow · SVG · FFmpeg |
+
+## 用 Kaoly 做五个实验
+
+[下载离线实验室](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Remontada-Lab.zip)，解压后打开 `lab.html`。
+
+用 [Messi Vision 和 Football Multiverse](../../benchmark/VISION.md) 给传球方案排序，移动一名防守球员，看看排名如何变化。在 **3D Digital Twin** 中从球场视角体验模拟训练。用 [Kaoly Football Queries 和 Camp Nou Orchestra](../../docs/FOOTBALL.md) 筛选传球，把 2011 年温布利决赛谱成 1,059 个音符。
+
+[实验室指南](../../docs/LAB.md) · [只发送需要的文件](../../docs/PACKETS.md)
+
+[温布利的五次射门](../../docs/SHOTS.md) · [实时追踪](../../docs/LIVE.md) · [加速筛选](../../docs/PREPARED.md)
 
 ## 足球跟踪 · 给 ID 排序
 

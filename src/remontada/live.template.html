@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0c1930">
+<title>Tracking monitor · Remontada Analysis</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0c1930;--paper:#fcf1d9;--gold:#ffcc67;--mint:#8ce1cc;--muted:#b6c6de;--line:#334660;--mono:ui-monospace,Consolas,monospace}
+body{margin:auto;max-width:1180px;padding:0 clamp(16px,4vw,48px) 25px;background:var(--ink);color:var(--paper);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{height:65px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.11em}
+header strong{display:flex;align-items:center;gap:10px}
+header strong::before{content:"";width:20px;height:23px;background:linear-gradient(to right,#3663ff 50%,#da3357 50%)}
+#state,dt,footer{font:600 11px/1.4 var(--mono);letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+#state{color:var(--gold)}#state[data-fresh=true]{color:var(--mint)}
+#state::before,.legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;background:currentColor;border-radius:50%}
+h1{font:italic clamp(34px,4.6vw,57px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:0}
+.row{margin:26px 0 16px}
+button{color:inherit;cursor:pointer;background:#152845;border:1px solid #536788;border-radius:7px;padding:10px 14px;font:inherit}
+button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid white;outline-offset:3px}
+p{margin:8px 0 16px;color:var(--muted)}
+dl{display:grid;grid-template-columns:repeat(5,1fr);margin:18px 0 22px;padding:17px 0;border-block:1px solid var(--line);gap:16px}
+dd{font:600 clamp(21px,2.4vw,32px)/1.3 system-ui,sans-serif;margin:3px 0 0}
+svg{display:block;width:100%;border-radius:8px;background:#113b3a}
+.legend{justify-content:flex-start;font-size:13px;margin:12px 0 21px;color:var(--muted)}
+.legend span:first-child{color:var(--mint)}.legend span:nth-child(2){color:var(--gold)}
+footer{border-top:1px solid var(--line);padding-top:17px}
+@media(max-width:660px){dl{grid-template-columns:repeat(3,1fr)}header{font-size:10px}#state{font-size:10px}.legend{gap:9px}}
+</style></head>
+<body>
+<header><strong>REMONTADA ANALYSIS</strong><span id="state" role="status">Waiting</span></header>
+<div class="row"><h1>Tracking monitor</h1><button id="pause">Pause display</button></div>
+<p id="note">Waiting for the first local update.</p>
+<dl>
+<div><dt>Frame</dt><dd id="frame">—</dd></div>
+<div><dt>Shot</dt><dd id="shot">—</dd></div>
+<div><dt>Clip time</dt><dd id="time">—</dd></div>
+<div><dt>Visible IDs</dt><dd id="count">—</dd></div>
+<div><dt>Ball candidates</dt><dd id="balls">—</dd></div>
+</dl>
+<svg viewBox="0 0 960 540" role="img" aria-label="Visible tracking IDs and possible balls in camera coordinates">
+<defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#28605a" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g id="dots"></g>
+</svg>
+<div class="legend"><span>Foot point · local ID</span><span>Ball candidate</span>Camera pixels, no pitch calibration.</div>
+<p>Updates while the local tracker writes new frames. Pausing freezes this view only. Ball candidates may be false detections. IDs can restart after a cut.</p>
+<footer><span>Kaoly .kao / local monitor</span><span>Editing workflow inspired by Compound.</span></footer>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const text=(id,value)=>{byId(id).textContent=value};
+const dots=byId('dots');
+let paused=false,timer=null,active=null;
+function statusLabel(label,fresh=false){
+  if(byId('state').textContent!==label)text('state',label);
+  byId('state').dataset.fresh=fresh;
+}
+function mark(name,attrs){
+  const node=document.createElementNS(dots.namespaceURI,name);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+  dots.append(node);
+  return node;
+}
+function render(data){
+  if(data.schema!=='remontada-live-v1')throw Error('version');
+  const w=960,h=960*data.height/data.width,size=Math.max(9,Math.min(20,h/25));
+  dots.ownerSVGElement.setAttribute('viewBox','0 0 960 '+h);
+  dots.replaceChildren();
+  for(const p of data.people){
+    const x=p.xy[0]*960/data.width,y=p.xy[1]*960/data.width;
+    mark('circle',{cx:x,cy:y,r:size*.43,fill:'#8ce1cc',stroke:'#0c1930','stroke-width':2});
+    const label=mark('text',{x:Math.min(Math.max(x,28),932),y:y<34?y+size*1.6:y-size*.74,fill:'#fcf1d9',
+      'text-anchor':'middle','font-size':size,'font-weight':700,'font-family':'monospace',
+      stroke:'#0c1930','stroke-width':4,'paint-order':'stroke'});
+    label.textContent=p.id;
+  }
+  for(const [x,y] of data.ball_centres){
+    mark('circle',{cx:x*960/data.width,cy:y*960/data.width,r:size*.62,fill:'none',stroke:'#ffcc67','stroke-width':3});
+  }
+  text('frame',data.frame);text('shot',data.shot);text('time',data.seconds.toFixed(2)+' s');
+  text('count',data.people.length);text('balls',data.ball_centres.length);
+  const age=Math.max(0,Math.floor((Date.now()-data.updated_ms)/1000));
+  statusLabel(age<4?'Updating':'Last frame',age<4);
+  text('note',data.width+' × '+data.height+' pixels · '+data.fps.toFixed(2)+' fps source · '+(age<1?'just updated':'last update '+age+' s ago'));
+}
+async function poll(){
+  const controller=new AbortController();
+  active=controller;
+  const timeout=setTimeout(()=>controller.abort(),3000);
+  try{
+    const response=await fetch('status.json',{cache:'no-store',signal:controller.signal});
+    if(!response.ok)throw Error('unavailable');
+    const data=await response.json();
+    if(active===controller&&!paused)render(data);
+  }catch{
+    if(active===controller&&!paused){
+      statusLabel('Disconnected');
+      text('note','Waiting for status.json on the local server. The last visible frame may be stale.');
+    }
+  }finally{
+    clearTimeout(timeout);
+    if(active===controller&&!paused)timer=setTimeout(poll,500);
+  }
+}
+byId('pause').addEventListener('click',()=>{
+  paused=!paused;
+  clearTimeout(timer);
+  if(active)active.abort();
+  text('pause',paused?'Resume display':'Pause display');
+  if(paused){statusLabel('Paused');text('note','Display paused. Tracking continues independently.')}
+  else poll();
+});
+if(location.protocol==='file:'){
+  statusLabel('Offline');
+  text('note','Serve this directory over HTTP on 127.0.0.1 and open its local address.');
+  byId('pause').disabled=true;
+}else poll();
+</script>
+</body></html>

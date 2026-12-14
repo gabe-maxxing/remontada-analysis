@@ -1,10 +1,31 @@
 # Remontada for Python
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.6.0)
+[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.7.0)
 
 Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
 
 Editing workflow inspired by [Compound](https://compound.mov/).
+
+## Kaoly Lab
+
+Try [five offline experiments](https://github.com/gabe-maxxing/remontada-analysis/blob/main/docs/LAB.md) with the [downloadable lab](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Remontada-Lab.zip). Extract it and open `lab.html`. Use the included files with the CLI from the same directory.
+
+```sh
+remontada graph para-leo.kaog --out mine.html
+remontada unpack audio.kaog --mix --out studio
+remontada listen orchestra.kns --gain-db -4.5 --out orchestra.wav
+```
+
+The [packet guide](https://github.com/gabe-maxxing/remontada-analysis/blob/main/docs/PACKETS.md) describes the binary graph format, score recipes and optional Crowzip status lines. Inspect a route before sending any files.
+
+```python
+from remontada import Packet
+packet = Packet.open("para-leo.kaog")
+print(packet.route(["audio.json"]))
+# ['credit.json', 'score.kns', 'audio.json']
+```
+
+Run `docker build -t remontada-kao .` from the repository root for a CPU image with the core library and FFmpeg. Try `docker run --rm remontada-kao --help`. Mount a dedicated writable folder at `/work` to retain output. The optional tracker, Crowzip and benchmark runtimes have separate dependencies.
 
 ## Install
 

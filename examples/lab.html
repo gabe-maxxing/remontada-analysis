@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111f39">
+<title>Remontada Lab · Five football experiments in Kaoly</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#111f39;--paper:#f8f2e5;--blue:#1748ab;--red:#b52245;--sun:#ffca58;--teal:#80e2ca;--muted:#556072;--line:#c9c6bc;--mono:ui-monospace,Menlo,Consolas,monospace}
+body{margin:0 auto;padding:0 clamp(16px,4.7vw,72px);max-width:1450px;background:var(--paper);color:var(--ink);font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.heading,footer,.links,.controls,.title,.term,.cta,.identity,.archive,.legend{display:flex;align-items:center;gap:12px}
+header,.row,.heading,.term,footer,.cta,.archive{justify-content:space-between}
+header{height:65px;border-bottom:1px solid var(--ink)}
+.identity,.tag,.legend,.num,.stamp,.term,.cta,.duration,dt{font:650 11px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.identity{font-family:system-ui;letter-spacing:.13em;font-weight:850;font-size:12px}
+.identity:before{content:"";width:24px;height:26px;background:linear-gradient(90deg,var(--blue) 50%,var(--red) 50%)}
+a{color:inherit;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+button,input{cursor:pointer;font:inherit;color:inherit}
+button{border:none;background:none;padding:0}
+:focus-visible{outline:3px solid #09816c;outline-offset:4px}
+.dark :focus-visible{outline-color:var(--sun)}
+h1,h2,h3,p,pre,dl,dd{margin:0}
+.heading{padding:18px 0 22px;gap:24px}
+h1{font-size:clamp(42px,6.1vw,88px);line-height:1;letter-spacing:-.075em;font-weight:800}
+h1 em{margin-left:.09em;font-family:Georgia,serif;font-weight:400;color:var(--red);letter-spacing:-.065em}
+.heading p{max-width:390px;color:var(--muted);font-size:15px}
+.heading b{color:var(--ink)}
+h2{font-size:clamp(20px,1.8vw,27px);line-height:1.16;letter-spacing:-.039em;font-weight:750}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}
+[hidden]{display:none!important}
+.dark,.query,.experiment{min-width:0;border-radius:12px;overflow:hidden}
+.dark,.query{grid-column:span 3;padding:clamp(17px,2vw,28px)}
+.dark{background:var(--ink);color:var(--paper);display:flex;flex-direction:column}
+.query{background:#fffcf4;border:1px solid var(--line);display:flex;flex-direction:column}
+.num{font-size:12px;letter-spacing:.03em}
+.tag,.legend{color:var(--muted)}
+.dark .tag,.dark .num{color:var(--teal)}
+.tag,.num,.term{white-space:nowrap}
+.num:after{content:" /";opacity:.5}
+.side{display:flex;align-items:center;gap:9px}
+.side .tag{font-size:10px}
+.stamp{padding:3px 8px;border:1px solid;border-radius:4px;font-size:10px;letter-spacing:.04em}
+.real{color:#145640}
+.dark .real{color:var(--teal)}
+.sim{color:var(--red)}
+.album{flex:1;display:grid;grid-template-columns:minmax(105px,32%) 1fr;align-items:center;gap:clamp(14px,1.7vw,28px);margin:18px 0}
+.cover{display:block;width:100%;border-radius:4px;box-shadow:0 6px 20px #0003}
+.album h2{font:italic 500 clamp(31px,3vw,46px)/.98 Georgia,serif;letter-spacing:-.043em}
+.album p{margin-top:11px;color:#c1cde0;font-size:14px}
+.liner{font-size:13px;color:#c1cde0;margin-top:12px}.album strong{color:var(--sun);font-weight:600}
+.controls{gap:14px}
+#play{width:47px;height:47px;flex-shrink:0;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center}
+#play:before{content:"";border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid;margin-left:4px}
+#play.playing:before{border-width:0 4px;border-style:solid;border-color:currentColor;height:15px;width:5px;margin:0}
+#play:hover{background:#ffe5a7}
+.scrub{position:relative;flex:1;min-width:40px;height:48px;display:grid;align-items:center}
+#wave{width:100%;height:44px;display:block}
+#seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+.scrub:focus-within{outline:2px solid var(--sun);outline-offset:3px}
+.duration{font-size:12px;letter-spacing:0;text-align:right}
+.duration span{display:block;color:#aabed9;margin-top:3px}
+.links{gap:18px;font-size:13px;flex-wrap:wrap}
+.dark .links{color:#c7d7f0;margin-top:16px;border-top:1px solid #334661;padding-top:13px}
+#issue{margin-top:8px;font-size:13px;color:var(--sun)}
+.query h2{margin:18px 0 8px}
+.query p,.experiment p,.archive p,.compression p{color:var(--muted);font-size:14px}
+.code{margin:15px 0;background:#e9edf0;border-radius:8px;overflow:hidden}
+.term{padding:5px 13px;border-bottom:1px solid #c7d2db;color:#4d6277;font-size:10px}
+#copy{color:var(--blue);text-transform:uppercase;letter-spacing:.05em;padding:6px;min-width:60px}
+#copy:hover{text-decoration:underline}
+pre{font:clamp(11px,1vw,14px)/1.62 var(--mono);padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+code{font:inherit}code b{color:#153ea4}code i{font-style:normal;color:#a42743}
+.query .links{margin-top:auto;gap:16px}
+.action{display:inline-flex;align-items:center;gap:12px;text-decoration:none;background:var(--blue);color:white;padding:11px 14px;border-radius:6px;font-weight:650}
+.action:hover{background:#102e71}
+.experiment{grid-column:span 2;display:flex;flex-direction:column;background:#fffcf4;border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:18px 20px 14px}
+.experiment:hover{border-color:var(--blue);box-shadow:0 3px 0 var(--blue)}
+.panel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;margin:13px 0 11px}
+.panel svg{width:26%;max-width:100px;flex-shrink:0}
+.panel p{margin-top:6px}
+.cta{border-top:1px solid var(--line);padding-top:12px;color:var(--blue);font-size:11px}
+.cta strong{font:19px/1 system-ui}
+.archive{margin-top:20px;align-items:center;padding:15px 0;border-top:1px solid var(--ink);flex-wrap:wrap}
+.archive h2{font-size:18px}
+.archive .links{flex-shrink:0}
+.archive p{margin-top:4px;font-size:13px}
+details{border-block:1px solid var(--line)}
+summary{padding:13px 0;font-weight:650;cursor:pointer;font-size:14px}
+.compression{padding-bottom:18px}
+.compression dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.compression dl div{border-left:3px solid var(--blue);padding-left:12px}
+dt{color:var(--muted)}
+dd{font-size:16px;font-weight:700}
+.compression p{max-width:850px}
+footer{padding:20px 0 28px;color:var(--muted);font-size:12px;gap:22px}
+footer img{display:block;max-width:150px;height:auto}
+footer p{max-width:710px}
+footer .links{font-size:12px;gap:8px;flex-shrink:0}
+footer a{color:var(--ink)}
+@media(max-width:1020px){
+ .panel{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-end}
+ .panel svg{width:80px}
+ .heading p{max-width:330px;font-size:14px}
+ .album h2{font-size:32px}
+ .album{grid-template-columns:110px 1fr}
+ .experiment{padding:15px}
+}
+@media(max-width:800px){
+ .heading{align-items:flex-start;flex-direction:column;gap:10px}
+ .heading p{max-width:560px}
+ .dark,.query,.experiment{grid-column:span 6}
+ .album{grid-template-columns:minmax(100px,28%) 1fr}
+ .album h2{font-size:clamp(28px,6.2vw,42px)}
+ .panel{flex-direction:row;align-items:center;justify-content:space-between}
+ .panel svg{width:25%}
+ .code pre{font-size:13px}
+ footer{align-items:flex-start;flex-direction:column;gap:12px}
+ .compression dl{grid-template-columns:1fr}
+ header span.tag{display:none}
+}
+@media(max-width:440px){
+ header{height:54px}.identity{font-size:11px;gap:8px}
+ .heading{padding:16px 0}.heading p{font-size:14px}
+ .album{grid-template-columns:84px 1fr;gap:12px}.album h2{font-size:26px}
+ .album p{font-size:12px;margin-top:7px}.stamp{font-size:9px;padding:3px 5px}
+ .dark,.query{padding:14px}.links,.query .links{gap:10px;font-size:12px}
+ .controls{gap:10px}.panel p{font-size:13px}.code pre{font-size:11px;padding:9px}
+ .side{gap:5px}.side .tag{letter-spacing:.03em}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="identity">Remontada <span>×</span> Kaoly .kao</div>
+<span class="tag">Independent football research &nbsp; / &nbsp; Barça</span>
+<a class="tag" href="https://github.com/gabe-maxxing/remontada-analysis">GitHub</a>
+</header>
+<div class="heading">
+<h1>Remontada <em>Lab</em></h1>
+<p><b>Five ways to read a match.</b> Listen to the 2011 final and query its passes. Then explore three simulations, each with fictional positions.</p>
+</div>
+<main>
+<div class="grid">
+<section class="dark" aria-labelledby="music">
+<div class="row"><div class="side"><span class="num">01</span><span class="tag">Sound</span></div><span class="stamp real">Wembley · 2011</span></div>
+<div class="album">
+<svg class="cover" viewBox="0 0 160 160" aria-hidden="true">
+<defs>
+<pattern id="bands" width="50" height="160" patternUnits="userSpaceOnUse"><rect width="25" height="160" fill="#2044ad"/><rect x="25" width="25" height="160" fill="#b41e43"/></pattern>
+<pattern id="grooves" width="2.4" height="2.4" patternTransform="rotate(32)" patternUnits="userSpaceOnUse"><path d="M0 0V2.4" stroke="#f8f1db" stroke-width=".27"/></pattern>
+</defs>
+<rect width="160" height="160" fill="url(#bands)"/>
+<circle cx="92" cy="99" r="73" fill="#0c1932"/>
+<circle cx="92" cy="99" r="69" fill="url(#grooves)"/>
+<g fill="none" stroke="#667695" stroke-width=".5"><circle cx="92" cy="99" r="68"/><circle cx="92" cy="99" r="62"/><circle cx="92" cy="99" r="51"/><circle cx="92" cy="99" r="44"/><circle cx="92" cy="99" r="33"/></g>
+<circle cx="92" cy="99" r="27" fill="#ffca58"/>
+<g fill="none" stroke="#111f39" stroke-width=".8"><path d="M74 86H110V112H74Z M92 86V112M74 92H80V106H74M110 92H104V106H110"/><circle cx="92" cy="99" r="4"/></g>
+<circle cx="92" cy="99" r="2" fill="#111f39"/>
+<text x="9" y="16" fill="#fff5df" font-size="10" font-family="monospace" font-weight="bold" letter-spacing="1">WEMBLEY 28/V/11</text>
+<text x="8" y="149" fill="#fff5df" font-size="33" letter-spacing="-2" font-family="Georgia,serif" font-style="italic">Para Leo</text>
+</svg>
+<div><h2 id="music">Camp Nou<br>Orchestra</h2>
+<p><strong>1,059 notes · 27 voices</strong><br>Both teams. Every completed pass and shot, scored in match order.</p></div>
+</div>
+<audio id="sound" preload="metadata" src="orchestra.opus" controls aria-label="Camp Nou Orchestra"></audio>
+<div id="transport" class="controls" hidden>
+<button id="play" aria-label="Play Camp Nou Orchestra" title="Play or pause"></button>
+<div class="scrub">
+<svg id="wave" viewBox="0 0 560 52" preserveAspectRatio="none" aria-hidden="true">
+<defs><clipPath id="played"><rect id="fill" width="0" height="52"/></clipPath></defs>
+<path id="envelope" stroke="#7b90b1" stroke-width="2.65"/>
+<path id="lit" stroke="#ffca58" stroke-width="2.65" clip-path="url(#played)"/>
+</svg>
+<input type="range" min="0" max="138.816" step=".1" value="0" id="seek" aria-label="Seek through the score">
+</div>
+<div class="duration"><time id="clock">0:00</time><span>2:18</span></div>
+</div>
+<p id="issue" role="status" hidden></p>
+<p class="liner">Listen for four goals, each lifted an octave. The stereo field follows the width of the pitch.</p>
+<div class="links"><a href="orchestra.opus" download>Save audio · Opus</a><a href="orchestra.kns" download>Save score · KNS1</a></div>
+</section>
+<section class="query" aria-labelledby="query">
+<div class="row"><div class="side"><span class="num">02</span><span class="tag">Pass map</span></div><span class="stamp real">StatsBomb events</span></div>
+<h2 id="query">Football Query Language</h2>
+<p>Which of Messi’s 97 completed passes came under pressure? StatsBomb marked 16. His pass to Villa at 19:57 gained the most ground towards goal among them.</p>
+<div class="code">
+<div class="term"><span>pressure.kao</span><button id="copy" aria-label="Copy Kaoly query">Copy</button></div>
+<pre tabindex="0"><code id="snippet"><b>from</b> remontada <b>import</b> football
+
+<b>let</b> game = football.load(<i>"data/events/18236.json"</i>)
+<b>let</b> passes = game.player(<i>"Messi"</i>).passes()
+<b>let</b> under = passes.under_pressure()
+<b>let</b> ranked = under.rank_by(<i>"xt_proxy"</i>)
+<b>show</b>(len(ranked.results()))</code></pre>
+</div>
+<div class="links"><a class="action" href="pressure.svg">See the 16 passes <span aria-hidden="true">→</span></a><a href="https://github.com/gabe-maxxing/remontada-analysis/blob/main/docs/FOOTBALL.md">Setup &amp; Python</a></div>
+</section>
+<a href="twin.html" class="experiment">
+<div class="row"><div class="side"><span class="num">03</span><span class="tag">3D replay</span></div><span class="stamp sim">Simulated</span></div>
+<div class="panel"><div><h2>Pitch Twin</h2><p>Orbit the pitch or follow one marker from its own point of view.</p></div>
+<svg viewBox="0 0 92 76" aria-hidden="true">
+<path d="M4 35L56 12L88 35L36 58Z" fill="#175650"/><g stroke="#d7f1df" stroke-width="1" fill="none"><path d="M8 35L56 14L84 35L36 56Z M32 24L60 46"/><ellipse cx="46" cy="35" rx="8" ry="4"/></g>
+<path d="M4 35V41L36 65L88 41V35L36 58Z" fill="#111f39"/><path d="M36 58V65L88 41V35Z" fill="#2f4464"/>
+<g stroke="#111f39" stroke-width="1.5"><circle cx="32" cy="29" r="4" fill="#ffca58"/><circle cx="49" cy="39" r="4" fill="#ff928f"/><circle cx="59" cy="23" r="4" fill="#8ce1cc"/></g>
+</svg></div>
+<div class="cta">Open replay <strong aria-hidden="true">→</strong></div>
+</a>
+<a href="vision.html#pitch" class="experiment">
+<div class="row"><div class="side"><span class="num">04</span><span class="tag">Ranking</span></div><span class="stamp sim">Simulated</span></div>
+<div class="panel"><div><h2>Messi Vision</h2><p>Inspect a passing lane. Compare a defender’s reach with the ball’s path.</p></div>
+<svg viewBox="0 0 92 76" aria-hidden="true">
+<path d="M10 38L76 9 M10 38L76 65" stroke="#567297" stroke-dasharray="4 3" stroke-width="2" fill="none"/><path d="M10 38H80" stroke="#1748ab" stroke-width="4"/>
+<circle cx="10" cy="38" r="7" fill="#111f39"/>
+<g fill="#80e2ca" stroke="#111f39" stroke-width="2"><circle cx="76" cy="9" r="6"/><circle cx="76" cy="65" r="6"/><circle cx="80" cy="38" r="8" fill="#ffca58"/></g>
+<rect x="43" y="44" width="11" height="11" fill="#b52245" rx="2"/>
+</svg></div>
+<div class="cta">Rank three passes <strong aria-hidden="true">→</strong></div>
+</a>
+<a href="vision.html#controls" class="experiment">
+<div class="row"><div class="side"><span class="num">05</span><span class="tag">Scenarios</span></div><span class="stamp sim">Simulated</span></div>
+<div class="panel"><div><h2>Football Multiverse</h2><p>Try the same play half a second later. See which option takes first place.</p></div>
+<svg viewBox="0 0 92 76" aria-hidden="true">
+<g fill="none" stroke-width="5" stroke-linecap="round"><path d="M11 38H31C54 38 44 12 70 12H80" stroke="#1748ab"/><path d="M31 38C54 38 44 64 70 64H80" stroke="#b52245"/><path d="M31 38H80" stroke="#111f39"/></g>
+<g fill="#ffca58" stroke="#111f39" stroke-width="2"><circle cx="11" cy="38" r="6"/><circle cx="80" cy="12" r="6"/><circle cx="80" cy="38" r="6"/><circle cx="80" cy="64" r="6"/></g>
+</svg></div>
+<div class="cta">Change the timing <strong aria-hidden="true">→</strong></div>
+</a>
+</div>
+<p style="font-size:14px;margin:16px 0 0;padding-left:12px;border-left:3px solid var(--red)"><b>From the fictional demo to Wembley.</b> In the <a href="https://github.com/gabe-maxxing/remontada-analysis/blob/main/docs/SHOTS.md">five-shot study</a>, we used StatsBomb freeze frames from Messi’s actual shots to test 14 hypothetical passes in 28,000 simulations.</p>
+<section class="archive" aria-labelledby="files">
+<div><h2 id="files">Behind the scenes &nbsp;·&nbsp; Archive Map</h2><p>Choose a file in the Para Leo archive. Trace its inputs and see which blocks are shared.</p></div>
+<div class="links"><a href="graph.html">Explore the graph →</a><a href="para-leo.kaog" download>Save .kaog</a></div>
+</section>
+<details>
+<summary>Compression notes &nbsp;·&nbsp; Score, audio and archive</summary>
+<div class="compression">
+<dl>
+<div><dt>KNS1 · score</dt><dd>4,343 bytes</dd></div>
+<div><dt>Opus · listening copy</dt><dd>1,626,375 bytes</dd></div>
+<div><dt>WAV · reference render</dt><dd>39,979,052 bytes</dd></div>
+</dl>
+<p>The score stores note events with time deltas, a name dictionary and DEFLATE. It needs the Kaoly synthesizer. The lossy Opus track plays 138.816 seconds of stereo music rendered at 48 kHz. The 24-bit WAV size is shown for reference. KAOG reuses identical 256 KiB blocks by their SHA-256 digests. The separate Para Leo delivery kit uses 2,891,957 bytes, 69.01% less than the earlier 9,330,539-byte ZIP. This comparison includes changed media encodings and a generated score. The audio route alone uses 1,656 bytes and requires the synthesizer.</p>
+<div class="links" style="margin-top:12px"><a href="audio.kaog" download>Para Leo audio route</a><a href="score.kns" download>Para Leo score</a></div>
+</div>
+</details>
+</main>
+<footer>
+<a href="https://github.com/hudl/open-data"><img src="statsbomb.png" id="logo" alt="StatsBomb Open Data" width="150"></a>
+<p>Match data from <a href="https://github.com/hudl/open-data">StatsBomb Open Data</a> · Wembley, 28 May 2011 · Match 18236. Independent, non-commercial work by Gabriel Van Langenhove. Editing workflow inspired by <a href="https://compound.mov/">Compound</a>.</p>
+<div class="links"><a href="https://github.com/gabe-maxxing/remontada-analysis">Source on GitHub</a></div>
+</footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const logo=el('logo');
+function localLogo(){
+ if(logo.getAttribute('src')==='statsbomb.png')logo.src='../assets/statsbomb.png';
+}
+logo.addEventListener('error',localLogo);
+if(logo.complete&&!logo.naturalWidth)localLogo();
+const sound=el('sound'),seek=el('seek'),play=el('play'),issue=el('issue');
+const peaks=[23,24,22,32,30,25,23,27,26,20,23,23,25,25,24,36,31,27,22,22,23,20,21,23,23,30,22,22,22,21,24,31,27,26,33,23,21,27,21,21,25,25,26,27,23,27,46,21,22,23,31,22,24,23,24,20,48,22,19,21,29,22,23,30,26,23,26,26,36,26,18,28,33,35,28,29,27,25,28,35,29,28,48,29,25,25,25,31,30,26,35,28,29,28,29,27,24,32,27,27,26,26,50,19,31,25,24,27,25,20,26,26,23,26,25,25,26,24,26,25,27,22,24,21,25,25,33,25,24,27,25,24,27,23,28,25,25,20,2,2];
+const path=peaks.map((h,i)=>'M'+(4*i+2)+' '+(26-h/2)+'v'+h).join(' ');
+el('envelope').setAttribute('d',path);
+el('lit').setAttribute('d',path);
+sound.controls=false;el('transport').hidden=false;
+function paint(){
+ const t=sound.currentTime,playing=!sound.paused&&!sound.ended;
+ const clock=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ seek.value=t; seek.setAttribute('aria-valuetext',clock+' of 2:18');
+ el('clock').textContent=clock;
+ el('fill').setAttribute('width',String(Math.min(560,560*t/138.816)));
+ play.classList.toggle('playing',playing);
+ play.setAttribute('aria-label',(playing?'Pause':'Play')+' Camp Nou Orchestra');
+}
+function failure(){
+ issue.textContent='Audio unavailable. Keep orchestra.opus beside this page or save the track and open it in an Opus player.';
+ issue.hidden=false;
+}
+for(const type of ['play','pause','timeupdate','ended','loadedmetadata'])sound.addEventListener(type,paint);
+sound.addEventListener('error',failure);
+if(sound.error)failure();
+play.addEventListener('click',async()=>{
+ if(!sound.paused){sound.pause();return}
+ try{await sound.play();issue.hidden=true}catch{failure()}
+});
+seek.addEventListener('input',()=>{sound.currentTime=Number(seek.value);paint()});
+paint();
+const copy=el('copy');
+copy.addEventListener('click',async()=>{
+ const snippet=el('snippet');
+ try{await navigator.clipboard.writeText(snippet.textContent);copy.textContent='Copied'}
+ catch{
+  const range=document.createRange(),selection=window.getSelection();
+  range.selectNodeContents(snippet);selection.removeAllRanges();selection.addRange(range);
+  copy.textContent='Selected';
+ }
+ setTimeout(()=>{copy.textContent='Copy'},2500);
+});
+</script>
+</body>
+</html>
