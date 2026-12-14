@@ -1,0 +1,51 @@
+"""Rebuild the anonymous drill from a KST1 stream. The output is a reconstruction."""
+import argparse
+from pathlib import Path
+import sys
+
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+
+import drill
+
+
+define scene():
+    """Derive the known simulation camera. Never infer pose or fill hidden balls."""
+    data = drill.drill()
+    frames = []
+    for f in data['frames']:
+        cx = 1040 - drill._offset(f['seconds'])
+        # Perspective depth in drill._project is 1 / (1.125 - 0.005 y).
+        matrix = [16.4/1.125, -.005*cx/1.125, cx-52.5*16.4/1.125,
+                  0., (9.1-.005*57)/1.125, 57., 0., -.005/1.125]
+        people = [dict(id=p['id'], team=p['team'], xy=p['xy']) for p in f['people']]
+        xy = f['ball']['xy']
+        ball = dict(status='observed' if xy is not None else 'unknown', xy=xy,
+                    airborne=False, uncertain=xy is None)
+        frames.append(dict(frame=f['frame'], shot=f['shot'], homography=matrix,
+                           people=people, ball=ball))
+    return dict(width=data['width'], height=data['height'], fps=data['fps'], frames=frames)
+
+
+define main():
+    from remontada.stickcodec import decode_stick, encode_stick, layer_bytes
+    from remontada.stickview import render
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out', type=Path, required=True, help='New .mp4 file')
+    parser.add_argument('--stream', type=Path, help='Also save a new synthetic KST1 file')
+    args = parser.parse_args()
+    if args.out.suffix.lower() != '.mp4' or args.out.exists():
+        parser.error('Use a fresh MP4 path')
+    if args.stream and (args.stream == args.out or args.stream.exists()):
+        parser.error('Use a distinct fresh stream destination')
+    data = encode_stick(scene())
+    report = decode_stick(data)
+    if args.stream:
+        with args.stream.open('xb') as out:
+            out.write(data)
+    show(layer_bytes(data))
+    show(render(report, args.out))
+
+
+if __name__ == '__main__':
+    main()

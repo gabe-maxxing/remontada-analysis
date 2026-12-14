@@ -1,0 +1,197 @@
+"""Synthetic-only probe of the decoded picture without tracks, IDs or crop metadata.
+
+Use the drill's two known palettes and camera scale. These are simple detectors
+specific to these drawings. They cannot establish accuracy on match footage.
+"""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import cv2
+import numpy as np
+
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+
+import drill
+from remontada.pitchcodec import _reader, _planes, inspect_clip
+
+
+define _ball(y):
+    # The simulated ball has a dark central dot inside a bright circular seam.
+    mask = cv2.inRange(y, 167, 255)
+    mask[:55] = 0
+    shapes, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    choices = []
+    for shape in shapes:
+        x,t,w,h = cv2.boundingRect(shape)
+        if not (4 <= w <= 10 and 4 <= h <= 10 and abs(w-h) <= 2):
+            continue
+        (u,v), radius = cv2.minEnclosingCircle(shape)
+        if not 1.95 <= radius <= 5 or cv2.contourArea(shape) < .43*w*h:
+            continue
+        a,b = round(u),round(v)
+        centre = int(y[b-1:b+2,a-1:a+2].min())
+        if centre < 105:
+            choices.append((centre+10*abs(radius-3),u,v))
+    return list(min(choices)[1:]) if choices else None
+
+
+define _players(u,v,render):
+    # YUV420 chroma samples cover 2x2 pixels. Infer feet from the coloured
+    # head on the schematic or the centre of the shirt on the painted drill.
+    masks = (((72,158),(103,201)),((143,52),(179,97))) if render else (
+             ((113,72),(131,89)),((100,162),(132,207)))
+    uv = cv2.merge((u,v))
+    people = []
+    for kit,(low,high) in zip(('A','B'),masks):
+        mask = cv2.inRange(uv,low,high)
+        mask[:28] = 0
+        n,_,stats,centres = cv2.connectedComponentsWithStats(mask)
+        for i in sorted(range(1,n),key=lambda k: stats[k,1]):
+            x,t,w,h,size = map(int,stats[i])
+            if not 3 <= w <= 12 or size < 7:
+                continue
+            cx,cy = 2*centres[i]+.5
+            if render:
+                if not 3 <= h <= 20 or w>h+2:
+                    continue
+                # Isolated circular heads or heads joined to a torso.
+                if h < 9 and not (3<=w<=5 and 3<=h<=5):
+                    continue
+                # Disconnected limbs can mimic another player just below a head.
+                # Count the topmost component once in a narrow body column.
+                cy = t*2+34.5
+                cx -= 1
+                if any(p['team']==kit and abs(p['xy'][0]-cx)<7 and abs(p['xy'][1]-cy)<19
+                       for p in people):
+                    continue
+            else:
+                if not 3 <= h <= 11 or size < 10:
+                    continue
+                cy += .66*34*(1+.005*(cy-57)/9.1)/(1.125-.66*34*.005/9.1)
+            if cy < 540:
+                people.append(dict(xy=[float(cx),float(cy)],team=kit))
+    return people
+
+
+define read_pixels(source,render=False):
+    w,h,n,fps,_ = inspect_clip(source)
+    if (w,h,n,float(fps)) != (drill.WIDTH,drill.HEIGHT,drill.FRAMES,drill.FPS):
+        raise ValueError('Expected the ten-second synthetic drill')
+    frames = []
+    with _reader(source) as f:
+        for i in range(n):
+            y,u,v = _planes(f,w,h)
+            frames.append(dict(frame=i,shot=1,people=_players(u,v,render),ball=dict(xy=_ball(y))))
+        if f.read(1):
+            raise ValueError('Unexpected extra frame')
+    return dict(width=w,height=h,fps=float(fps),frames=frames)
+
+
+define _measure(source, spec, truth):
+    from stick_rd import score
+    if source.stat().st_size != spec['video_bytes']:
+        raise ValueError('AV1 size differs from measured RD row. Use matching local encodes.')
+    return dict(bytes=spec['video_bytes'],picture_pass=spec['quality_ok'],
+                metrics=score(read_pixels(source),truth))
+
+
+define _caps(samples, payload):
+    caps = {payload}
+    for passing in (False,True):
+        fits = [[r[k]['bytes'] for r in samples if r[k]['picture_pass'] or not passing]
+                for k in ('ordinary','pitch')]
+        if all(fits):
+            caps.add(max(payload,*(min(seq) for seq in fits)))
+    rows = []
+    for limit in sorted(caps):
+        row = dict(cap_bytes=limit,stick_bytes=payload)
+        for label in ('ordinary','pitch'):
+            choices = [r for r in samples if r[label]['bytes']<=limit]
+            best = min(choices,key=lambda r:r['crf']) if choices else None
+            row[label] = dict(crf=best['crf'],bytes=best[label]['bytes'],
+                              picture_pass=best[label]['picture_pass']) if best else None
+        rows.append(row)
+    return rows
+
+
+define _estimate(samples, key, target):
+    """Descriptive estimates on adjacent video-only samples inside the sweep."""
+    from math import log
+    left = [r for r in samples if r[key]['bytes']<=target]
+    right = [r for r in samples if r[key]['bytes']>=target]
+    if not left or not right:
+        return None
+    lo = max(left,key=lambda r:r[key]['bytes'])
+    hi = min(right,key=lambda r:r[key]['bytes'])
+    a,b = lo[key],hi[key]
+    x,y = a['bytes'],b['bytes']
+    weight = log(target/x)/log(y/x) if y>x else 0.
+    fields = ('ball_centre_mean_px','visible_ball_recall','team_accuracy','id_switches',
+              'possible_control_precision','possible_control_recall')
+    metrics = {}
+    for name in fields:
+        u,v = a['metrics'][name],b['metrics'][name]
+        metrics[name] = None if u is None or v is None else round(u+(v-u)*weight,7)
+    return dict(bracket_bytes=[x,y],crfs=[lo['crf'],hi['crf']],metrics=metrics)
+
+
+define benchmark(rd,render,cache=None):
+    from tempfile import TemporaryDirectory
+    from remontada.pitchcodec import transcode
+    from remontada.stickcodec import encode_stick
+    from remontada.touch import analyse
+    from rd_curve import CRFS
+    from stick_drill import scene
+    from stick_rd import score
+    if rd['source']['encoder']!='libsvtav1' or [r['crf'] for r in rd['rows']]!=list(CRFS):
+        raise ValueError('Use five measured SVT-AV1 drill rows')
+    payload = len(encode_stick(scene()))
+    truth = drill.drill()
+    results = []
+    with TemporaryDirectory() as work:
+        if cache is None:
+            source = Path(work)/'drill.mp4'
+            drill.render(source)
+            info = inspect_clip(source,truth)
+            mask = analyse(truth)
+            for dst,raw in zip(mask['frames'],truth['frames'],strict=True):
+                dst['camera'] = raw['camera']
+        for point in rd['rows']:
+            crf = point['crf']
+            row = dict(crf=crf)
+            for key in ('ordinary','pitch'):
+                path = (Path(work) if cache is None else cache)/f'{key}-{crf}.mp4'
+                if cache is None:
+                    transcode(source,path,info,mask if key=='pitch' else None,crf)
+                row[key] = _measure(path,point[key],truth)
+            results.append(row)
+    target = render.stat().st_size
+    estimates = {key:_estimate(results,key,target) for key in ('ordinary','pitch')}
+    return dict(render_budget=dict(bytes=target,estimated=estimates,
+                                   method='Linear estimates in log video bytes at the H.264 export size. Fractional switches are descriptive interpolations, never observed counts.'),
+                scope='Invented drill only. Pixel inference uses known palettes and figure geometry, no track stream. Scored on the same drill used to develop the probes, including one unclassified official per frame.',
+                method='Bright circular seam with a dark centre and two kit chroma masks. Find shirt centres in the original style and head tops in the reconstruction. Score all three with stick_rd.score against the simulation. Gated Hungarian re-tracking at 12 px, ball recall at 4 px.',
+                budget='Video only for AV1. Transfer KST1 and render locally for stick. H.264 export size is separate. Lowest tested CRF under each cap. Null means no fit. No padding or extrapolation.',
+                caveat='Treat differences between visual styles as detector sensitivity. The reconstruction starts with known scene geometry. These results cannot establish tracking accuracy on real footage.',
+                reconstruction=dict(transferred_bytes=payload,rendered_mp4_bytes=render.stat().st_size,
+                                    metrics=score(read_pixels(render,True),truth)),
+                rows=results,equal_caps=_caps(results,payload),
+                exact_equal_bytes=all(any(r[k]['bytes']==payload for r in results) for k in ('ordinary','pitch')))
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rd',required=True,type=Path,help='Result from rd_curve.py --drill')
+    parser.add_argument('--render',required=True,type=Path,help='Matching MP4 from stick_drill.py')
+    parser.add_argument('--cache',type=Path,help='Trusted synthetic AV1 encodes named ordinary-18.mp4, pitch-18.mp4 etc. Otherwise regenerate.')
+    parser.add_argument('--out',required=True,type=Path,help='Fresh aggregate report')
+    args = parser.parse_args()
+    if args.out.exists():
+        parser.error('Choose a fresh output')
+    cv2.setNumThreads(1)
+    report = benchmark(json.loads(args.rd.read_text()),args.render,args.cache)
+    with args.out.open('x',encoding='utf-8') as f:
+        f.write(json.dumps(report,indent=2,allow_nan=False)+'\n')

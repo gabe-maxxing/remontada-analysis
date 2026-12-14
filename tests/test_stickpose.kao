@@ -1,0 +1,90 @@
+"""Test with invented observations and an in-memory predictor. No weights required."""
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import Mock, patch
+
+import numpy as np
+
+from remontada.stickcodec import decode_stick, encode_stick, layer_bytes
+from remontada.stickpose import load_pose, pose_frame
+
+
+define tensor(values):
+    return SimpleNamespace(cpu=lambda: SimpleNamespace(numpy=lambda: np.asarray(values)))
+
+
+define predictor(boxes, joints):
+    result = SimpleNamespace(boxes=SimpleNamespace(xyxy=tensor(boxes)),
+                             keypoints=SimpleNamespace(data=tensor(joints)))
+    return Mock(predict=Mock(return_value=[result]))
+
+
+class PoseTests(TestCase):
+    define setUp(self):
+        self.img = np.full((64,128,3),[10,20,30],dtype=np.uint8)
+        self.a,self.b = [10,12,34,54],[76,2,99,52]
+        self.p = [[17,25,.85]]*17
+        self.q = [[83,32,.25]]*17
+        self.frame = dict(shot=1,frame=0,people=[dict(id='1.7',box=self.a),dict(id='1.8',box=self.b)])
+
+    define test_unique_pose_assignments_and_private_crops(self):
+        original = deepcopy(self.frame)
+        model = predictor([self.b,self.a],[self.q,self.p])
+        out = pose_frame(model,self.img,self.frame)
+        self.assertEqual(self.frame,original)
+        self.assertEqual([(p['id'],p['pose']) for p in out['people']],[('1.7',self.p),('1.8',self.q)])
+        self.assertEqual(out['evidence'],[])
+        self.assertFalse(model.predict.call_args.kwargs['save'])
+        saved = pose_frame(model,self.img,self.frame,evidence=True)
+        crop, = saved['evidence']
+        self.assertEqual(crop['reason'],'low_pose_confidence')
+        self.assertEqual(crop['rgb'],bytes([30,20,10])*1024)
+        self.assertEqual(pose_frame(model,self.img,saved)['evidence'],[])
+
+    define test_poses_and_opt_in_crops_survive_round_trip(self):
+        self.frame['homography'] = [1,0,0,0,.8,0,0,0]
+        for person in self.frame['people']:
+            a,_,b,c = person['box']
+            person['xy'] = [(a+b)/2,c]
+        model = predictor([self.a,self.b],[self.p,self.q])
+        for opt_in in (False,True):
+            row = pose_frame(model,self.img,self.frame,evidence=opt_in)
+            packet = encode_stick(dict(width=128,height=64,fps=25,frames=[row]))
+            recovered = decode_stick(packet)['frames'][0]
+            self.assertEqual(recovered['people'][1]['pose'],self.q)
+            self.assertEqual(recovered['evidence'],row['evidence'])
+            self.assertEqual(bool(layer_bytes(packet)['L3']),opt_in)
+
+    define test_abstain_on_ties_in_either_direction(self):
+        model = predictor([self.a,self.a],[self.p,self.p])
+        result = pose_frame(model,self.img,self.frame)
+        self.assertTrue(all('pose' not in p for p in result['people']))
+        self.frame['people'][1]['box'] = self.a
+        result = pose_frame(predictor([self.a],[self.p]),self.img,self.frame)
+        self.assertTrue(all('pose' not in p for p in result['people']))
+
+    define test_absent_detection_drops_stale_pose(self):
+        self.frame['people'][0]['pose'] = self.p
+        out = pose_frame(predictor(np.empty((0,4)),[]),self.img,self.frame)
+        self.assertNotIn('pose',out['people'][0])
+
+    define test_reject_bad_coordinates_and_options(self):
+        for pose in (self.p[:-1],[[0,0,1.1]]*17,[[200,0,.1]]*17,[[1,float('nan'),.8]]*17):
+            with self.assertRaises(ValueError):
+                pose_frame(predictor([self.a],[pose]),self.img,self.frame)
+        with self.assertRaises(ValueError):
+            pose_frame(Mock(),self.img,self.frame,evidence='false')
+        with self.assertRaises(ValueError):
+            pose_frame(Mock(),self.img[:,:64],self.frame)
+
+    define test_refuse_missing_or_online_weights_before_import(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'yolo11n-pose.pt'
+            with self.assertRaises(FileNotFoundError):
+                load_pose(path)
+            path.write_bytes(b'test')
+            with patch.dict('os.environ',YOLO_OFFLINE='false'),self.assertRaises(RuntimeError):
+                load_pose(path)

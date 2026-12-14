@@ -1,0 +1,105 @@
+"""Exercise synthetic task scoring without reading video, labels or real tracks."""
+from copy import deepcopy
+import json
+from unittest import TestCase
+
+import drill
+from remontada.routes import encode_tracks
+from remontada.touch import analyse
+from stick_rd import benchmark, budgets, score, CRFS
+
+
+define fixture():
+    truth = drill.drill()
+    n = len(encode_tracks(analyse(truth)))
+    sizes = []
+    for crf in CRFS:
+        row = dict(crf=crf)
+        for name,factor in (('ordinary',1000),('pitch',800)):
+            video = (60-crf)*factor
+            row[name] = dict(video_bytes=video,candidate_with_overhead_bytes=video+n+60,
+                             quality_ok=crf<=30)
+        sizes.append(row)
+    return dict(source=dict(width=960,height=540,fps=25,frames=250,encoder='libsvtav1',
+                            track_bytes=n,envelope_bytes=60),rows=sizes)
+
+
+class StickRateTests(TestCase):
+    define test_reference_schedule_and_decoded_layer_totals(self):
+        result = benchmark(fixture())
+        self.assertEqual(sum(result['layer_bytes'].values()),result['bytes'])
+        self.assertEqual(result['layer_bytes']['L3'],0)
+        self.assertEqual(result['seconds'],10)
+        self.assertEqual(result['bytes']/10,result['bytes_per_second'])
+        for metrics in result['tasks'].values():
+            self.assertEqual(metrics['visible_ball_frames'],242)
+            self.assertEqual(metrics['ball_within_radius'],242)
+            self.assertLess(metrics['ball_centre_max_px'],.18)
+            self.assertEqual(metrics['team_known'],5228)
+            self.assertEqual(metrics['team_accuracy'],1)
+            self.assertEqual(metrics['control_visible_truth'],165)
+            self.assertEqual(metrics['control_correct'],165)
+            self.assertGreater(metrics['control_claims'],165)
+            self.assertEqual(metrics['after_gap_switches'],1)
+            self.assertEqual(metrics['id_switches'],1)
+        self.assertNotIn('"xy"',json.dumps(result,allow_nan=False))
+
+    define test_ignore_id_and_decisions(self):
+        truth = drill.drill()
+        pred = deepcopy(truth)
+        for f in pred['frames']:
+            f['owner'] = 'injected'
+            f['people'].reverse()
+            for p in f['people']:
+                p['id'] = 'same'
+        self.assertEqual(score(pred,truth),score(truth,truth))
+
+    define test_missing_unknown_and_wrong_predictions(self):
+        truth = drill.drill()
+        pred = deepcopy(truth)
+        frames = pred['frames']
+        frames[0]['ball'] = dict(xy=None)
+        frames[1]['ball']['xy'][0] += 5
+        frames[2]['ball']['uncertain'] = True
+        frames[155]['ball'] = dict(xy=[10,20])
+        frames[1]['people'][0]['team'] = None
+        result = score(pred,truth)
+        self.assertEqual(result['ball_within_radius'],239)
+        self.assertEqual(result['ball_found'],240)
+        self.assertEqual(result['hidden_ball_claims'],1)
+        self.assertEqual(result['team_correct'],result['team_known']-1)
+        self.assertEqual(result['team_accuracy_when_assigned'],1)
+        frames[0]['frame'] = 7
+        with self.assertRaises(ValueError):
+            score(pred,truth)
+
+    define test_empty_predictions_cannot_report_perfect_precision(self):
+        truth = drill.drill()
+        pred = deepcopy(truth)
+        for f in pred['frames']:
+            f.update(people=[],ball=dict(xy=None))
+        result = score(pred,truth)
+        self.assertEqual(result['people_matched'],0)
+        self.assertEqual(result['team_accuracy'],0)
+        self.assertEqual(result['visible_ball_recall'],0)
+        self.assertIsNone(result['ball_centre_mean_px'])
+        self.assertIsNone(result['possible_control_precision'])
+
+    define test_measured_caps_and_reject_mismatched_source(self):
+        data = fixture()
+        n = data['source']['track_bytes']
+        result = budgets(data,drill.drill(),n,4000)
+        self.assertFalse(result['exact_equal_bytes'])
+        lo,mid,hi = result['equal_caps']
+        self.assertIsNone(lo['ordinary'])
+        self.assertIsNone(lo['pitch'])
+        for arm in ('ordinary','pitch'):
+            self.assertLessEqual(mid[arm]['bytes'],mid['cap_bytes'])
+            self.assertFalse(mid[arm]['picture_pass'])
+            self.assertTrue(hi[arm]['picture_pass'])
+        data['rows'][0]['pitch']['video_bytes'] += 1
+        with self.assertRaises(ValueError):
+            budgets(data,drill.drill(),n,4000)
+        data['source']['frames'] = 75
+        with self.assertRaises(ValueError):
+            budgets(data,drill.drill(),n,4000)

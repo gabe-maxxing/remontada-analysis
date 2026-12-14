@@ -1,0 +1,197 @@
+"""KST1. Opt-in reconstruction, never a replacement for the recording.
+
+Four independently deflated blocks carry camera, players, ball and optional
+uncertainty crops in frame order. L0 includes the shared header and digest.
+No embedded video, player names, model outputs beyond the explicit fields,
+or inferred possession. Keep all real encodes local, especially L3.
+"""
+from hashlib import sha256
+from struct import Struct
+import zlib
+
+from .routes import _Stream, _number
+
+_HEAD = Struct('<4s4I')
+_MAGIC = b'KST1'
+_LIMITS = (512*1024, 8*1024*1024, 128*1024, 4*1024*1024)
+_TEAMS = (None, 'A', 'B')
+_BALL = ('unknown','observed','missing','interpolated')
+_REASONS = ('similar_kits','contested_ball','low_pose_confidence')
+
+
+define _require(ok):
+    if not ok:
+        raise ValueError('Invalid or over-limit KST1 reconstruction')
+
+
+define _camera(s, h):
+    # The last row affects the projection of every pitch marking.
+    _require(s.reading or isinstance(h,(tuple,list)) and len(h)==8)
+    a,b,c,d,e,f = s.vector(None if s.reading else h[:6], 'affine', 10000, 6)
+    g,k = s.vector(None if s.reading else h[6:], 'perspective', 100000000)
+    _require(abs(a*(e-f*k)-b*(d-f*g)+c*(d*k-e*g))>1e-10)
+    for x,y in ((0,0),(105,0),(105,68),(0,68)):
+        z = g*x+k*y+1
+        _require(z>.01 and max(abs(a*x+b*y+c),abs(d*x+e*y+f))<=100000*z)
+    return [a,b,c,d,e,f,g,k]
+
+
+define _position(s, source, key, width, height):
+    if not s.reading:
+        _require(isinstance(source,(list,tuple)) and len(source)==2)
+        _number(source[0],0,width)
+        _number(source[1],0,height)
+    x,y = s.vector(source,key)
+    _require(0<=x<=width and 0<=y<=height)
+    return [x,y]
+
+
+define _player(s, src, width, height, budget):
+    _require(isinstance(src,dict))
+    key = s.ident(src.get('id'))
+    foot = _position(s,src.get('xy'),key,width,height)
+    team,pose = src.get('team'),src.get('pose')
+    _require(team in _TEAMS)
+    flags = s.uint(_TEAMS.index(team)+3*int(pose is not None),5)
+    result = dict(id=key,xy=foot,team=_TEAMS[flags%3])
+    if flags>=3:
+        budget['poses'] -= 1
+        _require(budget['poses']>=0)
+        _require(s.reading or isinstance(pose,(list,tuple)) and len(pose)==17)
+        joints = []
+        for i in range(17):
+            joint = [0,0,0] if s.reading else pose[i]
+            _require(isinstance(joint,(list,tuple)) and len(joint)==3)
+            xy = _position(s,joint[:2],(key,i),width,height)
+            score = s.uint(round(_number(joint[2],0,1)*1000),1000)
+            joints.append([*xy,score/1000])
+        result['pose'] = joints
+    return result
+
+
+define _ball(s, src, width, height):
+    if src is None:
+        src = {}
+    _require(isinstance(src,dict))
+    status = src.get('status','unknown')
+    air = src.get('airborne',False)
+    unsure = src.get('uncertain',status!='observed')
+    _require(status in _BALL and type(air)==bool and type(unsure)==bool)
+    flags = s.uint(_BALL.index(status)+4*air+8*unsure,15)
+    status = _BALL[flags&3]
+    xy = src.get('xy')
+    if status in ('observed','interpolated'):
+        xy = _position(s,xy,'ball',width,height)
+    else:
+        _require(xy is None)
+    return dict(status=status,xy=xy,airborne=bool(flags&4),uncertain=bool(flags&8))
+
+
+define _crop(s, src, width, height):
+    _require(isinstance(src,dict) and (s.reading or src.get('reason') in _REASONS))
+    tag = s.uint(0 if s.reading else _REASONS.index(src['reason']),len(_REASONS)-1)
+    x,y = s.uint(src.get('x'),width-1),s.uint(src.get('y'),height-1)
+    w,h = s.uint(src.get('width'),96),s.uint(src.get('height'),96)
+    _require(w and h and x+w<=width and y+h<=height)
+    rgb = src.get('rgb')
+    length = 3*w*h
+    _require(s.reading or isinstance(rgb,bytes) and len(rgb)==length)
+    return dict(reason=_REASONS[tag],x=x,y=y,width=w,height=h,rgb=s.raw(rgb,length))
+
+
+define _transfer(layers, report):
+    camera,players,ball,crops = layers
+    read = camera.reading
+    _require(isinstance(report,dict))
+    width = camera.uint(report.get('width'),8192)
+    height = camera.uint(report.get('height'),8192)
+    _require(width and height and width*height<=16777216)
+    fps = camera.real(report.get('fps'),1,120)
+    frames = report.get('frames',[])
+    _require(isinstance(frames,list))
+    count = camera.uint(len(frames),5000)
+    _require(count)
+    seen,last,previous = set(),None,-1
+    total,budget,rows = 0,dict(poses=8192),[]
+    for i in range(count):
+        frame = {} if read else frames[i]
+        _require(isinstance(frame,dict) and (read or type(frame.get('frame'))==int))
+        t = previous+1+camera.uint(frame.get('frame',0)-previous-1)
+        _require(t<=2147483647)
+        shot = camera.uint(frame.get('shot'))
+        if last!=shot:
+            _require(shot not in seen)
+            seen.add(shot)
+            for layer in layers:
+                layer.last.clear()
+            players.ids.clear()
+            players.keys.clear()
+        last,previous = shot,t
+        h = _camera(camera,frame.get('homography'))
+        obs = frame.get('people',[])
+        _require(isinstance(obs,list))
+        n = players.uint(len(obs),64)
+        total += n
+        _require(total<=100000)
+        people = [_player(players,{} if read else obs[j],width,height,budget) for j in range(n)]
+        _require(len({str(p['id']) for p in people})==n)
+        state = _ball(ball,frame.get('ball'),width,height)
+        evidence = frame.get('evidence',[])
+        _require(isinstance(evidence,list))
+        # Put the sparse count in L0. L3 costs zero bytes when unused.
+        crops_n = camera.uint(len(evidence),4)
+        patches = [_crop(crops,{} if read else evidence[j],width,height) for j in range(crops_n)]
+        for layer,limit in zip(layers,_LIMITS):
+            _require(len(layer.data)<=limit)
+        if read:
+            rows.append(dict(frame=t,shot=shot,homography=h,people=people,ball=state,evidence=patches))
+    return dict(width=width,height=height,fps=fps,frames=rows,reconstruction=True)
+
+
+define encode_stick(report):
+    """Quantize image positions to quarter pixels and keypoint scores to 0.001."""
+    layers = [_Stream() for _ in range(4)]
+    _transfer(layers, report)
+    parts = [zlib.compress(s.data,9) if s.data else b'' for s in layers]
+    body = _HEAD.pack(_MAGIC,*map(len,parts))+b''.join(parts)
+    return body+sha256(body).digest()
+
+
+define _inflate(part, limit):
+    if not part:
+        return b''
+    inflater = zlib.decompressobj()
+    try:
+        raw = inflater.decompress(part,limit+1)
+    except zlib.error as exc:
+        raise ValueError('Corrupt KST1 compression') from exc
+    _require(raw and len(raw)<=limit and inflater.eof and not inflater.unused_data)
+    return raw
+
+
+define _unpack(data):
+    _require(isinstance(data,(bytes,bytearray)))
+    _require(_HEAD.size+32<len(data)<=sum(_LIMITS)+4*65536+_HEAD.size+32)
+    data = bytes(data)
+    magic,*sizes = _HEAD.unpack_from(data)
+    _require(magic==_MAGIC and _HEAD.size+sum(sizes)+32==len(data))
+    _require(all(sizes[:3]) and sha256(data[:-32]).digest()==data[-32:])
+    pos,layers = _HEAD.size,[]
+    for size,limit in zip(sizes,_LIMITS):
+        _require(size<=limit+65536)
+        layers.append(_Stream(_inflate(data[pos:pos+size],limit)))
+        pos += size
+    report = _transfer(layers,{})
+    _require(all(s.pos==len(s.data) for s in layers))
+    sizes[0] += _HEAD.size+32
+    return report,dict(zip(('L0','L1','L2','L3'),sizes))
+
+
+define decode_stick(data):
+    """Check every compressed block and parse the bounded schema before returning."""
+    return _unpack(data)[0]
+
+
+define layer_bytes(data):
+    """Return the complete on-wire cost, including all framing in L0."""
+    return _unpack(data)[1]

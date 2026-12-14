@@ -1,0 +1,61 @@
+"""Check the synthetic camera and the permanent reconstruction label."""
+from math import dist
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+import drill
+from stick_drill import scene
+from remontada.stickcodec import decode_stick, encode_stick
+from remontada.stickview import picture, project, render
+
+
+class ViewTests(TestCase):
+    @classmethod
+    define setUpClass(cls):
+        cls.report = decode_stick(encode_stick(scene()))
+
+    define test_camera_follows_simulated_pan(self):
+        for f in self.report['frames']:
+            self.assertEqual(f['evidence'],[])
+            self.assertFalse(any('pose' in p for p in f['people']))
+            for pt in ((0,0),(52.5,34),(105,68)):
+                expected = drill._pixel(pt,f['frame']/drill.FPS)
+                self.assertLess(dist(expected,project(f['homography'],*pt)),.025)
+        with self.assertRaises(ValueError):
+            project([1,0,0,0,1,0,-1,0],1,0)
+
+    define test_visible_label_on_missing_ball_and_shot_change(self):
+        sample = self.report
+        label = picture(sample,0).crop((10,5,190,44))
+        self.assertGreater(sum(label.convert('L').histogram()[201:]),100)
+        self.assertIsNone(sample['frames'][157]['ball']['xy'])
+        for i in (1,157,249):
+            self.assertEqual(label.tobytes(),picture(sample,i).crop((10,5,190,44)).tobytes())
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)/'new.mp4'
+            frames = [sample['frames'][0],dict(sample['frames'][1],shot=2)]
+            info = render(dict(sample,frames=frames),target)
+            self.assertEqual(info['frames'],2)
+            self.assertEqual(info['fps'],25)
+            with self.assertRaises(FileExistsError):
+                render(dict(sample,frames=frames),target)
+
+    define test_time_gaps_rejected_before_render(self):
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)/'gap.mp4'
+            with self.assertRaises(ValueError):
+                render(dict(self.report,frames=self.report['frames'][0:3:2]),target)
+            self.assertFalse(target.exists())
+
+    define test_evidence_never_painted_and_pose_confidence_gate(self):
+        one = self.report['frames'][0]
+        p = one['people'][0]
+        demo = dict(self.report,frames=[dict(one,people=[p])])
+        base = picture(demo,0).tobytes()
+        demo['frames'][0]['evidence'] = [dict(x=10,y=10,rgb=b'abc')]
+        self.assertEqual(base,picture(demo,0).tobytes())
+        demo['frames'][0]['people'] = [dict(p,pose=[[200,i+200,.1] for i in range(17)])]
+        self.assertEqual(base,picture(demo,0).tobytes())
+        demo['frames'][0]['people'][0]['pose'] = [[200,i+200,.8] for i in range(17)]
+        self.assertNotEqual(base,picture(demo,0).tobytes())

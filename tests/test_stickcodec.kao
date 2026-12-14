@@ -1,0 +1,123 @@
+"""KST1 synthetic round trips and malformed streams with valid digests."""
+from copy import deepcopy
+from hashlib import sha256
+from unittest import TestCase
+import zlib
+
+from remontada import stickcodec as codec
+
+
+define scene():
+    rows = []
+    for t in (1,2,4):
+        p = dict(id='7',team='B' if t==4 else 'A',xy=[t+12.124,38.126],box=[0,0,5,5])
+        rows.append(dict(frame=t,shot=int(t==4),homography=[1,0,t,0,1,0,0,-.00012456],
+                         people=[p],owner='7',ball=dict(status='observed',xy=[22.125,40.12],
+                                                        airborne=t==1,uncertain=t==2)))
+    return dict(width=128,height=72,fps=25,frames=rows)
+
+
+define replace_block(blob, index, transform):
+    head = codec._HEAD
+    magic,*sizes = head.unpack_from(blob)
+    pos,parts = head.size,[]
+    for n in sizes:
+        parts.append(blob[pos:pos+n])
+        pos += n
+    parts[index] = transform(parts[index])
+    body = head.pack(magic,*map(len,parts))+b''.join(parts)
+    return body+sha256(body).digest()
+
+
+class StickCodecTests(TestCase):
+    define test_cuts_uncertainty_and_no_leaked_decisions(self):
+        data = scene()
+        data['frames'][-1]['ball'] = None
+        before = deepcopy(data)
+        blob = codec.encode_stick(data)
+        result = codec.decode_stick(blob)
+        self.assertTrue(result['reconstruction'])
+        self.assertEqual(codec.encode_stick(result),blob)
+        self.assertEqual(data,before)
+        sizes = codec.layer_bytes(blob)
+        self.assertEqual(sum(sizes.values()),len(blob))
+        self.assertEqual(sizes['L3'],0)
+        first,second,last = result['frames']
+        self.assertEqual(first['people'],[dict(id='7',team='A',xy=[13.,38.25])])
+        self.assertNotIn('owner',first)
+        self.assertTrue(first['ball']['airborne'])
+        self.assertTrue(second['ball']['uncertain'])
+        self.assertEqual(last['people'][0]['team'],'B')
+        self.assertIsNone(last['ball']['xy'])
+        self.assertTrue(last['ball']['uncertain'])
+        self.assertEqual([f['frame'] for f in result['frames']],[1,2,4])
+        for old,new in zip(data['frames'],result['frames'],strict=True):
+            self.assertEqual(old['homography'],new['homography'])
+            if old['ball']:
+                for x,y in zip(old['ball']['xy'],new['ball']['xy'],strict=True):
+                    self.assertLessEqual(abs(x-y),.125)
+
+    define test_optional_pose_and_crop(self):
+        data = scene()
+        a,b,c = data['frames']
+        for f in (a,b):
+            f['people'][0]['pose'] = [[x+f['frame'],20.56,.25733] for x in range(17)]
+        a['evidence'] = [dict(x=4,y=4,width=2,height=2,rgb=bytes(range(12)),reason='low_pose_confidence')]
+        b['people'].append(dict(id=8,xy=[128,72]))
+        blob = codec.encode_stick(data)
+        sizes = codec.layer_bytes(blob)
+        self.assertEqual(sum(sizes.values()),len(blob))
+        self.assertGreater(sizes['L3'],0)
+        result = codec.decode_stick(blob)
+        self.assertEqual(codec.encode_stick(result),blob)
+        f,g,h = result['frames']
+        self.assertEqual(f['evidence'],a['evidence'])
+        self.assertEqual(g['people'][0]['pose'][16],[18,20.5,.257])
+        self.assertEqual(g['people'][1],dict(id=8,xy=[128,72],team=None))
+        self.assertNotIn('pose',h['people'][0])
+
+    define test_untrusted_input(self):
+        bad = (dict(people=[dict(id=1,xy=[1,1]),dict(id='1',xy=[2,2])]),
+               dict(people=[dict(id=1,xy=[1,1],pose=[[1,2,.3]]*16)]),
+               dict(people=[dict(id=1,xy=[1,1],pose=[[1,2,1.1]]*17)]),
+               dict(people=[dict(id=1,xy=[-0.001,1])]),
+               dict(people=[dict(id=1,xy=[1,1],team='C')]),
+               dict(ball=dict(status='missing',xy=[3,4])),
+               dict(ball=dict(status='observed',xy=None)),
+               dict(ball=dict(status='observed',xy=[1,1],uncertain='yes')),
+               dict(homography=[0]*8),dict(homography=[1,0,0,0,1,0,-.01,0]),
+               dict(homography=[float('nan')]*8),dict(frame=1),dict(shot=8))
+        for change in bad:
+            source = scene()
+            if change.get('shot'):
+                source['frames'][2]['shot'] = 0
+            source['frames'][1].update(change)
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                codec.encode_stick(source)
+        for change in (dict(reason='highlight'),dict(x=127),dict(width=97),dict(rgb=b'bad')):
+            source = scene()
+            crop = dict(x=0,y=0,width=2,height=2,rgb=bytes(12),reason='similar_kits')
+            source['frames'][0]['evidence'] = [dict(crop,**change)]
+            with self.assertRaises(ValueError):
+                codec.encode_stick(source)
+
+    define test_corrupt_envelope(self):
+        blob = codec.encode_stick(scene())
+        for broken in (None,b'',b'KRT1'+blob[4:],blob[:-1],blob+b'!',blob[:28]+bytes(32)+blob[60:]):
+            for read in (codec.decode_stick,codec.layer_bytes):
+                with self.assertRaises(ValueError):
+                    read(broken)
+
+    define test_valid_digest_invalid_internals(self):
+        blob = codec.encode_stick(scene())
+        cases = [(0,lambda b:zlib.compress(bytes(codec._LIMITS[0]+1))),
+                 (0,lambda b:zlib.compress(bytes([1,1])+bytes(8))),
+                 (1,lambda b:zlib.compress(b'\x81\x00'+zlib.decompress(b)[1:])),
+                 (1,lambda b:zlib.compress(b'\x41')),
+                 (1,lambda b:zlib.compress(zlib.decompress(b)+b'!')),
+                 (2,lambda b:zlib.compress(b'\x10')),
+                 (2,lambda b:b[:-1]),(2,lambda b:b+b), (2,lambda b:b'!'),
+                 (3,lambda b:zlib.compress(b'!'))]
+        for index,fn in cases:
+            with self.subTest(block=index),self.assertRaises(ValueError):
+                codec.decode_stick(replace_block(blob,index,fn))

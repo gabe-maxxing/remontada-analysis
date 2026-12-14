@@ -1,0 +1,44 @@
+"""Synthetic pixel probes, packet caps and interpolation boundaries."""
+from unittest import TestCase
+
+import cv2
+import numpy as np
+
+from stick_pixels import _ball, _caps, _estimate, _players
+
+
+define trial(crf,size,value):
+    metrics = dict(ball_centre_mean_px=value,visible_ball_recall=1,team_accuracy=1,
+                   id_switches=value,possible_control_precision=None,possible_control_recall=0)
+    item = dict(bytes=size,picture_pass=crf<35,metrics=metrics)
+    return dict(crf=crf,ordinary=item,pitch=dict(item,bytes=size-1))
+
+
+class PixelTests(TestCase):
+    define test_ball_rejects_solid_white_and_ignores_header(self):
+        y = np.zeros((120,120),np.uint8)
+        cv2.circle(y,(40,90),4,212,-1)
+        cv2.circle(y,(20,20),4,212,-1)
+        cv2.circle(y,(20,20),1,0,-1)
+        self.assertIsNone(_ball(y))
+        cv2.circle(y,(40,90),1,25,-1)
+        self.assertEqual(_ball(y),[40,90])
+
+    define test_coloured_components(self):
+        u = np.full((100,100),114,np.uint8)
+        v = np.full_like(u,98)
+        self.assertEqual(_players(u,v,False),[])
+        u[60:65,30:35],v[60:65,30:35] = 121,82
+        u[66:72,33:38],v[66:72,33:38] = 113,186
+        self.assertEqual([p['team'] for p in _players(u,v,False)],['A','B'])
+
+    define test_budgets_and_log_interpolation(self):
+        rows = [trial(24,400,3),trial(42,100,0)]
+        self.assertEqual([r['cap_bytes'] for r in _caps(rows,8)],[8,100,400])
+        self.assertIsNone(_caps(rows,8)[0]['pitch'])
+        self.assertIsNone(_estimate(rows,'ordinary',99))
+        self.assertIsNone(_estimate(rows,'ordinary',401))
+        self.assertEqual(_estimate(rows,'ordinary',100)['metrics']['id_switches'],0)
+        middle = _estimate(rows,'ordinary',200)['metrics']
+        self.assertEqual(middle['id_switches'],1.5)
+        self.assertIsNone(middle['possible_control_precision'])

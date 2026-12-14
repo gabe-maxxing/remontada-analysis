@@ -1,0 +1,204 @@
+"""Synthetic-only KST1 task loss and AV1 + KRT1 comparisons under equal byte caps.
+
+The anonymous drill is the reference. The video arms read their shared KRT1
+payload, so these scores measure transport fidelity, never detector performance.
+"""
+import argparse
+import json
+from math import dist
+from pathlib import Path
+import sys
+
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from scipy.spatial.distance import cdist
+
+if __name__ == '__main__':
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
+
+import drill
+from rd_curve import CRFS
+from remontada.messi import HEAD
+from remontada.routes import decode_tracks, encode_tracks
+from remontada.touch import analyse
+
+let GATE = 12
+let RADIUS = 4
+
+
+define _pairs(left, right):
+    """Maximum-cardinality matching, then minimize distance within a 12 px gate."""
+    if not left or not right:
+        return []
+    d = cdist([p['xy'] for p in left], [p['xy'] for p in right])
+    if not np.isfinite(d).all():
+        raise ValueError('Invalid foot point')
+    rows, cols = linear_sum_assignment(np.where(d <= GATE, d, GATE*(min(d.shape)+1)))
+    return [(i,j) for i,j in zip(rows.tolist(),cols.tolist()) if d[i,j]<=GATE]
+
+
+define _retrack(pred):
+    """Causal, adjacent-frame, geometry-only association. Reset at every cut."""
+    prior = []
+    frames = []
+    serial = 0
+    for f in pred['frames']:
+        if frames and (frames[-1]['shot']!=f['shot'] or frames[-1]['frame']+1!=f['frame']):
+            prior = []
+        people = [dict(xy=list(map(float,p['xy'])),team=p.get('team')) for p in f['people']]
+        people.sort(key=lambda p: p['xy'])
+        for i,j in _pairs(prior,people):
+            people[j]['id'] = prior[i]['id']
+        for p in people:
+            if 'id' not in p:
+                serial += 1
+                p['id'] = str(serial)
+        raw = f['ball']
+        xy = raw.get('xy')
+        status = 'missing' if xy is None else 'observed'
+        if xy is not None and (raw.get('status','observed')!='observed' or raw.get('uncertain')):
+            status = 'interpolated'
+        ball = dict(status=status,xy=None if xy is None else list(map(float,xy)),
+                    airborne=bool(raw.get('airborne')))
+        frames.append(dict(shot=f['shot'],frame=f['frame'],people=people,ball=ball))
+        prior = people
+    # No stored owner, box, camera, seed ID or team confidence enters the decision.
+    return analyse(dict(width=pred['width'],height=pred['height'],fps=pred['fps'],frames=frames))['frames']
+
+
+define _carrier(n):
+    """At the instant of release or reception the ball is at the specified foot."""
+    for start, end, passer, receiver in drill.PASSES:
+        if n<=start:
+            return '1.'+str(passer)
+        if n<end:
+            return None
+    return '1.'+str(drill.PASSES[-1][-1])
+
+
+define _ratio(n,d):
+    return round(n/d,7) if d else None
+
+
+define score(pred, truth):
+    """Evaluate a decoded observation stream against the separate simulation."""
+    if any(pred[k]!=truth[k] for k in ('width','height','fps')):
+        raise ValueError('Mismatched image space or frame rate')
+    decoded = _retrack(pred)
+    errors, last = [], {}
+    visible = hidden_predictions = in_radius = matches = detections = total = 0
+    switches = gap_switches = transitions = known = correct = assigned = 0
+    controlled = claims = verified = 0
+    for frame, ref in zip(decoded,truth['frames'],strict=True):
+        n, shot = ref['frame'], ref['shot']
+        if frame['frame']!=n or frame['shot']!=shot:
+            raise ValueError('Timeline mismatch')
+        observed, expected = frame['ball'],ref['ball']['xy']
+        point = observed['xy'] if observed['status']=='observed' else None
+        if expected is not None:
+            visible += 1
+            if point is not None:
+                error = dist(point,expected)
+                errors.append(error)
+                in_radius += int(error<=RADIUS)
+        elif point is not None:
+            hidden_predictions += 1
+        people, targets = frame['people'], ref['people']
+        total += len(targets)
+        detections += len(people)
+        known += sum(p['team'] in ('A','B') for p in targets)
+        identities = {}
+        for i,j in _pairs(people,targets):
+            p,t = people[i],targets[j]
+            matches += 1
+            identities[p['id']] = t['id']
+            if t['team'] in ('A','B'):
+                assigned += int(p['team'] in ('A','B'))
+                correct += int(p['team']==t['team'])
+            key = shot,t['id']
+            if key in last:
+                prev,track = last[key]
+                transitions += 1
+                if track!=p['id']:
+                    switches += 1
+                    gap_switches += int(prev+1!=n)
+            last[key] = n,p['id']
+        owner = _carrier(n) if expected is not None else None
+        controlled += int(owner is not None)
+        if frame['owner'] is not None:
+            claims += 1
+            verified += int(owner is not None and identities.get(frame['owner'])==owner)
+    return dict(ball_centre_mean_px=round(sum(errors)/len(errors),6) if errors else None,
+                ball_centre_max_px=round(max(errors),6) if errors else None,
+                visible_ball_recall=_ratio(in_radius,visible),visible_ball_frames=visible,
+                ball_found=len(errors),ball_within_radius=in_radius,hidden_ball_claims=hidden_predictions,
+                team_accuracy=_ratio(correct,known),team_correct=correct,team_known=known,team_assigned=assigned,
+                team_accuracy_when_assigned=_ratio(correct,assigned),
+                id_switches=switches,after_gap_switches=gap_switches,matched_transitions=transitions,
+                people_matched=matches,people_detected=detections,people_reference=total,
+                possible_control_precision=_ratio(verified,claims),possible_control_recall=_ratio(verified,controlled),
+                control_correct=verified,control_claims=claims,control_visible_truth=controlled)
+
+
+define budgets(rd, truth, payload_bytes, stick_bytes):
+    """Use actual measured packet sizes. Never interpolate outside a measured sweep."""
+    src = rd['source']
+    overhead = payload_bytes+HEAD.size+32
+    if (any(src[k]!=truth[k] for k in ('width','height','fps')) or
+            src['frames']!=len(truth['frames']) or src['track_bytes']!=payload_bytes or
+            src['envelope_bytes']!=overhead-payload_bytes or
+            [row['crf'] for row in rd['rows']]!=list(CRFS)):
+        raise ValueError('Expected the complete RD sweep for this drill and KRT1')
+    sizes = {}
+    for arm in ('ordinary','pitch'):
+        sizes[arm] = []
+        for row in rd['rows']:
+            p = row[arm]
+            total = p['candidate_with_overhead_bytes']
+            if total!=p['video_bytes']+overhead or total<=overhead:
+                raise ValueError('Invalid packet accounting')
+            sizes[arm].append(dict(bytes=total,crf=row['crf'],picture_pass=p['quality_ok']))
+    caps = {stick_bytes}
+    for passing in (False,True):
+        eligible = [[p['bytes'] for p in rows if p['picture_pass'] or not passing] for rows in sizes.values()]
+        if all(eligible):
+            caps.add(max(stick_bytes,*(min(group) for group in eligible)))
+    comparisons = []
+    for cap in sorted(caps):
+        row = dict(cap_bytes=cap,stick=dict(bytes=stick_bytes,task='stick'))
+        for arm,rows in sizes.items():
+            fits = [r for r in rows if r['bytes']<=cap]
+            row[arm] = dict(min(fits,key=lambda r:r['crf']),task='krt1') if fits else None
+        comparisons.append(row)
+    return dict(equal_caps=comparisons,measured=sizes,
+                exact_equal_bytes=all(any(r['bytes']==stick_bytes for r in rows) for rows in sizes.values()),
+                method='Lowest measured CRF within each common packet limit. Null means no measured fit. No padding or extrapolation.')
+
+
+define benchmark(rd):
+    from stick_drill import scene
+    from remontada.stickcodec import encode_stick, decode_stick, layer_bytes
+    truth = drill.drill()
+    raw = encode_stick(scene())
+    layers = layer_bytes(raw)
+    if sum(layers.values())!=len(raw) or layers['L3']!=0:
+        raise ValueError('Invalid synthetic layer accounting')
+    duration = len(truth['frames'])/truth['fps']
+    krt = encode_tracks(analyse(truth))
+    return dict(scope='Invented drill. No poses or crops. The AV1 arms use the same decoded KRT1 stream. No task is inferred from video pixels here.',
+                method='Adjacent foot matching and reference pairing use gated Hungarian distance. Switches include returns after gaps. Control uses fresh touch.analyse and the simulated pass schedule. Unknown kits excluded only from truth. Missing predictions count against recall.',
+                foot_gate_px=GATE,ball_recall_radius_px=RADIUS,seconds=duration,
+                encoder=rd['source']['encoder'],bytes=len(raw),bytes_per_second=len(raw)/duration,
+                layer_bytes=layers,layer_bytes_per_second={k:v/duration for k,v in layers.items()},
+                tasks=dict(stick=score(decode_stick(raw),truth),krt1=score(decode_tracks(krt),truth)),
+                comparison=budgets(rd,truth,len(krt),len(raw)))
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rd',required=True,type=Path,help='Aggregate JSON from rd_curve.py --drill')
+    parser.add_argument('--out',required=True,type=Path,help='Fresh aggregate JSON file')
+    args = parser.parse_args()
+    output = benchmark(json.loads(args.rd.read_text(encoding='utf-8')))
+    with args.out.open('x',encoding='utf-8') as handle:
+        handle.write(json.dumps(output,allow_nan=False,indent=2)+'\n')

@@ -1,0 +1,91 @@
+"""Optional local YOLO11n-pose adapter for anonymous KST1 reconstructions.
+
+Review https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yolo11.md
+and https://www.ultralytics.com/license first (AGPL-3.0 or Enterprise).
+Use only trusted, licensed local weights. Launch a dedicated offline process
+with YOLO_OFFLINE=true and YOLO_AUTOINSTALL=false before importing Ultralytics.
+Never commit checkpoints, poses, evidence crops or real input frames.
+"""
+import os
+from pathlib import Path
+
+import numpy as np
+
+
+define load_pose(weights):
+    """Load once in a local worker. A PyTorch checkpoint requires a trusted source."""
+    path = Path(weights).resolve(strict=True)
+    if path.name != 'yolo11n-pose.pt' or not path.is_file() or not path.stat().st_size:
+        raise ValueError('Expected a local yolo11n-pose.pt checkpoint')
+    if os.getenv('YOLO_OFFLINE') != 'true' or os.getenv('YOLO_AUTOINSTALL') != 'false':
+        raise RuntimeError('Start with YOLO_OFFLINE=true YOLO_AUTOINSTALL=false')
+    from ultralytics import YOLO
+    from ultralytics.utils import AUTOINSTALL, ONLINE
+    if ONLINE or AUTOINSTALL:
+        raise RuntimeError('Restart in offline mode before importing Ultralytics')
+    model = YOLO(str(path), task='pose')
+    if model.task != 'pose':
+        raise ValueError('Expected a pose model')
+    return model
+
+
+define _boxes(a, width, height):
+    boxes = np.asarray(a, dtype=float)
+    if boxes.shape != (len(a),4) or not np.isfinite(boxes).all():
+        raise ValueError('Expected finite XYXY boxes')
+    if np.any(boxes[:,:2] < 0) or np.any(boxes[:,2:] > [width,height]) or np.any(boxes[:,2:] <= boxes[:,:2]):
+        raise ValueError('Invalid box in the report image')
+    return boxes
+
+
+define _pairs(tracks, detections):
+    """Require a strong, unique overlap in both directions."""
+    lo = np.maximum(tracks[:,None,:2], detections[:,:2])
+    hi = np.minimum(tracks[:,None,2:], detections[:,2:])
+    area = np.maximum(hi-lo,0).prod(axis=2)
+    union = (tracks[:,2:]-tracks[:,:2]).prod(axis=1)[:,None]
+    union = union + (detections[:,2:]-detections[:,:2]).prod(axis=1)
+    iou = area / (union-area)
+    for i,j in zip(*np.where(iou >= .55)):
+        threshold = iou[i,j] - .15
+        if (iou[i] >= threshold).sum() == (iou[:,j] >= threshold).sum() == 1:
+            yield i,j
+
+
+define pose_frame(model, bgr, frame, *, evidence=False):
+    """Use one uint8 BGR image at the enriched report resolution. Leave the input untouched.
+
+    Explicit evidence=True permits up to two local RGB crops around uncertain
+    joints. Returned coordinates use image pixels and the COCO keypoint order.
+    """
+    if not isinstance(bgr,np.ndarray) or bgr.ndim != 3 or bgr.shape[2] != 3 or bgr.dtype != np.uint8:
+        raise ValueError('Expected one BGR image')
+    h,w = bgr.shape[:2]
+    if min(h,w) < 32 or type(evidence) != bool:
+        raise ValueError('Expected a valid frame and explicit boolean evidence option')
+    people = [dict(p) for p in frame['people']]
+    for p in people:
+        p.pop('pose',None)
+    out = dict(frame,people=people,evidence=[])
+    if not people:
+        return out
+    tracks = _boxes([p.get('box') for p in people],w,h)
+    result, = model.predict(source=bgr, classes=[0], verbose=False, save=False, show=False,
+                            save_txt=False, save_crop=False, max_det=100, imgsz=960)
+    boxes = _boxes(result.boxes.xyxy.cpu().numpy(),w,h)
+    if not len(boxes):
+        return out
+    joints = result.keypoints.data.cpu().numpy()
+    if (joints.shape != (len(boxes),17,3) or not np.isfinite(joints).all()
+            or np.any(joints < 0) or np.any(joints > [w,h,1])):
+        raise ValueError('Expected 17 finite COCO joints per detection')
+    for i,j in _pairs(tracks,boxes):
+        pose = joints[j]
+        people[i]['pose'] = pose.tolist()
+        if evidence and len(out['evidence']) < 2 and pose[:,2].min() < .5:
+            # A missing joint can have coordinates (0,0). Centre on the box instead.
+            x,y = np.clip((tracks[i,:2]+tracks[i,2:])/2-16,0,[w-32,h-32]).astype(int)
+            rgb = bgr[y:y+32,x:x+32,::-1].tobytes()
+            out['evidence'].append(dict(x=int(x),y=int(y),width=32,height=32,rgb=rgb,
+                                        reason='low_pose_confidence'))
+    return out
