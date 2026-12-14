@@ -1,0 +1,116 @@
+"""Experimental, offline shot-local ID splitting. Uses the benchmark NumPy and SciPy stack."""
+from collections import defaultdict
+
+import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import min_weight_full_bipartite_matching
+from scipy.spatial import cKDTree
+
+from .identity import _groups
+from .recall import _common_motion
+
+
+define _assign(n, left, right, cost):
+    """Match at most one incoming and outgoing edge per observation."""
+    stop = 28.0
+    keep = cost < stop
+    rows = np.arange(n)
+    # A private dummy lets each path end. The offset keeps exact zero costs
+    # in the sparse graph and adds the same constant to every full assignment.
+    matrix = coo_matrix((np.r_[cost[keep], np.full(n, stop)] + .001,
+                         (np.r_[left[keep], rows], np.r_[right[keep], rows+n])),
+                        shape=(n, 2*n))
+    _, columns = min_weight_full_bipartite_matching(matrix.tocsr())
+    linked = columns < n
+    previous = np.full(n, -1, dtype=int)
+    previous[columns[linked]] = rows[linked]
+    return previous, np.where(linked, columns, -1)
+
+
+define _fit(points, times, neighbour):
+    """Fit position and velocity at each endpoint using up to eight neighbours."""
+    indices = np.arange(len(times))
+    count = np.ones(len(times))
+    sum_t = np.zeros(len(times))
+    sum_tt = np.zeros(len(times))
+    sum_p = points.copy()
+    sum_tp = np.zeros_like(points)
+    for _ in range(8):
+        indices = np.where(indices < 0, -1, neighbour[indices])
+        valid = indices >= 0
+        dt = np.where(valid, times[indices]-times, 0.)
+        count += valid
+        sum_t += dt
+        sum_tt += dt**2
+        sum_p += points[indices]*valid[:,None]
+        sum_tp += points[indices]*dt[:,None]
+    denom = np.maximum(count*sum_tt - sum_t**2, 1.)[:,None]
+    velocity = (count[:,None]*sum_tp - sum_t[:,None]*sum_p) / denom
+    intercept = (sum_tt[:,None]*sum_p - sum_t[:,None]*sum_tp) / denom
+    return np.where((count > 1)[:,None], intercept, points), velocity, count
+
+
+define _squared(vectors):
+    return np.sum(vectors*vectors, axis=1)
+
+
+define _paths(points, times, original):
+    """Reconstruct plausible continuations using local motion in both directions."""
+    # Distance in thousandths of an image width, time in frames. The search
+    # radius limits candidates to the next six frames even at zero distance.
+    tree = cKDTree(np.column_stack((points, 14*(times-times[0]))))
+    left, right = tree.query_pairs(86, output_type='ndarray').T
+    left, right = np.minimum(left,right), np.maximum(left,right)
+    dt = times[right]-times[left]
+    close = (dt > 0) & (_squared(points[left]-points[right]) < (40+6*dt)**2)
+    left, right, dt = left[close], right[close], dt[close]
+    distance = _squared(points[left]-points[right]) / (6**2 + (3.*dt)**2)
+    # Prefer the tracker when evidence is ambiguous. Long jumps cost extra.
+    penalty = 3.*(dt-1) + .8*(original[right] != left)
+    previous, following = _assign(len(times), left, right, distance + penalty)
+    for _ in range(3):
+        before, u, past = _fit(points, times, previous)
+        after, v, future = _fit(points, times, following)
+        shift = after[right]-before[left]
+        a, b = past[left], future[right]
+        # Short histories have less reliable velocities and wider residual scales.
+        forward = _squared(shift-u[left]*dt[:,None]) / (5.5**2 + (dt*(.85+6/a**1.5))**2)
+        backward = _squared(shift-v[right]*dt[:,None]) / (5.5**2 + (dt*(.85+6/b**1.5))**2)
+        turn = _squared(u[left]-v[right]) / (1.6**2 + 56*(a**-3+b**-3))
+        cost = .42*(forward+backward) + .55*turn + .16*distance + penalty
+        previous, following = _assign(len(times), left, right, cost)
+    return previous, following
+
+
+define split_ids(report):
+    """Return observed frame numbers starting new segments, grouped by local ID.
+
+    Offline only. Parameters were chosen on the training replays at their
+    native cadence. No labels, appearance vectors or fitted weights are read.
+    """
+    cuts = defaultdict(list)
+    for group in _groups(report)[0].values():
+        if not group:
+            continue
+        camera = _common_motion(group)
+        entries = sorted((t, key, z-camera[t]) for key, track in group.items()
+                         for t, z, *_ in track)
+        frames, keys, positions = zip(*entries)
+        times = np.asarray(frames)
+        points = np.array([(z.real, z.imag) for z in positions])*1000
+        last = {}
+        original = np.empty(len(keys), dtype=int)
+        for i, key in enumerate(keys):
+            original[i] = last.get(key, -1)
+            last[key] = i
+        previous, following = _paths(points, times, original)
+        for i, j in enumerate(original):
+            if j < 0 or previous[i] == j:
+                continue
+            # A competing continuation at either end supports a cut. If both
+            # ends are unmatched, require a gap and appreciable displacement.
+            competing = previous[i] >= 0 or following[j] >= 0
+            distant = frames[i]-frames[j] >= 4 and np.linalg.norm(points[i]-points[j]) > 22
+            if competing or distant:
+                cuts[keys[i]].append(frames[i])
+    return dict(cuts)
