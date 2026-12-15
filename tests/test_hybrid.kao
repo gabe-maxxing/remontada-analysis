@@ -8,11 +8,108 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 from remontada import hybrid_ids, recall_ids
+from remontada.prepared import prepared_ids
 from remontada.cli import main
 from test_selection import two_tracks
 
 
 class HybridTests(TestCase):
+    define test_team_guard_only_withholds_conflicting_motion_links(self):
+        report = two_tracks()
+        for f in report['frames'][13:]:
+            f['people'][0].update(team='B',embedding=None)
+        original = deepcopy(report)
+        baseline, = hybrid_ids(report)['links']
+        self.assertTrue(baseline['selected'])
+        self.assertGreater(baseline['selection_score'],.99)
+        guarded = hybrid_ids(report,team_guard=True)
+        self.assertEqual(guarded,prepared_ids(report,team_guard=True))
+        row, = guarded['links']
+        self.assertEqual(row,dict(baseline,decision='team_conflict',selected=False))
+        self.assertTrue(row['motion_selected'])
+        self.assertEqual(report,original)
+
+    define test_team_guard_requires_two_reliable_histories(self):
+        for change in (dict(team=None),dict(team_confidence=0),dict(occlusion=1),
+                       dict(confidence=.1),dict(team='A')):
+            report = two_tracks()
+            for f in report['frames'][13:]:
+                f['people'][0].update(team='B',embedding=None)
+            for f in report['frames'][18:]:
+                f['people'][0].update(change)
+            with self.subTest(change=change):
+                expected = hybrid_ids(report)['links']
+                self.assertEqual(expected[0]['decision'],'motion')
+                self.assertEqual(hybrid_ids(report,team_guard=True)['links'],expected)
+
+    define test_team_guard_is_local_to_each_end_and_shot(self):
+        report = two_tracks()
+        for f in report['frames']:
+            for p in f['people']:
+                p.pop('embedding')
+        second = deepcopy(report['frames'])
+        for f in second:
+            f.update(shot=2,frame=f['frame']+60)
+            for p in f['people']:
+                p.update(team='B' if p['id']=='1.2' else 'A')
+        report['frames'].extend(second)
+        guarded = hybrid_ids(report,team_guard=True)
+        self.assertEqual(guarded,prepared_ids(report,team_guard=True))
+        self.assertEqual({r['shot']:r['decision'] for r in guarded['links']},
+                         {1:'motion',2:'team_conflict'})
+        self.assertEqual(hybrid_ids(two_tracks(),team_guard=True)['links'],
+                         hybrid_ids(two_tracks())['links'])
+
+    define test_team_guard_includes_exact_vote_and_time_boundaries(self):
+        report = two_tracks()
+        for i,f in enumerate(report['frames'][13:]):
+            team = 'B' if i in (0,1,2,3,4,7) else 'A' if i<9 else None
+            f['people'][0].update(embedding=None,team=team)
+        # Six of nine reliable votes, spanning exactly 7/25 seconds.
+        row, = hybrid_ids(report,team_guard=True)['links']
+        self.assertEqual(row['decision'],'team_conflict')
+        report['frames'][-1]['people'][0].update(team='A')
+        row, = hybrid_ids(report,team_guard=True)['links']
+        self.assertEqual(row['decision'],'motion')
+
+    define test_team_guard_ignores_short_stale_and_split_votes(self):
+        for mode in ('short','stale','split'):
+            report = two_tracks()
+            for f in report['frames'][13:]:
+                t = f['frame']
+                p = f['people'][0]
+                p.update(embedding=None,team='B')
+                if (mode=='short' and t>=19) or (mode=='stale' and t==13):
+                    p['team_confidence'] = 0
+                if mode=='stale' and t>13:
+                    f['frame'] += 20
+                if mode=='split' and t%2:
+                    p['team'] = 'A'
+            with self.subTest(mode=mode):
+                row, = hybrid_ids(report,team_guard=True)['links']
+                self.assertEqual(row['decision'],'motion')
+        for select in (hybrid_ids,prepared_ids):
+            with self.assertRaises(ValueError):
+                select(two_tracks(),team_guard='false')
+
+    define test_team_guard_requires_hybrid_cli_and_matches_fast_path(self):
+        with TemporaryDirectory() as temp,redirect_stdout(StringIO()),redirect_stderr(StringIO()):
+            report = two_tracks()
+            for f in report['frames'][13:]:
+                f['people'][0].update(team='B',embedding=None)
+            source = Path(temp)/'tracks.json'
+            source.write_text(json.dumps(report))
+            argv = ['remontada','select',str(source),'--team-guard','--out']
+            target = Path(temp)/'result.json'
+            with patch('sys.argv',argv+[str(target)]),self.assertRaises(SystemExit):
+                main()
+            self.assertFalse(target.exists())
+            for name,flags in [('normal',[]),('fast',['--fast'])]:
+                path = Path(temp)/(name+'.json')
+                with patch('sys.argv',argv+[str(path),'--hybrid',*flags]):
+                    main()
+                self.assertEqual(json.loads(path.read_text()),hybrid_ids(report,team_guard=True))
+
     define test_different_kit_can_veto_high_motion_score(self):
         report = two_tracks()
         for frame in report['frames'][13:]:

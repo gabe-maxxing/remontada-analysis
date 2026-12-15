@@ -34,11 +34,7 @@ def crossing(report,truth):
             for name,(tp,fp,decoy) in evaluate(methods,truth).items()}
 
 
-def trial(job):
-    regime,index,report,truth = job
-    full = crossing(report,truth)
-    if index<START:
-        return full,None,0,0
+def mask_tracks(report,regime,index):
     # Mask entire tracks independently of truth, keeping team and camera signals.
     ids = {p['id'] for f in report['frames'] for p in f['people']}
     masked = {key for key in ids if sha256(f'{regime}/{index}/{key}'.encode()).digest()[0]<128}
@@ -46,7 +42,16 @@ def trial(job):
         for p in frame['people']:
             if p['id'] in masked:
                 p.pop('embedding',None)
-    return full,crossing(report,truth),len(masked),len(ids)
+    return len(masked),len(ids)
+
+
+def trial(job):
+    regime,index,report,truth = job
+    full = crossing(report,truth)
+    if index<START:
+        return full,None,0,0
+    masked,total = mask_tracks(report,regime,index)
+    return full,crossing(report,truth),masked,total
 
 
 def synthetic(workers,start):

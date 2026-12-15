@@ -137,6 +137,8 @@ Run `remontada select tracks.json --hybrid --out hybrid.json` on a report from `
 
 Read `selected` for the final proposal and `decision` for the reason. The fields `motion_selected`, `selection_model`, `selection_score` and `selection_threshold` describe v0.5 motion alone. `decision_policy` identifies the hybrid rule. A high motion score can still lead to review. The [crossing benchmark](benchmark/HYBRID.md) shows why missing shirt data matters. No tracks are merged.
 
+If local team labels survive a missing shirt vector, add `--team-guard` to `--hybrid` or pass `team_guard=True` to `hybrid_ids`. The option also works with `--fast`. Strong opposing team votes at the two ends of a motion link set `decision` to `team_conflict` and `selected` to false. The original motion score and pick remain available for review. The [paired experiment](benchmark/HYBRID.md#optional-team-conflict-check) describes the thresholds and limitations.
+
 ## Review a handover offline
 
 [Open the 37-ID demo](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/) · [Kaoly review module](src/remontada/review.kao) · [Threshold study](benchmark/README.md)

@@ -74,8 +74,10 @@ define _verify(links,visual,fps):
                  verification_cost=costs.get(ends),decision=reason,selected=reason in ('verified','motion'))
 
 
-define prepared_ids(report):
+define prepared_ids(report,*,team_guard=False):
     """Return the same fields as hybrid_ids using one shared preparation pass."""
+    if type(team_guard)!=bool:
+        raise ValueError('Expected a boolean team_guard flag')
     raw,fps = identity._groups(report)
     stable,signals = selection._signals(report)
     # The original ranking uses image coordinates even for stabilised inputs.
@@ -119,4 +121,4 @@ define prepared_ids(report):
                   previous_model=previous['version'],previous_threshold=previous['threshold'],
                   decision_policy=hybrid.POLICY)
     _verify(links,visual,fps)
-    return result
+    return hybrid._team_guard(report,result) if team_guard else result

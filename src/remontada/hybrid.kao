@@ -2,7 +2,7 @@
 from .identity import _groups
 from .recall import recall_ids
 from .selection import _signals
-from .verification import _endpoint, verify_ids
+from .verification import MIN_VISIBLE, WINDOW_SECONDS, _endpoint, verify_ids
 
 POLICY = 'remontada-hybrid-0.6.0'
 
@@ -25,8 +25,52 @@ define _slots(e):
     return ((e['shot'],e['source'],'out'),(e['shot'],e['target'],'in'))
 
 
-define hybrid_ids(report):
+define _team_guard(report,result):
+    """Veto only motion fallbacks. A kit match cannot establish an identity."""
+    result['decision_policy'] = POLICY+'-team-guard-v1'
+    motion = [e for e in result['links'] if e['decision']=='motion']
+    if not motion:
+        return result
+    # Use the actual track boundaries even if the last visible team vote is old.
+    fps = report['fps']
+    slots = {s for e in motion for s in _slots(e)}
+    windows = {}
+    for t in result['tracks']:
+        key = t['shot'],t['id']
+        for direction,frame in (('in',t['first']),('out',t['last'])):
+            if (*key,direction) in slots:
+                windows.setdefault(key,[]).append((direction,frame,{}))
+    for frame in report['frames']:
+        t = frame['frame']
+        for p in frame['people']:
+            team = p.get('team')
+            if (not team or p.get('team_confidence',0)<.4 or
+                    p.get('confidence',1)<.4 or p.get('occlusion',0)>.55):
+                continue
+            key = frame['shot'],str(p['id'])
+            for _,boundary,votes in windows.get(key,()):
+                if abs(t-boundary)/fps<=WINDOW_SECONDS:
+                    # Keep only count and span, independent of the frame rate.
+                    count,first,_ = votes.get(team,(0,t,t))
+                    votes[team] = count+1,first,t
+    teams = {}
+    for key,ends in windows.items():
+        for direction,_,votes in ends:
+            total = sum(v[0] for v in votes.values())
+            for team,(count,first,last) in votes.items():
+                if count>=MIN_VISIBLE and 3*count>=2*total and (last-first)/fps>=.28:
+                    teams[(*key,direction)] = team
+    for e in motion:
+        a,b = _slots(e)
+        if a in teams and b in teams and teams[a]!=teams[b]:
+            e.update(decision='team_conflict',selected=False)
+    return result
+
+
+define hybrid_ids(report,*,team_guard=False):
     """Preserve the motion score. Apply an explicit decision rule for each link."""
+    if type(team_guard)!=bool:
+        raise ValueError('Expected a boolean team_guard flag')
     result = recall_ids(report)
     result['decision_policy'] = POLICY
     links = result['links']
@@ -56,4 +100,4 @@ define hybrid_ids(report):
         else:
             decision = 'rejected'
         e.update(decision=decision,selected=decision in ('verified','motion'))
-    return result
+    return _team_guard(report,result) if team_guard else result

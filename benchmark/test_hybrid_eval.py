@@ -3,9 +3,22 @@ from unittest import TestCase
 from challenge import generate, REGIMES, REPEATS, pooled
 from hybrid_eval import trial, START, FRESH
 from recall_eval import frozen, read
+from team_guard import EXTRA, trial as guarded_trial
 
 
 class HybridBenchTests(TestCase):
+    def test_team_guard_crossings_and_missing_team_control(self):
+        rows = [guarded_trial((regime,start)) for start in (START,EXTRA) for regime in REGIMES]
+        for row in rows:
+            for key in ('full','no_team'):
+                self.assertEqual(row[key]['hybrid'],row[key]['guard'])
+            for key in ('partial','no_vectors'):
+                self.assertEqual(row[key]['hybrid']['tp'],row[key]['guard']['tp'])
+                self.assertGreaterEqual(row[key]['hybrid']['fp'],row[key]['guard']['fp'])
+        for key in ('partial','no_vectors'):
+            methods = pooled([row[key] for row in rows])['methods']
+            self.assertLess(methods['guard']['fp'],methods['hybrid']['fp'])
+
     def test_crossing_smoke_with_and_without_shirt_samples(self):
         full,partial = [],[]
         for regime in REGIMES:

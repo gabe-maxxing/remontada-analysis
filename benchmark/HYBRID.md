@@ -30,6 +30,46 @@ Only verified and motion links are selected. Each track can still have a predece
 
 The new clips use indices 20000–20023 in each of five regimes from the same generator. The evaluator checks the generator, corpus digests, v0.5 reference counts and original validation selections. No new model was fitted. The two versions of the new clips share the same underlying players.
 
+## Optional team conflict check
+
+A handover can have a high motion score even when the two tracks consistently report different teams. The default hybrid policy falls back to motion when a shirt vector is missing. The optional `--hybrid --team-guard` check can withhold that pick if independent team labels are available. The guard never adds links or reassigns a slot. It leaves verified pairs and raw IDs intact.
+
+Each end gets a separate vote within 0.8 seconds of its own boundary, in the same shot. A vote needs both detection and team confidence of at least 0.4 and occlusion at most 0.55. The winning team needs six votes spanning at least 0.28 seconds and at least two thirds of all eligible votes. A conflict requires opposite winners. Sparse or ambiguous histories leave the decision unchanged. These fixed heuristics use the existing verifier's window and visibility conventions. No validation labels enter the decision.
+
+### Paired results
+
+The [experiment](team_guard.kao) compares the unchanged hybrid with the guard on identical inputs. The baseline at `cf94521` reproduced the published counts. Each synthetic sample has 120 clips and 1,200 true handovers. A and B use indices 20000–20023 and 40000–40023 per regime. B is another draw from the same simulator. Recall and misses are identical within each pair.
+
+| Synthetic input | Precision before → after | Wrong before → after | Recall | Missed |
+| --- | ---: | ---: | ---: | ---: |
+| Complete, original, A and B, each | 100% → 100% | 0 → 0 | 99.83% | 2 |
+| A, partial vectors | 75.32% → 85.20% | 234 → 124 | 59.50% | 486 |
+| B, partial vectors | 76.65% → 86.52% | 219 → 112 | 59.92% | 481 |
+| A, all vectors removed | 59.34% → 73.46% | 383 → 202 | 46.58% | 641 |
+| B, all vectors removed | 55.33% → 68.50% | 423 → 241 | 43.67% | 676 |
+| A, partial vectors without team hints | 75.32% → 75.32% | 234 → 234 | 59.50% | 486 |
+| B, partial vectors without team hints | 76.65% → 76.65% | 219 → 219 | 59.92% | 481 |
+
+In A with partial vectors, wrong links fell from 43 to 7 at crossings, 29 to 3 during camera movement and 66 to 21 across longer gaps. Similar kits barely benefited (37 to 35), as did the combined stress case (59 to 58). These are proposed handovers. No reduction in tracker ID switches has been established.
+
+The simulator retains noisy team hints after removing shirt vectors. A real extractor may lose both together. Repeated misclassification could also veto a correct link. This is why the option stays off by default. The paired test reports per-regime counts and a control that removes team hints as well.
+
+### Motion-only control
+
+The guard preserved each selected pair across all 15 controlled SportsMOT validation clips on each draw. The two versions have the same results below. These draws reuse the same clips and contain no team information. They test the fallback only.
+
+| Draw | Precision | Recall | Wrong | Missed |
+| --- | ---: | ---: | ---: | ---: |
+| val | 98.08% | 96.89% | 14 | 23 |
+| val-r1 | 98.37% | 96.80% | 12 | 24 |
+| val-r2 | 98.76% | 96.50% | 9 | 26 |
+| val-r3 | 99.47% | 96.01% | 4 | 31 |
+| val-r4 | 98.82% | 96.65% | 9 | 26 |
+| recall-holdout-1 | 98.10% | 97.36% | 15 | 21 |
+| recall-holdout-2 | 99.21% | 96.42% | 6 | 28 |
+
+Run `PYTHONPATH=src python benchmark/team_guard.py` for the synthetic comparison or append `--sportsmot` for the verified label replays. Both commands print aggregates to standard output and preserve the published JSON files.
+
 ## Run locally
 
 From the repository root on Python 3.12, follow the [SportsMOT setup](RECALL.md#reproduce-the-numbers) through the validation replay step, then run the following.

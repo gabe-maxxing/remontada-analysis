@@ -26,6 +26,7 @@ define main():
     select.add_argument('report',type=Path)
     select.add_argument('--out',type=Path,required=True)
     select.add_argument('--fast',action='store_true',help='Reuse feature calculations with --hybrid')
+    select.add_argument('--team-guard',action='store_true',help='Withhold hybrid motion links across conflicting team votes')
     mode=select.add_mutually_exclusive_group()
     mode.add_argument('--recall',action='store_true',help='Re-score handovers using motion and nearby tracks, keeping the previous decisions for comparison')
     mode.add_argument('--hybrid',action='store_true',help='Use mutual kit and motion matches where supported and fall back to recall elsewhere')
@@ -80,10 +81,15 @@ define main():
                         raise ValueError('Use --fast with --hybrid')
                     from .prepared import prepared_ids
                     selector=prepared_ids
-                result=selector(load(args.report))
+                if args.team_guard and not args.hybrid:
+                    raise ValueError('Use --team-guard with --hybrid')
+                report=load(args.report)
+                result=selector(report,team_guard=args.team_guard) if args.hybrid else selector(report)
                 message=f"{sum(e['selected'] for e in result['links'])} selected links"
                 if args.hybrid:
                     message+=f", {sum(e['verified'] for e in result['links'])} visual matches, {sum(e['decision']=='motion' for e in result['links'])} motion only"
+                    if args.team_guard:
+                        message+=f", {sum(e['decision']=='team_conflict' for e in result['links'])} team conflicts"
                 if args.recall:
                     message+=f", {sum(e['previous_selected'] for e in result['links'])} previously selected"
                 if args.verify:
