@@ -1,6 +1,6 @@
 # Para Leo
 
-[Escuchar el homenaje](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar el disco y las dos láminas](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0)
+[Escuchar el homenaje](https://barca.corvus.gent/para-leo/) · [Descargar el disco y las dos láminas](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0)
 
 Editing workflow inspired by [Compound](https://compound.mov/).
 
@@ -12,7 +12,7 @@ Gracias por enseñarme a mirar el pase que viene antes del gol.
 
 *Gabriel*
 
-[![Portada del disco Para Leo](para-leo.png)](https://para-leo-remontada.lithenoodle8.chatgpt.site)
+[![Portada del disco Para Leo](para-leo.png)](https://barca.corvus.gent/para-leo/)
 
 [![Las dos asistencias para Villa](antes-del-gol.png)](antes-del-gol.svg)
 

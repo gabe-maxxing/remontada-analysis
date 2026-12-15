@@ -8,7 +8,9 @@
 
 *Cada passada, una nota.* Hear Messi’s 97 completed passes at Wembley, trace the move that put Villa through for 4–0, or inspect what happens when a football tracker loses a player.
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
+[**Explore La Masia XI**](https://barca.corvus.gent/) · [Projection source and measurements](tools/masia/)
+
+[Listen to Para Leo](https://barca.corvus.gent/para-leo/) · [Download v0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Kaoly guide](KAOLY.md) · [Python library](LIBRARY.md)
 
 ## Language & tech stack
 
@@ -47,7 +49,7 @@ remontada follow examples/drill.messi --player 1.10 --out follow.html
 
 A three-second Bundesliga clip produced **37 temporary IDs**. One person can pick up several IDs when the tracker loses sight of them. Which paths belong together?
 
-**[Explore all 37 IDs live](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
+**[Explore all 37 IDs live](https://barca.corvus.gent/ids/)**
 
 Choose **Start review** to compare paths, lowest score first. Select **Below cutoff** to focus on weaker suggestions. Do both paths belong to the same person? Choose **Same**, **Different** or **Unsure**. Your labels never merge IDs.
 
@@ -123,7 +125,7 @@ In a separate test on 120 synthetic clips with crossing players, the same select
 At Wembley in 2011, eleven teammates received Messi’s passes. Each has a distinct sound in the score. The second print follows his two left-footed assists for David Villa in the 5–0 Clásico.
 
 <img width="20%" alt="Messi holds up his No. 10 shirt on 23 April 2017." src="https://github.com/user-attachments/assets/92e1fbe9-ebe8-411e-9b68-d05df38dee4d" />
-<a href="https://para-leo-remontada.lithenoodle8.chatgpt.site"><img width="38%" src="examples/para-leo/para-leo.png" alt="Para Leo, a record with 97 coloured marks for Messi’s completed passes."></a>
+<a href="https://barca.corvus.gent/para-leo/"><img width="38%" src="examples/para-leo/para-leo.png" alt="Para Leo, a record with 97 coloured marks for Messi’s completed passes."></a>
 <a href="examples/para-leo/antes-del-gol.svg"><img width="38%" src="examples/para-leo/antes-del-gol.png" alt="Two passes from Messi to Villa in the 2010 Clásico."></a>
 
 [Spanish dedication](examples/para-leo/) · [Wembley research](WEMBLEY.md) · [MP4, MP3, MIDI and artwork](downloads/README.md) · [Kaoly sources](src/remontada/)
@@ -132,7 +134,7 @@ At Wembley in 2011, eleven teammates received Messi’s passes. Each has a disti
 
 I preprocessed this 20.5-second vertical cut in Kaoly, Pillow and FFmpeg. I prepared the prompt below for the finishing pass in Compound on Mac. That step is still pending.
 
-**[Watch the cut and copy the prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Download the input MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparation and credits](examples/compound/) · [Prompt file](examples/compound/prompt.txt) · [Compound edit kit](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
+**[Watch the cut and copy the prompt](https://barca.corvus.gent/compound/)** · [Download the input MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparation and credits](examples/compound/) · [Prompt file](examples/compound/prompt.txt) · [Compound edit kit](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>Copy the Compound prompt</summary>

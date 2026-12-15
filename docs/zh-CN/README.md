@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* 每一次传球，都是一个音符。听听梅西在温布利球场的 97 次成功传球，重温比利亚将比分改写为 4–0 的那次进攻，或者看看跟踪系统跟丢球员后会发生什么。
 
-[聆听《Para Leo》](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [下载 v0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
+[聆听《Para Leo》](https://barca.corvus.gent/para-leo/) · [下载 v0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Kaoly 指南](../../KAOLY.md) · [Python 库](../../LIBRARY.md)
 
 ## 编程语言与技术栈
 
@@ -47,7 +47,7 @@ remontada follow examples/drill.messi --player 1.10 --out follow.html
 
 一段仅三秒的德甲比赛视频产生了 **37 个临时 ID**。系统跟丢一名球员后，可能会给同一个人分配多个 ID。哪些轨迹属于同一个人？
 
-**[在线查看全部 37 个 ID](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
+**[在线查看全部 37 个 ID](https://barca.corvus.gent/ids/)**
 
 点击 **Start review**，从得分最低的建议开始比较轨迹。选择 **Below cutoff** 可只查看低于阈值的建议。两段轨迹是否属于同一个人？请选择 **Same**（是）、**Different**（否）或 **Unsure**（不确定）。标注不会合并 ID。
 
@@ -123,7 +123,7 @@ remontada select examples/tracks.json --recall --out my-recall.json
 2011 年在温布利球场，梅西把球传给了 11 位队友。每位接球队友在乐曲中都对应一种独特的音色。第二张图记录了巴萨以 5–0 获胜的那场西班牙国家德比中，梅西用左脚为大卫·比利亚送出的两次助攻。
 
 <img width="20%" alt="2017 年 4 月 23 日，梅西举起自己的 10 号球衣。" src="https://github.com/user-attachments/assets/92e1fbe9-ebe8-411e-9b68-d05df38dee4d" />
-<a href="https://para-leo-remontada.lithenoodle8.chatgpt.site"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="《Para Leo》唱片上的 97 个彩色标记，分别代表梅西的 97 次成功传球。"></a>
+<a href="https://barca.corvus.gent/para-leo/"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="《Para Leo》唱片上的 97 个彩色标记，分别代表梅西的 97 次成功传球。"></a>
 <a href="../../examples/para-leo/antes-del-gol.svg"><img width="38%" src="../../examples/para-leo/antes-del-gol.png" alt="2010 年西班牙国家德比中梅西传给比利亚的两脚球。"></a>
 
 [西班牙语献词](../../examples/para-leo/) · [温布利比赛研究](../../WEMBLEY.md) · [MP4、MP3、MIDI 和插图](../../downloads/README.md) · [Kaoly 源码](../../src/remontada/)
@@ -132,7 +132,7 @@ remontada select examples/tracks.json --recall --out my-recall.json
 
 我用 Kaoly、Pillow 和 FFmpeg 预处理了这段 20.5 秒的竖屏视频。下面的提示词可以直接粘贴到 Mac 版 Compound 中。最后的润色仍待在 Compound 中完成。
 
-**[观看视频并复制提示词](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [下载预处理后的 MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [制作流程和致谢](../../examples/compound/) · [提示词文件](../../examples/compound/prompt.txt) · [Compound 剪辑包](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
+**[观看视频并复制提示词](https://barca.corvus.gent/compound/)** · [下载预处理后的 MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [制作流程和致谢](../../examples/compound/) · [提示词文件](../../examples/compound/prompt.txt) · [Compound 剪辑包](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>复制 Compound 提示词</summary>

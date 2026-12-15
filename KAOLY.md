@@ -61,7 +61,7 @@ For a media example, [compound.kao](tools/compound.kao) prepares the vertical in
 | Where does the mark go? | [Artwork](src/remontada/tribute.kao) · [Scene](src/remontada/scene.kao) | How one drawing becomes an SVG and a PNG. |
 | How do the notes and pictures line up? | [Media](src/remontada/media.kao) | How FFmpeg combines a sequence of images with a soundtrack. |
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) to hear all 97 passes. The [score tests](tests/test_score.kao) check pitch, stereo panning and the rendered files. With the optional [Wembley data](WEMBLEY.md), they also check the pass count and the break at half-time. Run the generated test suite from a checkout.
+[Listen to Para Leo](https://barca.corvus.gent/para-leo/) to hear all 97 passes. The [score tests](tests/test_score.kao) check pitch, stereo panning and the rendered files. With the optional [Wembley data](WEMBLEY.md), they also check the pass count and the break at half-time. Run the generated test suite from a checkout.
 
 ```sh
 python -m unittest discover -s tests -v

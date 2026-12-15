@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Luister naar Messi’s 97 geslaagde passes op Wembley, volg de aanval die Villa vrijspeelde voor de 4–0 of bekijk wat er gebeurt wanneer de trackingsoftware een speler uit het oog verliest.
 
-[Beluister Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Download v0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
+[Beluister Para Leo](https://barca.corvus.gent/para-leo/) · [Download v0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Kaoly-gids](../../KAOLY.md) · [Python-bibliotheek](../../LIBRARY.md)
 
 ## Programmeertaal en techstack
 
@@ -47,7 +47,7 @@ Met [Messi Vision en Football Multiverse](../../benchmark/VISION.md) rangschik j
 
 Een Bundesliga-fragment van drie seconden leverde **37 tijdelijke ID’s** op. Als de software iemand uit het oog verliest, kan die persoon bij terugkeer een nieuw ID krijgen. Welke sporen horen bij elkaar?
 
-**[Bekijk de 37 ID’s in de interactieve demo](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
+**[Bekijk de 37 ID’s in de interactieve demo](https://barca.corvus.gent/ids/)**
 
 Klik op **Start review** om de sporen te vergelijken, te beginnen bij de laagste score. Kies **Below cutoff** om alleen voorstellen onder de drempel te zien. Horen beide sporen bij dezelfde persoon? Kies **Same** (ja), **Different** (nee) of **Unsure** (ik twijfel). Je labels voegen geen ID’s samen.
 
@@ -123,7 +123,7 @@ Bij 120 gesimuleerde fragmenten met kruisende spelers haalde de selectie met all
 Op Wembley ontvingen in 2011 elf ploegmaats een pass van Messi. In de compositie heeft elk van hen een eigen klank. De tweede illustratie toont de twee assists die Messi met links gaf aan David Villa in de Clásico die Barça met 5–0 won.
 
 <img width="20%" alt="Messi houdt zijn shirt met nummer 10 omhoog op 23 april 2017." src="https://github.com/user-attachments/assets/92e1fbe9-ebe8-411e-9b68-d05df38dee4d" />
-<a href="https://para-leo-remontada.lithenoodle8.chatgpt.site"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="Para Leo, een plaat met 97 gekleurde markeringen voor de geslaagde passes van Messi."></a>
+<a href="https://barca.corvus.gent/para-leo/"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="Para Leo, een plaat met 97 gekleurde markeringen voor de geslaagde passes van Messi."></a>
 <a href="../../examples/para-leo/antes-del-gol.svg"><img width="38%" src="../../examples/para-leo/antes-del-gol.png" alt="Twee passes van Messi naar Villa in de Clásico van 2010."></a>
 
 [Spaanse opdracht aan Messi](../../examples/para-leo/) · [Wembley-onderzoek](../../WEMBLEY.md) · [MP4, MP3, MIDI en illustraties](../../downloads/README.md) · [Kaoly-broncode](../../src/remontada/)
@@ -132,7 +132,7 @@ Op Wembley ontvingen in 2011 elf ploegmaats een pass van Messi. In de compositie
 
 Ik heb deze verticale montage van 20,5 seconden voorbereid met Kaoly, Pillow en FFmpeg. De prompt hieronder staat klaar om in Compound op de Mac te plakken. De afwerking in Compound moet nog gebeuren.
 
-**[Bekijk de video en kopieer de prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Download de voorbereide MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Voorbereiding en credits](../../examples/compound/) · [Promptbestand](../../examples/compound/prompt.txt) · [Montagepakket voor Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
+**[Bekijk de video en kopieer de prompt](https://barca.corvus.gent/compound/)** · [Download de voorbereide MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Voorbereiding en credits](../../examples/compound/) · [Promptbestand](../../examples/compound/prompt.txt) · [Montagepakket voor Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>Kopieer de prompt voor Compound</summary>

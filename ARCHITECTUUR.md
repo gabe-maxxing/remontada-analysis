@@ -1,6 +1,6 @@
 # Remontada Analysis · architectuur en techstack
 
-**Versie 0.8.0** · [Overzicht v0.6 op één pagina (PDF)](downloads/Remontada-architectuur.pdf) · [Kaoly](KAOLY.md) · [Python-library en CLI](LIBRARY.md) · [Video bekijken](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/) · [Overdracht aan Compound](examples/compound/HANDOFF.md)
+**Versie 0.8.0** · [Overzicht v0.6 op één pagina (PDF)](downloads/Remontada-architectuur.pdf) · [Kaoly](KAOLY.md) · [Python-library en CLI](LIBRARY.md) · [Video bekijken](https://barca.corvus.gent/compound/) · [Overdracht aan Compound](examples/compound/HANDOFF.md)
 
 Remontada verwerkt twee soorten invoer. **Wedstrijdgegevens** leveren de namen en passes voor het tactiekbord en de muziek van *Para Leo*. De **videotracker** volgt personen met tijdelijke ID’s. De software koppelt die ID’s niet automatisch aan spelersnamen.
 
@@ -89,7 +89,7 @@ De software weegt afzonderlijke waarnemingen, schat hoe consequent elk spoor é�
 | `--verify` | Geef apart aan of de [visuele controle](src/remontada/verification.kao) aan beide kanten een duidelijke overeenkomst vindt. |
 | `--hybrid` · v0.6 | Geef [visueel bevestigde koppelingen](src/remontada/hybrid.kao) voorrang. Laat twijfelgevallen open. Ontbreekt bruikbaar beeldmateriaal, behoud dan de bewegingskeuze als beide uiteinden vrij zijn. |
 
-De [interactieve demo](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/) toont 37 tijdelijke ID’s uit een apart Bundesliga-fragment. Beoordelingen blijven lokaal en kunnen als JSON worden opgeslagen. [Feedback](src/remontada/feedback.kao) kan de volgorde van de controlelijst aanpassen.
+De [interactieve demo](https://barca.corvus.gent/ids/) toont 37 tijdelijke ID’s uit een apart Bundesliga-fragment. Beoordelingen blijven lokaal en kunnen als JSON worden opgeslagen. [Feedback](src/remontada/feedback.kao) kan de volgorde van de controlelijst aanpassen.
 
 ## Kwaliteitscontrole en onderhoud
 

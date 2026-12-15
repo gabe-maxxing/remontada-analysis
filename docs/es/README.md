@@ -8,7 +8,7 @@
 
 *Cada pase, una nota.* Escucha los 97 pases que completó Messi en Wembley, sigue la jugada que dejó a Villa solo ante el portero en el 4–0 o descubre qué ocurre cuando un sistema de seguimiento pierde de vista a un jugador.
 
-[Escuchar Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Descargar la versión 0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Guía de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
+[Escuchar Para Leo](https://barca.corvus.gent/para-leo/) · [Descargar la versión 0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Guía de Kaoly](../../KAOLY.md) · [Biblioteca de Python](../../LIBRARY.md)
 
 ## Lenguaje y tecnologías
 
@@ -47,7 +47,7 @@ Con [Messi Vision y Football Multiverse](../../benchmark/VISION.md) puedes compa
 
 En tres segundos de vídeo de la Bundesliga, el sistema asignó **37 identificadores temporales**. Si pierde de vista a alguien, puede asignarle otro ID cuando reaparece. ¿Qué trayectorias corresponden a la misma persona?
 
-**[Explora los 37 ID en línea](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
+**[Explora los 37 ID en línea](https://barca.corvus.gent/ids/)**
 
 Pulsa **Start review** para comparar las trayectorias, empezando por la propuesta con la puntuación más baja. Con **Below cutoff** verás solo las propuestas por debajo del umbral. ¿Las dos trayectorias corresponden a la misma persona? Elige **Same** (sí), **Different** (no) o **Unsure** (tengo dudas). Las etiquetas no fusionan los ID.
 
@@ -123,7 +123,7 @@ En otra prueba con 120 clips sintéticos de jugadores que se cruzan, el selector
 En Wembley, en 2011, once compañeros recibieron pases de Messi. Cada uno tiene un timbre propio en la partitura. La segunda lámina recorre las dos asistencias de zurda que dio Messi a David Villa en el Clásico del 5–0.
 
 <img width="20%" alt="Messi levanta su camiseta con el 10 el 23 de abril de 2017." src="https://github.com/user-attachments/assets/92e1fbe9-ebe8-411e-9b68-d05df38dee4d" />
-<a href="https://para-leo-remontada.lithenoodle8.chatgpt.site"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="Para Leo, un disco con 97 marcas de colores que representan los pases completados por Messi."></a>
+<a href="https://barca.corvus.gent/para-leo/"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="Para Leo, un disco con 97 marcas de colores que representan los pases completados por Messi."></a>
 <a href="../../examples/para-leo/antes-del-gol.svg"><img width="38%" src="../../examples/para-leo/antes-del-gol.png" alt="Dos pases de Messi a Villa en el Clásico de 2010."></a>
 
 [Dedicatoria en español](../../examples/para-leo/) · [Estudio de la final de Wembley](../../WEMBLEY.md) · [MP4, MP3, MIDI y láminas](../../downloads/README.md) · [Código fuente en Kaoly](../../src/remontada/)
@@ -132,7 +132,7 @@ En Wembley, en 2011, once compañeros recibieron pases de Messi. Cada uno tiene 
 
 Preparé este corte vertical de 20,5 segundos con Kaoly, Pillow y FFmpeg. Dejé lista la siguiente instrucción para el acabado final en Compound para Mac. Ese paso sigue pendiente.
 
-**[Ver el vídeo y copiar el prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Descargar el MP4 de partida](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparación y créditos](../../examples/compound/) · [Archivo de instrucciones](../../examples/compound/prompt.txt) · [Paquete de edición para Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
+**[Ver el vídeo y copiar el prompt](https://barca.corvus.gent/compound/)** · [Descargar el MP4 de partida](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Preparación y créditos](../../examples/compound/) · [Archivo de instrucciones](../../examples/compound/prompt.txt) · [Paquete de edición para Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>Copiar la instrucción para Compound</summary>

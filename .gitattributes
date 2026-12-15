@@ -30,3 +30,4 @@ examples/vision.html linguist-generated=true
 examples/pressure.svg linguist-generated=true
 src/remontada/*.template.html linguist-detectable=false
 *.messi binary
+web/index.html linguist-generated=true

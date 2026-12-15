@@ -1,6 +1,6 @@
 # Remontada for Python
 
-[Listen to Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0)
+[Listen to Para Leo](https://barca.corvus.gent/para-leo/) · [Code](https://github.com/gabe-maxxing/remontada-analysis) · [Release](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0)
 
 Make a pass audible, draw the same score on paper and on screen, then render a video. The source of this package is Kaoly 1.2 (`.kao`). The Python files beside it are compiler output. Python users need no Kaoly installation, accounts, API keys or GPU.
 
@@ -141,7 +141,7 @@ If local team labels survive a missing shirt vector, add `--team-guard` to `--hy
 
 ## Review a handover offline
 
-[Open the 37-ID demo](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/) · [Kaoly review module](src/remontada/review.kao) · [Threshold study](benchmark/README.md)
+[Open the 37-ID demo](https://barca.corvus.gent/ids/) · [Kaoly review module](src/remontada/review.kao) · [Threshold study](benchmark/README.md)
 
 ```sh
 remontada review examples/tracks.json --out my-review.html

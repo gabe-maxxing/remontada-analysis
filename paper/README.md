@@ -3,7 +3,7 @@
 
 Gabriel Van Langenhove · 13 December 2026 · Independent preprint · v0.2.0
 
-[Read the paper](identity.pdf) · [Inspect the 37 IDs](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/) · [Methods and measured results](../benchmark/) · [Kaoly source](identity.kao)
+[Read the paper](identity.pdf) · [Inspect the 37 IDs](https://barca.corvus.gent/ids/) · [Methods and measured results](../benchmark/) · [Kaoly source](identity.kao)
 
 A three-second clip illustrates how two nine-observation tracks can have very different weights. We separately test the model in a controlled ByteTrack replay of 30 football clips from [SportsMOT](https://github.com/MCG-NJU/SportsMOT). The paper reports both the benefit at fixed observation coverage and the cost of retaining fewer observations at a fixed ID count.
 

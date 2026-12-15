@@ -2,7 +2,7 @@
 
 **Ready for the final edit on Mac.** Gabriel Van Langenhove turned Lionel Messi’s 97 completed passes at Wembley on 28 May 2011 into a score for 11 voices. This excerpt plays the last 46 notes, from Sergio Busquets to Ibrahim Afellay. The timing follows the music.
 
-[Visual brief (PDF)](Compound-brief.pdf) · [Play the 20.5-second cut](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/) · [Get the edit kit](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip) · [Check all 46 cues](cues.csv)
+[Visual brief (PDF)](Compound-brief.pdf) · [Play the 20.5-second cut](https://barca.corvus.gent/compound/) · [Get the edit kit](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip) · [Check all 46 cues](cues.csv)
 
 ## On the editor’s Mac
 

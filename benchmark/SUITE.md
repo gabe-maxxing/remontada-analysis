@@ -1,6 +1,6 @@
 # Which IDs would you trust in a match?
 
-[Run the suite in Kaoly](suite.kao) · [Combined report](suite.json) · [Validation counts](selection_val.json) · [Try the inspector](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)
+[Run the suite in Kaoly](suite.kao) · [Combined report](suite.json) · [Validation counts](selection_val.json) · [Try the inspector](https://barca.corvus.gent/ids/)
 
 The question behind this release was whether we could make fewer wrong joins while recovering at least a quarter of the available handovers. We set two requirements for the **pooled selection**. At least 95% of the links we choose should be correct, and we should recover at least 25% of eligible handovers. We count all misses, including abstentions.
 

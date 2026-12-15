@@ -8,7 +8,7 @@
 
 *Cada passada, una nota.* Chaque passe, une note. Écoutez les 97 passes réussies de Messi à Wembley, revivez l’action qui a permis à Villa de marquer le quatrième but ou découvrez ce qui se passe quand un système de suivi perd un joueur de vue.
 
-[Écouter Para Leo](https://para-leo-remontada.lithenoodle8.chatgpt.site) · [Télécharger la version 0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
+[Écouter Para Leo](https://barca.corvus.gent/para-leo/) · [Télécharger la version 0.8.0](https://github.com/gabe-maxxing/remontada-analysis/releases/tag/v0.8.0) · [Guide de Kaoly](../../KAOLY.md) · [Bibliothèque Python](../../LIBRARY.md)
 
 ## Langage et technologies
 
@@ -47,7 +47,7 @@ Avec [Messi Vision et Football Multiverse](../../benchmark/VISION.md), classez l
 
 Sur trois secondes de Bundesliga, le système de suivi a attribué **37 identifiants temporaires**. Une même personne peut en recevoir plusieurs si le système la perd de vue. Quelles trajectoires peut-on relier entre elles ?
 
-**[Explorer les 37 identifiants en ligne](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/)**
+**[Explorer les 37 identifiants en ligne](https://barca.corvus.gent/ids/)**
 
 Cliquez sur **Start review** pour comparer les trajectoires en commençant par le score le plus faible. **Below cutoff** limite la sélection aux scores inférieurs au seuil. Les deux trajectoires correspondent-elles à la même personne ? Choisissez **Same** (oui), **Different** (non) ou **Unsure** (incertain). Les étiquettes ne fusionnent pas les identifiants.
 
@@ -123,7 +123,7 @@ Sur 120 clips synthétiques où les joueurs se croisent, le sélecteur avec tous
 À Wembley en 2011, onze coéquipiers ont reçu des passes de Messi. Chacun a son propre timbre dans la partition. La seconde illustration retrace les deux passes décisives du pied gauche de Messi à David Villa lors du Clásico remporté 5–0.
 
 <img width="20%" alt="Messi brandit son maillot numéro 10 le 23 avril 2017." src="https://github.com/user-attachments/assets/92e1fbe9-ebe8-411e-9b68-d05df38dee4d" />
-<a href="https://para-leo-remontada.lithenoodle8.chatgpt.site"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="Para Leo, un disque où 97 marques de couleur représentent les passes réussies de Messi."></a>
+<a href="https://barca.corvus.gent/para-leo/"><img width="38%" src="../../examples/para-leo/para-leo.png" alt="Para Leo, un disque où 97 marques de couleur représentent les passes réussies de Messi."></a>
 <a href="../../examples/para-leo/antes-del-gol.svg"><img width="38%" src="../../examples/para-leo/antes-del-gol.png" alt="Deux passes de Messi à Villa lors du Clásico de 2010."></a>
 
 [Dédicace en espagnol](../../examples/para-leo/) · [Étude du match de Wembley](../../WEMBLEY.md) · [MP4, MP3, MIDI et illustrations](../../downloads/README.md) · [Sources en Kaoly](../../src/remontada/)
@@ -132,7 +132,7 @@ Sur 120 clips synthétiques où les joueurs se croisent, le sélecteur avec tous
 
 J’ai préparé cet extrait vertical de 20,5 secondes avec Kaoly, Pillow et FFmpeg. La consigne ci-dessous est prête à être utilisée dans Compound sur Mac. Les finitions dans Compound restent à faire.
 
-**[Voir le montage et copier le prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/)** · [Télécharger le MP4 de départ](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Préparation et crédits](../../examples/compound/) · [Fichier de consignes](../../examples/compound/prompt.txt) · [Kit de montage pour Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
+**[Voir le montage et copier le prompt](https://barca.corvus.gent/compound/)** · [Télécharger le MP4 de départ](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Préparation et crédits](../../examples/compound/) · [Fichier de consignes](../../examples/compound/prompt.txt) · [Kit de montage pour Compound](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/downloads/Para-Leo-Compound.zip)
 
 <details>
 <summary>Copier la consigne pour Compound</summary>

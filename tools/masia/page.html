@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Masia XI · Remontada Analysis</title>
+<meta name="description" content="Explore eleven ways of tracking football players across 3,000 frames. A Kaoly experiment by Gabriel Van Langenhove.">
+<meta name="theme-color" content="#050507">
+<link rel="canonical" href="https://barca.corvus.gent/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23004D98' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23A50044' d='M10 0h12v32H10z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--blue:#95dbff;--rose:#ff80b5;--gold:#edbb00;--grey:#afb7c7;--rule:#282b38;--mono:'SFMono-Regular','Liberation Mono',monospace}
+body{margin:0;background:#050507;color:#f6f7fa;font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(92%,1330px);margin:auto}a{color:inherit;text-underline-offset:.25em}a:hover,.blue,.ledger button:hover{color:var(--blue)}.gold{color:var(--gold)}.rose{color:var(--rose)}
+nav,footer,.row,.brand,.controls,.modes,.key,.stats{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+nav,footer,.row,.controls,.stats{justify-content:space-between}nav,footer{padding:1.35rem 0}nav{border-bottom:1px solid var(--rule)}
+nav a{text-decoration:none;font-size:.95rem}nav .row{gap:clamp(1rem,2.4vw,2.4rem)}
+.brand,.eyebrow,.mini{font:600 .85rem/1.4 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+.brand{gap:.7rem}.bars{height:1.25rem;width:1.9rem;background:repeating-linear-gradient(90deg,#238aff 0 6px,transparent 6px 8px,#ec286f 8px 14px,transparent 14px 16px)}
+.hero{display:grid;grid-template-columns:1.45fr 1fr;grid-template-rows:auto auto;column-gap:5%;padding:clamp(1.6rem,3.8vw,3.7rem) 0}
+.intro{align-self:end}.details{align-self:start;margin-top:1.7rem}
+.stage{position:relative;grid-area:1/1/3/2;isolation:isolate;align-self:center;min-width:0}
+.viewport{position:relative;display:grid;place-items:center;aspect-ratio:1.17;overflow:hidden;touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse at 50% 50%,#1d22485c,transparent 70%),repeating-linear-gradient(90deg,#a5004407 0 10%,#004d9808 10% 20%)}
+.viewport:active{cursor:grabbing}.scene{position:absolute;width:83%;aspect-ratio:1;pointer-events:none;transform-origin:50% 50%}
+.scene img,.scene svg{position:absolute;inset:0;width:100%;height:100%}.scene svg{overflow:visible}
+.crop{position:absolute;width:16px;height:16px;border:0 solid #515771}.tl{left:0;top:0;border-left-width:1px;border-top-width:1px}.tr{right:0;top:0;border-top-width:1px;border-right-width:1px}.bl{left:0;bottom:0;border-bottom-width:1px;border-left-width:1px}.br{right:0;bottom:0;border-bottom-width:1px;border-right-width:1px}
+.mini,.tiny,footer{color:var(--grey)}.tiny,footer{font-size:.92rem}.meta{position:absolute;left:1.1rem;top:1.1rem;font:500 .84rem/1.6 var(--mono);color:var(--grey);pointer-events:none}
+h1,h2,p{margin:0}h1{font-size:clamp(3.5rem,6.2vw,6.4rem);line-height:1;letter-spacing:-.07em;margin:.75rem 0 1.15rem}
+h2{font-size:clamp(2rem,3.75vw,3.7rem);line-height:1.1;letter-spacing:-.045em;margin:.35rem 0 1rem}
+i{font-family:Georgia,'Liberation Serif',serif;font-weight:400}p{color:#c3cbd8;max-width:70ch;text-wrap:pretty}strong{color:#f5f6fa}.intro p{font-size:clamp(1.05rem,1.3vw,1.25rem)}
+button,select{cursor:pointer;color:inherit;background:transparent;font-family:inherit;font-size:.95rem;font-weight:600;line-height:1.35;border:1px solid #444756;border-radius:4px;padding:.65rem .95rem}
+button:hover,select:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.controls{margin:1rem 0;gap:.45rem}.modes{gap:.35rem}.modes button{border-color:transparent;color:var(--grey)}button[aria-pressed=true]{color:#111320;background:#e6ecf9}
+#play{min-width:5.2rem}.key{font-size:.89rem;gap:.5rem 1.1rem;margin-bottom:.7rem}.key span{display:inline-flex;align-items:center;gap:.42rem}
+.key span:before{content:'';width:.7rem;height:.7rem;border:1.5px solid currentColor}.key .range:before{background:#70dff65c}
+.key .target:before,.key .start:before{border-radius:50%;background:currentColor}.key .cap:before{border:0;border-top:2px dashed currentColor;width:.95rem;height:0}
+select{appearance:none;width:100%;margin:.5rem 0 0;padding-right:2.5rem;font-size:1rem;background:#0d0e16 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cpath d='M1,2L8,9L15,2' stroke='%23bbccef' fill='none' stroke-width='2'/%3E%3C/svg%3E") right 1rem center no-repeat}
+.stats{padding:1.1rem 0;border-bottom:1px solid var(--rule);margin:0 0 1.2rem;gap:.5rem}.stats b{font-size:clamp(1.5rem,2.55vw,2.5rem);display:block;letter-spacing:-.05em}.stats span{font-size:.93rem;color:var(--grey)}
+.stats div:first-child b{color:var(--blue)}#brief{min-height:4.7rem}#note{margin-top:.6rem}#label{font-size:.9rem;color:var(--grey)}
+#compare{position:absolute;inset:0;display:grid;align-content:center;gap:clamp(.65rem,1.6vw,1.7rem);padding:4% 5%;font-size:clamp(.86rem,1.15vw,1rem)}
+#compare>div{display:grid;grid-template-columns:7.6rem 1fr 6rem;gap:.7rem;align-items:center}
+#compare b{font-family:var(--mono);text-align:right;font-size:.93em}#compare em{position:relative;background:#343748;height:3px}
+#compare em:before{content:'';position:absolute;left:22%;height:18px;width:1px;top:-8px;background:#a5afc7}
+#compare em:after{content:'';position:absolute;left:var(--l);width:var(--w);height:5px;top:-1px;background:var(--col)}
+#compare small{position:absolute;left:var(--p);width:11px;height:11px;border-radius:50%;top:-4px;transform:translateX(-50%);background:var(--col)}
+#compare .mini{font-size:.8rem}body.compare .viewport{cursor:auto;touch-action:auto}
+[hidden]{display:none!important}.block{border-top:1px solid var(--rule);padding:3rem 0;content-visibility:auto;contain-intrinsic-size:auto 620px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6%}.grid p{margin:1rem 0}
+.scroller{overflow-x:auto;margin:1.5rem 0}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #272936;padding:.9rem .65rem}
+th{font-size:.9rem;font-weight:500;color:#bdc6d6}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#050507}
+tbody tr:hover,tbody tr:hover td:first-child{background:#151824}
+.group{display:inline-block;width:2.25rem;margin-right:.65rem;text-align:center;padding:.1rem 0;font:700 1rem/1.5 var(--mono);background:#a50044;color:white;clip-path:polygon(0 16%,24% 0,38% 0,44% 11%,56% 11%,62% 0,76% 0,100% 16%,100% 38%,86% 38%,86% 100%,14% 100%,14% 38%,0 38%)}
+.g5,.g6,.g7{background:#004d98}.g8,.g9,.g10{background:#454b60}.g11{background:var(--gold);color:#110f06}
+.ledger{display:grid;grid-template-columns:1fr auto;gap:.6rem 1rem;align-items:center}.ledger b{font:1rem var(--mono)}.ledger span{height:2px;display:block;background:#303342}.ledger small{height:100%;display:block;background:var(--blue)}
+.ledger button{padding:.3rem 0;font-weight:400;text-align:left;border:none}
+#draw{width:100%;accent-color:var(--gold)}.weights{display:flex;flex-direction:column;gap:.4rem;margin:1rem 0}.weights div{padding:.25rem .4rem;display:flex;justify-content:space-between;border-left:2px solid var(--gold);font-size:.96rem}
+footer{border-top:1px solid var(--rule);padding:1.7rem 0 2.6rem}footer .row{font-size:.94rem}
+@media(max-width:850px){
+ .hero,.grid{display:flex;flex-direction:column;align-items:stretch}.hero{gap:1.35rem}.intro{order:0}.stage{order:1;width:100%;max-width:640px}.details{order:2;margin:0}
+ .intro p{font-size:1rem}.meta{font-size:.75rem;top:.7rem;left:.7rem}.eyebrow{font-size:.8rem}h1{font-size:clamp(3.3rem,12vw,4.2rem);margin:.45rem 0 .7rem}
+ .controls{margin:.75rem 0}.controls button{padding:.6rem .65rem;font-size:.9rem}.modes{gap:.1rem}#play{min-width:4rem}
+ .stats b{font-size:1.8rem}.stats span{font-size:.85rem}nav{gap:.7rem}nav .brand,nav a{font-size:.82rem}nav .hide{display:none}
+ .block{padding:2rem 0}.grid{gap:2.4rem}.group{margin-right:.3rem}td,th{padding:.8rem .35rem}td:first-child{font-size:.9rem}.scroller{font-size:.94rem}
+ #compare{gap:clamp(.45rem,2.2vw,1.3rem);padding:3%}#compare>div{grid-template-columns:6.3rem 1fr 4.65rem;gap:.3rem}#brief{min-height:0}
+ .key{font-size:.84rem;gap:.4rem .8rem}.viewport{aspect-ratio:1.05}.scene{width:94%}
+}
+@media(max-width:410px){.hero .controls button{padding:.58rem .42rem}.viewport{aspect-ratio:1}.meta{font-size:.73rem;line-height:1.3}.key{font-size:.8rem}.brand{letter-spacing:.035em}nav .row{gap:.6rem}}
+</style></head>
+<body><main>
+<nav><a class="brand" href="/"><span class="bars"></span>Remontada</a>
+<div class="row"><a href="#metrics">The XI</a><a href="#field" class="hide">Benchmarks</a><a href="#joker" class="hide">El Comodí</a><a href="/para-leo/">Para Leo</a><a href="https://github.com/gabe-maxxing/remontada-analysis">GitHub</a></div></nav>
+<section class="hero">
+<div class="intro"><div class="eyebrow blue">KAOLY  /  FOOTBALL TRACKING</div>
+<h1>La Masia <i>XI</i></h1>
+<p>When players cross paths, can we keep their identities straight? Explore eleven settings of one football tracker.</p></div>
+<div class="stage">
+<div class="viewport" id="view" aria-label="Tracking objectives. Use the view controls below or drag to rotate.">
+<div class="scene" id="scene">
+<img id="mesh" src="orbit-680.webp" srcset="orbit-680.webp 680w, orbit-1200.webp 1200w" sizes="(max-width: 720px) 85vw, 600px" width="680" height="680" fetchpriority="high" alt="Eleven-dimensional cube projected onto a plane">
+<svg viewBox="-350 -350 700 700" fill="none" aria-hidden="true">
+<polygon id="cut" points="@@SLICE@@" stroke="#ff77aa" stroke-dasharray="6 6" stroke-width="1.8"/>
+<polygon id="area" stroke="#adfaff" fill="#49dffa" fill-opacity=".29" stroke-width="3"/>
+<path d="M@@START@@L@@GOAL@@" stroke="#100f1f" stroke-width="4" stroke-dasharray="9 8"/>
+<path d="M@@START@@L@@GOAL@@" stroke="#edbb00" stroke-width="2.1" stroke-dasharray="9 8"/>
+<g transform="translate(@@START@@)" stroke="white"><circle r="13" stroke-width="1.8"/><circle r="6" fill="white"/></g>
+<g transform="translate(@@GOAL@@)" stroke="#edbb00"><circle r="13" stroke-width="1.8"/><circle r="6" fill="#edbb00"/></g>
+</svg></div>
+<div id="meta" class="meta">2,048 vertices<br>11,264 edges</div><div id="compare" hidden></div>
+<div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+</div>
+<div class="controls"><div class="modes" role="group" aria-label="Projection"><button id="orbit" aria-pressed="true">11D orbit</button><button id="layers" aria-pressed="false">Layers</button><button id="profile" aria-pressed="false">Compare</button></div><button id="play">Pause</button></div>
+<div class="key" id="legend"><span class="start">Baseline</span><span class="target gold">Target</span><span class="range blue">Possible range</span><span class="cap rose">IDF1 limit</span></div>
+<div class="tiny">Conceptual projection · measured inputs · 15 SportsMOT clips</div>
+</div>
+<div class="details"><label for="setting" class="mini">Tracker setting</label><select id="setting"></select>
+<div class="stats" id="stats" aria-live="polite"></div><p id="brief"></p><p id="note" class="tiny"></p></div>
+</section>
+<section class="block" id="metrics"><div class="eyebrow blue">The starting XI  /  8 measured</div><h2>Every trade-off, <i>in numbers.</i></h2>
+<p>Compare the selected setting with the original La Masia run. Intervals describe changes from baseline, using all 3,125 ways to resample five source videos. With only five sources, treat the ranges as exploratory.</p>
+<div class="scroller"><table><thead><tr><th>Objective</th><th>Weight</th><th>Baseline</th><th id="current">Selected</th><th>Change</th><th>95% interval</th><th>Goal</th></tr></thead><tbody id="matrix"></tbody></table></div>
+<p class="tiny">Changes in percentages use percentage points. Long gaps count labelled player-frames in runs of at least one second without the mapped ID. Track size is compressed trajectory data per 10 seconds. Asterisks mark illustrative goals. Switches use a log scale in the projection, as do bytes. A dash means unmeasured or unset.</p>
+</section>
+<section class="block grid"><div><div class="eyebrow rose">Where the boxes stop us</div><h2>The ceiling <i>moves.</i></h2><p id="bound"></p><p>We count the most matches possible in each frame, even allowing perfect identities. For IDF1 we use 50% overlap. For HOTA we combine 19 overlap thresholds and allow perfect association. These optimistic limits can change if we move, add or remove detection boxes.</p>
+<p class="tiny">HOTA combines detection and association. We keep it as a separate check outside the eleven axes. The pink slice in the 11D view shows the IDF1 limit. Projections can overlap on screen.</p></div>
+<div><div class="eyebrow blue">Sensitivity  /  30,720 draws</div><h2>Who comes <i>first?</i></h2><p id="sensitivity"></p><div id="ranking" class="ledger"></div><p class="tiny">Select any setting to inspect it. Each draw uses the same eight weights for all settings, sampled uniformly on the simplex. We compare relative error reduction. The probability is conditional on this choice of weights.</p></div></section>
+<section class="block grid" id="joker"><div><div class="eyebrow gold">No. 11  /  Fixed share of 11%</div><h2>El <i>Comodí.</i></h2><p>What if preserving an assist matters more than tracking the ball? The wildcard draws six football tests, then varies how much each one counts. Try the same 60 rounds for every setting.</p><p id="three"></p><p class="tiny">Ten of thirteen inputs are still open. Incomplete draws remain unscored. The eight-axis sensitivity calculation above is separate.</p></div>
+<div><div class="row"><label for="draw" class="mini">Internal weights</label><output class="gold" id="round"></output></div><input id="draw" type="range" min="1" max="60" value="1"><div id="weights" class="weights"></div><p class="tiny">Each round totals 100% inside the wildcard. The outer weight stays at 11%. Shared seed 20170308.</p></div></section>
+<section class="block" id="field"><div class="eyebrow blue">Local comparison  /  3,000 frames</div><h2>On the <i>same pitch.</i></h2>
+<p>One fixed La Masia setting against three online trackers, on 15 football clips from SportsMOT validation. Each starts with the same YOLO11n detections. La Masia can use future frames and refine the boxes. This comparison gives it an offline advantage.</p>
+<div class="scroller"><table><thead><tr><th>Tracker</th><th>HOTA ↑</th><th>IDF1 ↑</th><th>Switches ↓</th><th>Recall ↑</th><th>Precision ↑</th><th>Long gaps ↓</th><th>AssA ↑</th><th>DetA ↑</th><th>kB ↓</th></tr></thead><tbody id="local"></tbody></table></div>
+<p class="tiny">No global rank. The <a href="https://arxiv.org/abs/2304.05170">published SportsMOT test</a> covers multiple sports under a different protocol. Track IDs are anonymous. This study measures continuity and localisation.</p></section>
+<footer><span>Gabriel Van Langenhove · Built with Kaoly (.kao)</span>
+<div class="row"><a href="/para-leo/">Para Leo</a><a href="/ids/">Track IDs</a><a href="/compound/">Compound</a><a href="https://github.com/gabe-maxxing/remontada-analysis/tree/main/tools/masia">Source &amp; credits</a></div>
+<span class="tiny">Independent research · SportsMOT · TrackEval · Visual inspiration by 4rchive.md</span></footer>
+</main><script>
+const D=@@DATA@@;
+const nm={base:'Baseline',gini:'Gini',tree:'Sequoia',zoom:'Zoom',field:'Pitch',field_bridge:'Pitch + bridge',bridge:'Bridge',line:'Sideline',line_bridge:'Sideline + bridge',full:'Full filter',full_bridge:'Full + bridge'};
+const el=id=>document.getElementById(id),view=el('view'),scene=el('scene');
+const pct=(v,n=2)=>(100*v).toFixed(n)+'%',base=D.arms.base.values;
+let key=D.chosen,mode='orbit',inside=true,drag=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let running=!reduced.matches;
+const period=52000;
+const spin=scene.animate([{transform:'rotate(0turn)'},{transform:'rotate(1turn)'}],{duration:period,iterations:Infinity,easing:'linear'});
+function sync(){
+ const animate=running&&inside&&!document.hidden&&mode!=='profile';
+ if(animate&&spin.playState!=='running')spin.play();
+ if(!animate&&spin.playState!=='paused')spin.pause();
+ el('play').textContent=running?'Pause':'Play'
+}
+el('play').onclick=()=>{running=!running;sync()};
+document.addEventListener('visibilitychange',sync);
+reduced.addEventListener('change',()=>{if(reduced.matches){running=false;sync()}});
+if('IntersectionObserver' in window)new IntersectionObserver(items=>{inside=items[0].isIntersecting;sync()}).observe(view);
+view.onpointerdown=e=>{
+ if(mode==='profile'||!e.isPrimary||e.button!==0)return;
+ view.setPointerCapture(e.pointerId);drag=[e.clientX,spin.currentTime||0,running];running=false;sync()
+};
+view.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return;
+ spin.currentTime=((drag[1]+(e.clientX-drag[0])*period/view.clientWidth)%period+period)%period
+};
+view.onpointercancel=()=>{if(drag)running=drag[2];drag=null;sync()};
+view.onlostpointercapture=()=>drag=null;
+function change(id){
+ const profile=id==='profile';
+ if(!profile&&el('mesh').getAttribute('src')!==id+'-680.webp'){
+   el('mesh').setAttribute('srcset',id+'-680.webp 680w, '+id+'-1200.webp 1200w');
+   el('mesh').src=id+'-680.webp'
+ }
+ mode=id;document.body.classList.toggle('compare',profile);
+ for(let item of ['scene','meta','legend','play'])el(item).hidden=profile;
+ for(let choice of ['orbit','layers','profile'])el(choice).setAttribute('aria-pressed',String(mode===choice));
+ el('compare').hidden=!profile;
+ el('meta').innerHTML=mode==='orbit'?'2,048 vertices<br>11,264 edges':'2,048 vertices<br>10 contours';
+ el('brief').textContent=profile?'Each bar shows how far a setting closes the gap between baseline and target. Left of the vertical line means a loss.':mode==='orbit'?'The blue outline shows where this setting could land. Latency, memory and El Comodí still need measurements.':'Each contour joins the outermost corners with the same number of objectives at their target. Blue marks the possible range for this setting.';
+ el('note').textContent=profile?'One scale for all eight measured axes. Switches and bytes use log progress. See the table for the goals.':'Drag to rotate. Gold points toward the target. The highlighted range covers all three unknown axes from baseline to goal.';
+ sync()
+}
+for(let id of ['orbit','layers','profile'])el(id).onclick=()=>change(id);
+for(let k in nm){let o=document.createElement('option');o.textContent=nm[k];o.value=k;el('setting').appendChild(o)}
+el('setting').onchange=e=>{key=e.target.value;update()};
+function fmt(k,x,delta=false){
+ if(x==null)return '—';let prefix=delta&&x>0?'+':'';
+ return prefix+(k==='switches'?x.toFixed(delta&&!Number.isInteger(x)?1:0):k==='bytes'?(x/1000).toFixed(2)+' kB':k==='p95_ms'?x+' ms':delta?(x*100).toFixed(2):pct(x))
+}
+function update(){
+ const a=D.arms[key],v=a.values;
+ el('setting').value=key;
+ el('area').setAttribute('points',a.range);
+ el('cut').setAttribute('transform','translate('+a.shift+')');
+ el('compare').innerHTML='<div class="mini"><span>Objective</span><span>Progress</span><b>Closed</b></div>'+D.axes.filter(o=>a.gain[o.key]!=null).map(o=>{
+ const value=a.gain[o.key],p=22+value*78;
+ return '<div><span>'+o.label+'</span><em style="--col:'+(value<0?'var(--rose)':'var(--blue)')+';--l:'+Math.min(22,p)+'%;--w:'+Math.abs(22-p)+'%;--p:'+p+'%"><small></small></em><b>'+pct(value,1)+'</b></div>'
+ }).join('');
+ el('stats').innerHTML=['idf1','precision','switches'].map((k,i)=>'<div><b>'+fmt(k,v[k])+'</b><span>'+['IDF1','Precision','ID switches'][i]+'</span></div>').join('');
+ el('current').textContent=nm[key];
+ el('matrix').innerHTML=D.axes.map(o=>{
+ let j=o.key,iv=a.delta_ci95[j],d=v[j]==null?null:v[j]-base[j];
+ return '<tr><td><span class="group g'+o.number+'">'+o.number+'</span>'+o.label+(o.direction==='min'?' ↓':' ↑')+'</td><td>'+o.weight+'%</td><td>'+fmt(j,base[j])+'</td><td class="blue">'+fmt(j,v[j])+'</td><td>'+fmt(j,d,true)+'</td><td>'+(iv?iv.map(x=>fmt(j,x,true)).join(' to '):'—')+'</td><td>'+(j==='p95_ms'?'&lt; ':'')+fmt(j,o.target)+(o.target!==null&&!o.agreed?'*':'')+'</td></tr>'}).join('');
+ el('bound').innerHTML='For <strong>'+nm[key]+'</strong>, IDF1 reaches <strong>'+pct(v.idf1)+'</strong> with a fixed-box ceiling of <strong class="rose">'+pct(a.bounds.idf1)+'</strong>. HOTA reaches <strong>'+pct(v.hota)+'</strong> with a ceiling of <strong class="rose">'+pct(a.bounds.hota)+'</strong>. The goals are 95% and 80% respectively.';
+ el('sensitivity').textContent=nm[key]+' ranks first in '+pct(a.win,2)+' of draws. '+(D.pareto_8.includes(key)?'It is one of five settings on the observed Pareto front. No other setting matches or improves every observed metric while improving at least one.':'Another setting matches or improves all eight observed metrics and beats at least one.');
+ el('ranking').innerHTML=Object.keys(D.arms).sort((a,b)=>D.arms[b].win-D.arms[a].win).map(n=>{
+ let p=D.arms[n].win;return '<button data-id="'+n+'" class="'+(n===key?'blue':'')+'">'+nm[n]+'<span><small style="width:'+pct(p)+'"></small></span></button><b>'+pct(p,2)+'</b>'}).join('');
+ el('three').textContent='For this setting, the average first detection took '+a.joker.B3.toFixed(1)+' ms. Recall on the most overlapped tenth of tracks was '+pct(a.joker.B4)+'. The same ID returned immediately across '+a.joker.returned+' of '+a.joker.gaps+' gaps of 5–15 seconds.';
+}
+el('ranking').onclick=e=>{let b=e.target.closest('button');if(b){key=b.dataset.id;update();document.querySelector('.hero').scrollIntoView()}};
+const labels={B1:'Team recognition',B2:'Visible ball recall',B3:'Time to first match',B4:'Hardest tracks',N1:'Return after absence',N2:'Confidence calibration',N3:'Possession',N4:'Energy per frame',C1:'Pass attribution',C2:'Camera cuts',C3:'Substitution delay',C4:'Correction time',C5:'Goals and assists'};
+function draw(){let r=Number(el('draw').value);el('round').textContent=r+' / 60';el('weights').innerHTML=Object.entries(D.draws[r-1]).map(([j,w])=>'<div style="background:linear-gradient(to right,#edbb0026 '+w+'%,transparent '+w+'%)"><span>'+labels[j]+'</span><b>'+w+'%</b></div>').join('')}
+el('draw').oninput=draw;
+el('local').innerHTML=Object.entries(D.local).sort((a,b)=>b[1].hota-a[1].hota).map(([k,v])=>'<tr class="'+(k===D.chosen?'blue':'')+'"><td>'+({line_bridge:'La Masia · Sideline + bridge',bytetrack:'ByteTrack',botsort:'BoT-SORT',ocsort:'OC-SORT'}[k])+'</td>'+['hota','idf1','switches','recall','precision','outage_1s','assa','deta','bytes'].map(j=>'<td>'+fmt(j,v[j])+'</td>').join('')+'</tr>').join('');
+update();draw();change("orbit")
+</script></body></html>

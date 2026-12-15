@@ -1,6 +1,6 @@
 # Para Leo · Ready for Compound
 
-[Watch the input and copy the prompt](https://para-leo-remontada.lithenoodle8.chatgpt.site/compound/) · [Download the vertical MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Copy the finishing prompt](prompt.txt) · [Listen to all 97 notes](https://para-leo-remontada.lithenoodle8.chatgpt.site/)
+[Watch the input and copy the prompt](https://barca.corvus.gent/compound/) · [Download the vertical MP4](https://raw.githubusercontent.com/gabe-maxxing/remontada-analysis/main/examples/compound/para-leo-vertical.mp4) · [Copy the finishing prompt](prompt.txt) · [Listen to all 97 notes](https://barca.corvus.gent/para-leo/)
 
 <img src="preview.jpg" width="300" alt="Para Leo record sleeve with the active receiver, pass count and Kaoly credit.">
 

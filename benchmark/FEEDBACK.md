@@ -13,7 +13,7 @@ On the 15 controlled SportsMOT validation replays, sorting by the **lowest new s
 
 ## Try a local review round
 
-Use a tracking report and the matching JSON saved in the [inspector](https://para-leo-remontada.lithenoodle8.chatgpt.site/ids/). The example assumes you saved at least one **Same** and one **Different** decision in `labels.json`.
+Use a tracking report and the matching JSON saved in the [inspector](https://barca.corvus.gent/ids/). The example assumes you saved at least one **Same** and one **Different** decision in `labels.json`.
 
 ```python
 import json
