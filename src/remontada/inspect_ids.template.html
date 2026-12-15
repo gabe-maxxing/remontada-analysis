@@ -126,7 +126,7 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 <div class="legend"><span>Past</span><span class="future">Future</span><span class="others">Other IDs</span><span class="other" id="pairKey" hidden></span></div>
 <div id="compare" hidden></div>
 <div class="scrub">
-<div class="row"><label id="frameReadout">Frame <input type="number" min="0" step="1" inputmode="numeric" id="frameNumber" aria-label="Frame number"></label><div class="row"><button id="back" aria-label="Previous frame">−1</button><button id="ahead" aria-label="Next frame">+1</button><button id="reset">First hit</button><button id="last">Last hit</button></div></div>
+<div class="row"><label id="frameReadout">Frame <input type="number" min="0" step="1" inputmode="numeric" id="frameNumber" aria-label="Frame number"></label><div class="row"><button id="back" aria-label="−1 frame">−1</button><button id="ahead" aria-label="+1 frame">+1</button><button id="reset">First hit</button><button id="last">Last hit</button></div></div>
 <svg id="coverage" aria-label="Frames containing the selected ID" preserveAspectRatio="none"></svg>
 <input type="range" min="0" id="frame" aria-label="Current frame">
 <div class="row fine muted"><span>Frame 0</span><span id="seconds"></span><span id="end"></span></div>
@@ -218,6 +218,10 @@ function report(){
  $('nextSelected').textContent='Selected · '+(pickIndex<0?'':(pickIndex+1)+'/')+picks.length;
  selectReview(pair);
  const t=selected;
+ const partner=pair&&byId.get(pair.source===t.id?pair.target:pair.source);
+ $('coverage').setAttribute('viewBox',`0 0 ${N*5} 16`);
+ function bar(track,c,offset){return track.hits.map(a=>`<rect x="${a.i*5}" y="${offset}" width="4" height="${partner?7:16}" fill="${c}"/>`).join('')}
+ $('coverage').innerHTML=bar(t,gold,0)+(partner?bar(partner,rose,9):'');
  $('chosen').textContent='ID '+t.id;
  $('weight').textContent=score(t.identity_weight);
  $('position').textContent='Rank '+t.identity_rank+' of '+tracks.length+' · '+t.count+' frames · '+(t.count>10?'Kept':'Dropped')+' by >10';
@@ -298,9 +302,6 @@ function view(){
  $('plot').innerHTML=marks+`<text x="${lx}" y="${ly}" fill="#b9c9de" font-family="monospace" font-size="${21*unit}" pointer-events="none">${current.length} active IDs</text>`;
  $('pairKey').hidden=!partner;
  $('pairKey').textContent=partner?'ID '+partner.id:'';
- $('coverage').setAttribute('viewBox',`0 0 ${N*5} 16`);
- function bar(track,c,offset){return track.hits.map(a=>`<rect x="${a.i*5}" y="${offset}" width="4" height="${partner?7:16}" fill="${c}"/>`).join('')}
- $('coverage').innerHTML=bar(t,gold,0)+(partner?bar(partner,rose,9):'');
  $('frame').value=now;
  $('frameNumber').value=now;
  $('seconds').textContent='Shot '+data.shots[now]+' · '+fmt(now/fps)+' s · '+fps+' fps';

@@ -2,6 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Track inspector · Remontada Analysis</title>
+<link rel="canonical" href="https://barca.corvus.gent/ids/">
+<meta name="description" content="Explore 37 temporary football track IDs in three seconds and review which observations belong together.">
 <meta name="theme-color" content="#101f3a">
 <style>
 *{box-sizing:border-box}
@@ -100,7 +102,7 @@ footer{border-top:1px solid var(--rule);border-bottom:0}
 }
 </style></head>
 <body>
-<header><span class="brand">REMONTADA ANALYSIS</span><span class="eyebrow">Kaoly .kao &nbsp; / &nbsp; Bundesliga sample</span></header>
+<header><a class="brand" style="text-decoration:none;color:inherit" href="/">REMONTADA ANALYSIS</a><span class="eyebrow">Kaoly .kao &nbsp; / &nbsp; Bundesliga sample</span></header>
 <div class="intro">
 <div><h1 id="headline"></h1><p>Select a temporary ID to follow its path. One person can have several IDs.</p></div>
 <div class="comparison"><b id="cutoff"></b><p id="removed"></p><button id="example" hidden></button></div>
@@ -312,7 +314,7 @@ function setupReview(data, openPair) {
 <div class="legend"><span>Past</span><span class="future">Future</span><span class="others">Other IDs</span><span class="other" id="pairKey" hidden></span></div>
 <div id="compare" hidden></div>
 <div class="scrub">
-<div class="row"><label id="frameReadout">Frame <input type="number" min="0" step="1" inputmode="numeric" id="frameNumber" aria-label="Frame number"></label><div class="row"><button id="back" aria-label="Previous frame">−1</button><button id="ahead" aria-label="Next frame">+1</button><button id="reset">First hit</button><button id="last">Last hit</button></div></div>
+<div class="row"><label id="frameReadout">Frame <input type="number" min="0" step="1" inputmode="numeric" id="frameNumber" aria-label="Frame number"></label><div class="row"><button id="back" aria-label="−1 frame">−1</button><button id="ahead" aria-label="+1 frame">+1</button><button id="reset">First hit</button><button id="last">Last hit</button></div></div>
 <svg id="coverage" aria-label="Frames containing the selected ID" preserveAspectRatio="none"></svg>
 <input type="range" min="0" id="frame" aria-label="Current frame">
 <div class="row fine muted"><span>Frame 0</span><span id="seconds"></span><span id="end"></span></div>
@@ -404,6 +406,10 @@ function report(){
  $('nextSelected').textContent='Selected · '+(pickIndex<0?'':(pickIndex+1)+'/')+picks.length;
  selectReview(pair);
  const t=selected;
+ const partner=pair&&byId.get(pair.source===t.id?pair.target:pair.source);
+ $('coverage').setAttribute('viewBox',`0 0 ${N*5} 16`);
+ function bar(track,c,offset){return track.hits.map(a=>`<rect x="${a.i*5}" y="${offset}" width="4" height="${partner?7:16}" fill="${c}"/>`).join('')}
+ $('coverage').innerHTML=bar(t,gold,0)+(partner?bar(partner,rose,9):'');
  $('chosen').textContent='ID '+t.id;
  $('weight').textContent=score(t.identity_weight);
  $('position').textContent='Rank '+t.identity_rank+' of '+tracks.length+' · '+t.count+' frames · '+(t.count>10?'Kept':'Dropped')+' by >10';
@@ -484,9 +490,6 @@ function view(){
  $('plot').innerHTML=marks+`<text x="${lx}" y="${ly}" fill="#b9c9de" font-family="monospace" font-size="${21*unit}" pointer-events="none">${current.length} active IDs</text>`;
  $('pairKey').hidden=!partner;
  $('pairKey').textContent=partner?'ID '+partner.id:'';
- $('coverage').setAttribute('viewBox',`0 0 ${N*5} 16`);
- function bar(track,c,offset){return track.hits.map(a=>`<rect x="${a.i*5}" y="${offset}" width="4" height="${partner?7:16}" fill="${c}"/>`).join('')}
- $('coverage').innerHTML=bar(t,gold,0)+(partner?bar(partner,rose,9):'');
  $('frame').value=now;
  $('frameNumber').value=now;
  $('seconds').textContent='Shot '+data.shots[now]+' · '+fmt(now/fps)+' s · '+fps+' fps';

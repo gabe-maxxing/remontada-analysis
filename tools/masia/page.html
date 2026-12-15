@@ -3,6 +3,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La Masia XI · Remontada Analysis</title>
 <meta name="description" content="Explore eleven ways of tracking football players across 3,000 frames. A Kaoly experiment by Gabriel Van Langenhove.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="La Masia XI · Remontada Analysis">
+<meta property="og:description" content="Explore 11 football tracker settings on 3,000 frames. See where identity, detection and cost pull in different directions.">
+<meta property="og:url" content="https://barca.corvus.gent/">
+<meta property="og:image" content="https://barca.corvus.gent/share.jpg">
+<meta property="og:image:alt" content="La Masia XI and the projected eleven-dimensional tracking space">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#050507">
 <link rel="canonical" href="https://barca.corvus.gent/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23004D98' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23A50044' d='M10 0h12v32H10z'/%3E%3C/svg%3E">
@@ -28,8 +37,8 @@ h1,h2,p{margin:0}h1{font-size:clamp(3.5rem,6.2vw,6.4rem);line-height:1;letter-sp
 h2{font-size:clamp(2rem,3.75vw,3.7rem);line-height:1.1;letter-spacing:-.045em;margin:.35rem 0 1rem}
 i{font-family:Georgia,'Liberation Serif',serif;font-weight:400}p{color:#c3cbd8;max-width:70ch;text-wrap:pretty}strong{color:#f5f6fa}.intro p{font-size:clamp(1.05rem,1.3vw,1.25rem)}
 button,select{cursor:pointer;color:inherit;background:transparent;font-family:inherit;font-size:.95rem;font-weight:600;line-height:1.35;border:1px solid #444756;border-radius:4px;padding:.65rem .95rem}
-button:hover,select:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.controls{margin:1rem 0;gap:.45rem}.modes{gap:.35rem}.modes button{border-color:transparent;color:var(--grey)}button[aria-pressed=true]{color:#111320;background:#e6ecf9}
+button:hover,select:hover{border-color:var(--blue)}[tabindex="0"]:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.controls{margin:1rem 0;gap:.45rem}.modes{gap:.35rem}.modes button{border-color:transparent;color:var(--grey)}.modes button[aria-pressed=true]{color:#111320;background:#e6ecf9}
 #play{min-width:5.2rem}.key{font-size:.89rem;gap:.5rem 1.1rem;margin-bottom:.7rem}.key span{display:inline-flex;align-items:center;gap:.42rem}
 .key span:before{content:'';width:.7rem;height:.7rem;border:1.5px solid currentColor}.key .range:before{background:#70dff65c}
 .key .target:before,.key .start:before{border-radius:50%;background:currentColor}.key .cap:before{border:0;border-top:2px dashed currentColor;width:.95rem;height:0}
@@ -73,9 +82,10 @@ footer{border-top:1px solid var(--rule);padding:1.7rem 0 2.6rem}footer .row{font
 <h1>La Masia <i>XI</i></h1>
 <p>When players cross paths, can we keep their identities straight? Explore eleven settings of one football tracker.</p></div>
 <div class="stage">
-<div class="viewport" id="view" aria-label="Tracking objectives. Use the view controls below or drag to rotate.">
+<div class="viewport" id="view" role="group" tabindex="0" aria-label="Tracking objectives. Use the arrow keys to rotate or Space to pause.">
 <div class="scene" id="scene">
-<img id="mesh" src="orbit-680.webp" srcset="orbit-680.webp 680w, orbit-1200.webp 1200w" sizes="(max-width: 720px) 85vw, 600px" width="680" height="680" fetchpriority="high" alt="Eleven-dimensional cube projected onto a plane">
+<picture><source id="modern" type="image/avif" srcset="orbit-680.avif 680w, orbit-1200.avif 1200w" sizes="(max-width: 695px) 86.5vw, (max-width: 850px) 602px, (max-width: 1446px) 43vw, 621px">
+<img id="mesh" src="orbit-680.webp" srcset="orbit-680.webp 680w, orbit-1200.webp 1200w" sizes="(max-width: 695px) 86.5vw, (max-width: 850px) 602px, (max-width: 1446px) 43vw, 621px" width="680" height="680" fetchpriority="high" alt="Eleven-dimensional cube projected onto a plane"></picture>
 <svg viewBox="-350 -350 700 700" fill="none" aria-hidden="true">
 <polygon id="cut" points="@@SLICE@@" stroke="#ff77aa" stroke-dasharray="6 6" stroke-width="1.8"/>
 <polygon id="area" stroke="#adfaff" fill="#49dffa" fill-opacity=".29" stroke-width="3"/>
@@ -96,7 +106,7 @@ footer{border-top:1px solid var(--rule);padding:1.7rem 0 2.6rem}footer .row{font
 </section>
 <section class="block" id="metrics"><div class="eyebrow blue">The starting XI  /  8 measured</div><h2>Every trade-off, <i>in numbers.</i></h2>
 <p>Compare the selected setting with the original La Masia run. Intervals describe changes from baseline, using all 3,125 ways to resample five source videos. With only five sources, treat the ranges as exploratory.</p>
-<div class="scroller"><table><thead><tr><th>Objective</th><th>Weight</th><th>Baseline</th><th id="current">Selected</th><th>Change</th><th>95% interval</th><th>Goal</th></tr></thead><tbody id="matrix"></tbody></table></div>
+<div class="scroller" tabindex="0" role="region" aria-label="Objective values and changes"><table><thead><tr><th>Objective</th><th>Weight</th><th>Baseline</th><th id="current">Selected</th><th>Change</th><th>95% interval</th><th>Goal</th></tr></thead><tbody id="matrix"></tbody></table></div>
 <p class="tiny">Changes in percentages use percentage points. Long gaps count labelled player-frames in runs of at least one second without the mapped ID. Track size is compressed trajectory data per 10 seconds. Asterisks mark illustrative goals. Switches use a log scale in the projection, as do bytes. A dash means unmeasured or unset.</p>
 </section>
 <section class="block grid"><div><div class="eyebrow rose">Where the boxes stop us</div><h2>The ceiling <i>moves.</i></h2><p id="bound"></p><p>We count the most matches possible in each frame, even allowing perfect identities. For IDF1 we use 50% overlap. For HOTA we combine 19 overlap thresholds and allow perfect association. These optimistic limits can change if we move, add or remove detection boxes.</p>
@@ -106,7 +116,7 @@ footer{border-top:1px solid var(--rule);padding:1.7rem 0 2.6rem}footer .row{font
 <div><div class="row"><label for="draw" class="mini">Internal weights</label><output class="gold" id="round"></output></div><input id="draw" type="range" min="1" max="60" value="1"><div id="weights" class="weights"></div><p class="tiny">Each round totals 100% inside the wildcard. The outer weight stays at 11%. Shared seed 20170308.</p></div></section>
 <section class="block" id="field"><div class="eyebrow blue">Local comparison  /  3,000 frames</div><h2>On the <i>same pitch.</i></h2>
 <p>One fixed La Masia setting against three online trackers, on 15 football clips from SportsMOT validation. Each starts with the same YOLO11n detections. La Masia can use future frames and refine the boxes. This comparison gives it an offline advantage.</p>
-<div class="scroller"><table><thead><tr><th>Tracker</th><th>HOTA ↑</th><th>IDF1 ↑</th><th>Switches ↓</th><th>Recall ↑</th><th>Precision ↑</th><th>Long gaps ↓</th><th>AssA ↑</th><th>DetA ↑</th><th>kB ↓</th></tr></thead><tbody id="local"></tbody></table></div>
+<div class="scroller" tabindex="0" role="region" aria-label="Local comparison of four trackers"><table><thead><tr><th>Tracker</th><th>HOTA ↑</th><th>IDF1 ↑</th><th>Switches ↓</th><th>Recall ↑</th><th>Precision ↑</th><th>Long gaps ↓</th><th>AssA ↑</th><th>DetA ↑</th><th>kB ↓</th></tr></thead><tbody id="local"></tbody></table></div>
 <p class="tiny">No global rank. The <a href="https://arxiv.org/abs/2304.05170">published SportsMOT test</a> covers multiple sports under a different protocol. Track IDs are anonymous. This study measures continuity and localisation.</p></section>
 <footer><span>Gabriel Van Langenhove · Built with Kaoly (.kao)</span>
 <div class="row"><a href="/para-leo/">Para Leo</a><a href="/ids/">Track IDs</a><a href="/compound/">Compound</a><a href="https://github.com/gabe-maxxing/remontada-analysis/tree/main/tools/masia">Source &amp; credits</a></div>
@@ -115,45 +125,71 @@ footer{border-top:1px solid var(--rule);padding:1.7rem 0 2.6rem}footer .row{font
 const D=@@DATA@@;
 const nm={base:'Baseline',gini:'Gini',tree:'Sequoia',zoom:'Zoom',field:'Pitch',field_bridge:'Pitch + bridge',bridge:'Bridge',line:'Sideline',line_bridge:'Sideline + bridge',full:'Full filter',full_bridge:'Full + bridge'};
 const el=id=>document.getElementById(id),view=el('view'),scene=el('scene');
-const pct=(v,n=2)=>(100*v).toFixed(n)+'%',base=D.arms.base.values;
+const base=D.arms.base.values;
+function decimal(value,n=2){
+ const fixed=value.toFixed(n);
+ return value!==0&&Number(fixed)===0?value.toPrecision(2):fixed
+}
+const pct=(v,n=2)=>decimal(100*v,n)+'%';
 let key=D.chosen,mode='orbit',inside=true,drag=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let running=!reduced.matches;
 const period=52000;
-const spin=scene.animate([{transform:'rotate(0turn)'},{transform:'rotate(1turn)'}],{duration:period,iterations:Infinity,easing:'linear'});
+const spin=typeof scene.animate==='function'&&scene.animate([{transform:'rotate(0turn)'},{transform:'rotate(1turn)'}],{duration:period,iterations:Infinity,easing:'linear'});
 function sync(){
- const animate=running&&inside&&!document.hidden&&mode!=='profile';
+ if(!spin)return;
+ const animate=running&&!(drag&&drag.moved)&&inside&&!document.hidden&&mode!=='profile';
  if(animate&&spin.playState!=='running')spin.play();
  if(!animate&&spin.playState!=='paused')spin.pause();
  el('play').textContent=running?'Pause':'Play'
 }
 el('play').onclick=()=>{running=!running;sync()};
 document.addEventListener('visibilitychange',sync);
-reduced.addEventListener('change',()=>{if(reduced.matches){running=false;sync()}});
+function motionChanged(){if(reduced.matches){running=false;sync()}}
+if(reduced.addEventListener)reduced.addEventListener('change',motionChanged);
+else if(reduced.addListener)reduced.addListener(motionChanged);
 if('IntersectionObserver' in window)new IntersectionObserver(items=>{inside=items[0].isIntersecting;sync()}).observe(view);
+function rotate(time){spin.currentTime=((time%period)+period)%period}
+view.onkeydown=e=>{
+ if(!spin||mode==='profile'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key===' '){e.preventDefault();if(!e.repeat)el('play').click();return}
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ e.preventDefault();rotate((spin.currentTime||0)+(e.key==='ArrowRight'?1:-1)*period/24)
+};
 view.onpointerdown=e=>{
- if(mode==='profile'||!e.isPrimary||e.button!==0)return;
- view.setPointerCapture(e.pointerId);drag=[e.clientX,spin.currentTime||0,running];running=false;sync()
+ if(!spin||mode==='profile'||!e.isPrimary||e.button!==0)return;
+ view.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,moved:false}
 };
 view.onpointermove=e=>{
- if(!drag||!e.isPrimary)return;
- spin.currentTime=((drag[1]+(e.clientX-drag[0])*period/view.clientWidth)%period+period)%period
+ if(!drag||drag.id!==e.pointerId)return;
+ const delta=e.clientX-drag.x;
+ if(!drag.moved){
+   if(Math.abs(delta)<5)return;
+   drag.moved=true;drag.time=spin.currentTime||0;sync()
+ }
+ rotate(drag.time+delta*period/view.clientWidth)
 };
-view.onpointercancel=()=>{if(drag)running=drag[2];drag=null;sync()};
-view.onlostpointercapture=()=>drag=null;
+view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ drag=null;sync()
+};
 function change(id){
  const profile=id==='profile';
  if(!profile&&el('mesh').getAttribute('src')!==id+'-680.webp'){
+   el('modern').srcset=id+'-680.avif 680w, '+id+'-1200.avif 1200w';
    el('mesh').setAttribute('srcset',id+'-680.webp 680w, '+id+'-1200.webp 1200w');
    el('mesh').src=id+'-680.webp'
  }
  mode=id;document.body.classList.toggle('compare',profile);
- for(let item of ['scene','meta','legend','play'])el(item).hidden=profile;
+ for(let item of ['scene','meta','legend'])el(item).hidden=profile;
+ el('play').hidden=profile||!spin;view.tabIndex=profile||!spin?-1:0;
+ view.setAttribute('aria-label',profile?'Progress on the eight measured objectives':spin?'Tracking objectives. Use arrow keys to rotate or Space to pause.':'Tracking objectives, static projection');
  for(let choice of ['orbit','layers','profile'])el(choice).setAttribute('aria-pressed',String(mode===choice));
  el('compare').hidden=!profile;
  el('meta').innerHTML=mode==='orbit'?'2,048 vertices<br>11,264 edges':'2,048 vertices<br>10 contours';
  el('brief').textContent=profile?'Each bar shows how far a setting closes the gap between baseline and target. Left of the vertical line means a loss.':mode==='orbit'?'The blue outline shows where this setting could land. Latency, memory and El Comodí still need measurements.':'Each contour joins the outermost corners with the same number of objectives at their target. Blue marks the possible range for this setting.';
- el('note').textContent=profile?'One scale for all eight measured axes. Switches and bytes use log progress. See the table for the goals.':'Drag to rotate. Gold points toward the target. The highlighted range covers all three unknown axes from baseline to goal.';
+ el('note').textContent=profile?'One scale for all eight measured axes. Switches and bytes use log progress. See the table for the goals.':(spin?'Drag or use the arrow keys to rotate. ':'')+'Gold points toward the target. The highlighted range spans three unknown axes.';
  sync()
 }
 for(let id of ['orbit','layers','profile'])el(id).onclick=()=>change(id);
@@ -161,7 +197,7 @@ for(let k in nm){let o=document.createElement('option');o.textContent=nm[k];o.va
 el('setting').onchange=e=>{key=e.target.value;update()};
 function fmt(k,x,delta=false){
  if(x==null)return '—';let prefix=delta&&x>0?'+':'';
- return prefix+(k==='switches'?x.toFixed(delta&&!Number.isInteger(x)?1:0):k==='bytes'?(x/1000).toFixed(2)+' kB':k==='p95_ms'?x+' ms':delta?(x*100).toFixed(2):pct(x))
+ return prefix+(k==='switches'?decimal(x,delta&&!Number.isInteger(x)?1:0):k==='bytes'?decimal(x/1000)+' kB':k==='p95_ms'?x+' ms':delta?decimal(x*100):pct(x))
 }
 function update(){
  const a=D.arms[key],v=a.values;
@@ -179,11 +215,17 @@ function update(){
  return '<tr><td><span class="group g'+o.number+'">'+o.number+'</span>'+o.label+(o.direction==='min'?' ↓':' ↑')+'</td><td>'+o.weight+'%</td><td>'+fmt(j,base[j])+'</td><td class="blue">'+fmt(j,v[j])+'</td><td>'+fmt(j,d,true)+'</td><td>'+(iv?iv.map(x=>fmt(j,x,true)).join(' to '):'—')+'</td><td>'+(j==='p95_ms'?'&lt; ':'')+fmt(j,o.target)+(o.target!==null&&!o.agreed?'*':'')+'</td></tr>'}).join('');
  el('bound').innerHTML='For <strong>'+nm[key]+'</strong>, IDF1 reaches <strong>'+pct(v.idf1)+'</strong> with a fixed-box ceiling of <strong class="rose">'+pct(a.bounds.idf1)+'</strong>. HOTA reaches <strong>'+pct(v.hota)+'</strong> with a ceiling of <strong class="rose">'+pct(a.bounds.hota)+'</strong>. The goals are 95% and 80% respectively.';
  el('sensitivity').textContent=nm[key]+' ranks first in '+pct(a.win,2)+' of draws. '+(D.pareto_8.includes(key)?'It is one of five settings on the observed Pareto front. No other setting matches or improves every observed metric while improving at least one.':'Another setting matches or improves all eight observed metrics and beats at least one.');
- el('ranking').innerHTML=Object.keys(D.arms).sort((a,b)=>D.arms[b].win-D.arms[a].win).map(n=>{
- let p=D.arms[n].win;return '<button data-id="'+n+'" class="'+(n===key?'blue':'')+'">'+nm[n]+'<span><small style="width:'+pct(p)+'"></small></span></button><b>'+pct(p,2)+'</b>'}).join('');
+ for(const button of el('ranking').querySelectorAll('button')){
+   const active=button.dataset.id===key;
+   button.setAttribute('aria-pressed',String(active));button.classList.toggle('blue',active)
+ }
  el('three').textContent='For this setting, the average first detection took '+a.joker.B3.toFixed(1)+' ms. Recall on the most overlapped tenth of tracks was '+pct(a.joker.B4)+'. The same ID returned immediately across '+a.joker.returned+' of '+a.joker.gaps+' gaps of 5–15 seconds.';
 }
-el('ranking').onclick=e=>{let b=e.target.closest('button');if(b){key=b.dataset.id;update();document.querySelector('.hero').scrollIntoView()}};
+el('ranking').innerHTML=Object.keys(D.arms).sort((a,b)=>D.arms[b].win-D.arms[a].win).map(n=>{
+ const share=pct(D.arms[n].win);
+ return '<button data-id="'+n+'" aria-label="'+nm[n]+', first in '+share+' of draws">'+nm[n]+'<span><small style="width:'+share+'"></small></span></button><b>'+share+'</b>'
+}).join('');
+el('ranking').onclick=e=>{let b=e.target.closest('button');if(b){key=b.dataset.id;update();el('setting').focus({preventScroll:true});document.querySelector('.details').scrollIntoView({block:'center'})}};
 const labels={B1:'Team recognition',B2:'Visible ball recall',B3:'Time to first match',B4:'Hardest tracks',N1:'Return after absence',N2:'Confidence calibration',N3:'Possession',N4:'Energy per frame',C1:'Pass attribution',C2:'Camera cuts',C3:'Substitution delay',C4:'Correction time',C5:'Goals and assists'};
 function draw(){let r=Number(el('draw').value);el('round').textContent=r+' / 60';el('weights').innerHTML=Object.entries(D.draws[r-1]).map(([j,w])=>'<div style="background:linear-gradient(to right,#edbb0026 '+w+'%,transparent '+w+'%)"><span>'+labels[j]+'</span><b>'+w+'%</b></div>').join('')}
 el('draw').oninput=draw;

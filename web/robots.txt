@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://barca.corvus.gent/sitemap.xml

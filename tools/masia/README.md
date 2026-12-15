@@ -1,5 +1,7 @@
 # La Masia XI
 
+[Technical report and live checks](WEB-AUDIT.md) · [Kaoly site checker](../masia_web.kao)
+
 [barca.corvus.gent](https://barca.corvus.gent/) · [Published files](../../web/) · [Results behind the page](scores.json)
 
 Serve the repository's **web** directory at the root of the host. The site is static. A Git-connected host can deploy main with the publish directory set to web and the build command empty. Use a separate project for this subdomain. No API credentials, server functions, package installation, telemetry or third-party scripts are needed to serve it.
@@ -27,13 +29,13 @@ The eight-objective sensitivity run uses 60 seeds starting at 20170308 and 512 D
 
 ## Rebuild only after editing the sources
 
-Run from the repository root with Node 24. The optional generator uses @napi-rs/canvas 0.1.100 (MIT). It writes two sizes for each projection and embeds the measured summary and SVG geometry into index.html. The browser only requests the chosen image size, then animates a transform. The second view loads on demand. Playback respects reduced motion and stops off screen. Local tests enforce transfer budgets of 60 kB and 110 kB for gzip HTML plus the respective first image. These budgets exclude HTTP headers. Device performance and network speed vary.
+Run from the repository root with Node 24. The optional generator uses @napi-rs/canvas 0.1.100 (MIT). It writes two sizes for each projection and embeds the measured summary and SVG geometry into index.html. The browser requests one AVIF or WebP size, then animates a transform. The second view loads on demand. Playback respects reduced motion and stops off screen. Local tests enforce AVIF budgets of 40 and 68 kB for gzip HTML plus the respective first image. The WebP fallback retains limits of 60 and 110 kB. These budgets exclude HTTP headers. Device performance and network speed vary.
 
     npm install --prefix tools/masia --no-save --package-lock=false @napi-rs/canvas@0.1.100
     node tools/masia/build.cjs
     python -m unittest discover -s tests -p test_masia_web.py
 
-The other pages are independent static exports. Their media are copies of the files in examples. Keep credits with the artwork and video.
+The other pages are independent static exports. The build also generates responsive artwork, a poster and the social card. Their media are copies of the files in examples. Keep credits with the artwork and video.
 
 ## Credits
 

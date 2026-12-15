@@ -7,7 +7,7 @@
 *{box-sizing:border-box}body{margin:0;background:#0e1c35;color:#fcf1d9;font-family:system-ui,sans-serif;line-height:1.55}header,footer{max-width:1220px;margin:auto;padding:24px 4%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 header{border-bottom:1px solid #fcf1d938}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.14em;font-size:.86rem}.brand:before{content:'';width:26px;height:29px;background:linear-gradient(to right,#3663ff 50%,#da3357 50%)}
 a{color:inherit;text-underline-offset:5px}main{max-width:1220px;padding:4% 4% 5%;margin:auto;display:grid;grid-template-columns:1fr .95fr;gap:7%;align-items:center}
-figure{margin:0;position:relative;box-shadow:0 12px 50px #01061366}img{width:100%;display:block}#needle{pointer-events:none;position:absolute;top:53.62963%;left:50%;width:73%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) rotate(var(--angle,0deg))}
+figure{margin:0;position:relative;box-shadow:0 12px 50px #01061366}img{width:100%;height:auto;display:block}#needle{pointer-events:none;position:absolute;top:53.62963%;left:50%;width:73%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) rotate(var(--angle,0deg))}
 #needle:before{content:'';position:absolute;top:-1%;left:48.6%;height:4%;width:2.8%;background:#a71f48;border:2px solid #fff4d9;border-radius:50px}
 button,input{cursor:pointer}button{font:inherit;border:0;background:none;color:inherit}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #8ce1cc;outline-offset:5px}
 nav{display:flex;gap:25px;border-bottom:1px solid #fcf1d938}nav button{padding:9px 0;font-size:.94rem;color:#c1cada;border-bottom:3px solid transparent}nav button[aria-pressed=true]{border-bottom-color:#ffcc67;color:#ffcc67}
@@ -21,13 +21,13 @@ h1{font:italic clamp(3.2rem,6.6vw,6.2rem)/1.08 Georgia,serif;letter-spacing:-.05
 <body>
 <header><span class="brand">REMONTADA ANALYSIS</span><a id="download" href="#" download="Para-Leo.mp3">Descargar MP3</a></header>
 <main>
-<figure><img id="front" alt="Para Leo. Un disco con 97 marcas de colores alrededor del número 10." src="@@FRONT@@"><img id="back" alt="Dos asistencias de Messi a Villa para el 3–0 y el 4–0 ante el Real Madrid." style="display:none" src="@@BACK@@"><div id="needle" hidden></div></figure>
+<figure><img width="1080" height="1350" id="front" alt="Para Leo. Un disco con 97 marcas de colores alrededor del número 10." src="@@FRONT@@"><img width="1080" height="1350" id="back" alt="Dos asistencias de Messi a Villa para el 3–0 y el 4–0 ante el Real Madrid." style="display:none" src="@@BACK@@"><div id="needle" hidden></div></figure>
 <section>
 <nav aria-label="Caras del disco"><button id="a" aria-pressed="true">A · Wembley</button><button id="b" aria-pressed="false">B · El Clásico</button></nav>
 <h1>Para Leo</h1>
 <p id="maintext">Leo, hice música con los 97 pases que completaste en la final de la Champions de 2011. Cada pase es una nota. Cada compañero tiene su propio sonido.</p>
 <div id="audioPane">
-<audio id="song" preload="metadata" src="@@AUDIO@@"></audio>
+<audio id="song" preload="none" src="@@AUDIO@@"></audio>
 <div class="player"><button id="play" aria-label="Reproducir"><svg viewBox="0 0 30 30" aria-hidden="true"><path id="icon" fill="currentColor" d="M8 4L26 15 8 26Z"/></svg></button>
 <div class="track"><div class="row"><strong id="name">97 pases · 97 notas</strong><span id="time">0:00 / 0:41</span></div><input id="seek" type="range" min="0" max="41" value="0" step=".01" aria-label="Posición en la canción"></div></div>
 <div id="caption">Wembley · 28 de mayo de 2011</div>
@@ -42,13 +42,21 @@ h1{font:italic clamp(3.2rem,6.6vw,6.2rem)/1.08 Georgia,serif;letter-spacing:-.05
 const notes=@@NOTES@@, $=id=>document.getElementById(id), song=$('song'),seek=$('seek'),title=document.querySelector('h1'),file=$('download')
 const intro=$('maintext').textContent,method=$('method').textContent
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+let lastNote=-2,lastClock='',lastEnded=false,pendingSeek=null,lastPosition=-1
 function update(){
- const t=song.currentTime,len=song.duration||41
- seek.max=len;seek.value=t
- $('time').textContent=clock(t)+' / '+clock(Math.round(len))
- let i=notes.length-1
- while(i>=0&&notes[i][0]>t)i--
- $('needle').hidden=$('audioPane').hidden||i<0||song.ended
+ const t=pendingSeek??song.currentTime,len=song.duration||41
+ if(+seek.max!==len)seek.max=len
+ const position=Math.round(t*30)
+ if(position!==lastPosition||song.ended){seek.value=t;lastPosition=position}
+ const duration=clock(Math.round(len)),stamp=(song.ended?duration:clock(t))+' / '+duration
+ if(stamp!==lastClock){$('time').textContent=stamp;lastClock=stamp}
+ let lo=0,hi=notes.length
+ while(lo<hi){const mid=(lo+hi)>>1;if(notes[mid][0]<=t)lo=mid+1;else hi=mid}
+ const i=lo-1
+ const hidden=$('audioPane').hidden||i<0||song.ended
+ if($('needle').hidden!==hidden)$('needle').hidden=hidden
+ if(i===lastNote&&lastEnded===song.ended)return
+ lastNote=i;lastEnded=song.ended
  $('name').textContent=song.ended?'Gracias, Leo':i<0?'97 pases · 97 notas':notes[i][1]
  $('caption').textContent=i<0?'Wembley · 28 de mayo de 2011':'Pase '+(i+1)+' de 97 · Messi a '+notes[i][1]
  $('needle').style.setProperty('--angle',i*360/notes.length+'deg')
@@ -61,9 +69,20 @@ function state(){
 let anim
 function tick(){update();if(!song.paused)anim=requestAnimationFrame(tick)}
 song.onplay=()=>{state();cancelAnimationFrame(anim);tick()}
-song.onpause=song.onended=song.onloadedmetadata=state
+song.onpause=song.onended=state
+song.onloadedmetadata=()=>{
+ if(pendingSeek!==null){song.currentTime=Math.min(pendingSeek,song.duration);pendingSeek=null}
+ state()
+}
 song.onseeked=update
-seek.oninput=()=>{song.currentTime=+seek.value;update()}
+song.onerror=()=>{pendingSeek=null;$('caption').textContent='Descargá el MP3 para escuchar.'}
+seek.oninput=()=>{
+ if(song.readyState===0){
+   pendingSeek=+seek.value
+   if(song.networkState!==song.NETWORK_LOADING){song.preload='metadata';song.load()}
+ }else song.currentTime=+seek.value
+ update()
+}
 $('play').onclick=()=>{if(song.paused)song.play().catch(()=>{$('caption').textContent='Descargá el MP3 para escuchar.'});else song.pause()}
 function side(a){
  if(!a)song.pause()
