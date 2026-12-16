@@ -5,6 +5,7 @@ templates are inferred. Camera offsets are estimates for translation only.
 """
 from collections import defaultdict
 from itertools import groupby, product
+from math import isfinite
 
 import numpy as np
 
@@ -90,15 +91,21 @@ def _centres(group):
     tracks = defaultdict(list)
     for frame in group:
         for p in frame['people']:
-            if 'embedding' in p and p['occlusion']<.25:
-                tracks[p['id']].append(p['embedding'])
+            # Null and zero-filled placeholders cannot supply a third sample.
+            vector = p.get('embedding')
+            if vector is not None and p['occlusion']<.25 and any(vector):
+                tracks[p['id']].append(vector)
     vectors = [np.mean(rows,axis=0) for rows in tracks.values() if len(rows)>=3]
     if len(vectors)<6:
         return None
     sample = np.array(vectors)
     if len(sample)>256:
         sample = sample[np.linspace(0,len(sample)-1,256,dtype=int)]
-    sample /= np.linalg.norm(sample,axis=1,keepdims=True)
+    norms = np.linalg.norm(sample,axis=1)
+    valid = np.isfinite(norms) & (norms>0)
+    if valid.sum()<6:
+        return None
+    sample = sample[valid]/norms[valid,None]
     similarity = sample @ sample.T
     centres = []
     available = np.ones(len(sample),dtype=bool)
@@ -131,10 +138,16 @@ def assign_teams(frames):
             counts = [0,0]
             for p in frame['people']:
                 p.update(team=None,team_confidence=0.0)
-                if centres is None or 'embedding' not in p or p['occlusion']>=.40:
+                if centres is None:
                     continue
-                sim = centres @ p['embedding']
-                k = int(sim.argmax())
+                vector = p.get('embedding')
+                if vector is None or not len(vector) or p['occlusion']>=.40:
+                    continue
+                sim = centres @ vector
+                a,b = sim[0],sim[1]
+                if not (isfinite(a) and isfinite(b)):
+                    continue
+                k = 1 if b>a else 0
                 margin = sim[k]-sim[1-k]
                 if sim[k]<.76 or margin<.12:
                     continue

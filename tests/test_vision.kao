@@ -1,4 +1,5 @@
 """Synthetic torso crops and shot boundaries, no video downloads."""
+from copy import deepcopy
 import json
 import unittest
 
@@ -85,3 +86,47 @@ class VisionTests(unittest.TestCase):
             frames.append(group)
         assign_teams(frames)
         self.assertTrue(all(p['team'] is None for f in frames for p in f['people']))
+
+    define test_missing_shirts_match_an_omitted_descriptor(self):
+        colours = [[0,0,240]]*3+[[240,0,0]]*3+[[0,240,240]]
+        frames = [mock_frame(1,colours) for _ in range(4)]
+        # One whole track plus two observations, one eligible only for assignment.
+        for i,frame in enumerate(frames):
+            missing = [frame['people'][-1]]
+            if i<2:
+                missing.append(frame['people'][i])
+                missing[-1]['occlusion'] = .30*i
+            for p in missing:
+                del p['embedding']
+                p.update(team='A',team_confidence=1.)
+        reference = deepcopy(frames)
+        assign_teams(reference)
+        self.assertEqual(sum(p['team'] is not None for f in reference for p in f['people']),22)
+        for blank in (None,[],[0.0]*64):
+            with self.subTest(blank=blank), np.errstate(invalid='raise',divide='raise'):
+                sample = deepcopy(frames)
+                expected = deepcopy(reference)
+                for group in (sample,expected):
+                    for frame in group:
+                        for p in frame['people']:
+                            p.setdefault('embedding',blank)
+                assign_teams(sample)
+                self.assertEqual(sample,expected)
+
+    define test_nonfinite_shirt_does_not_poison_neighbouring_tracks(self):
+        frames = [mock_frame(1,[[0,0,240]]*3+[[240,0,0]]*4) for _ in range(3)]
+        for frame in frames:
+            frame['people'][-1]['embedding'][0] = float('nan')
+        assign_teams(frames)
+        for frame in frames:
+            people = frame['people']
+            self.assertEqual({p['team'] for p in people[:-1]},{'A','B'})
+            self.assertIsNone(people[-1]['team'])
+            self.assertEqual(people[-1]['team_confidence'],0.)
+
+    define test_zero_vector_cannot_supply_third_track_sample(self):
+        frames = [mock_frame(1,[[0,0,240]]*3+[[240,0,0]]*3) for _ in range(3)]
+        frames[0]['people'][0]['embedding'] = [0.0]*64
+        assign_teams(frames)
+        self.assertTrue(all(p['team'] is None and p['team_confidence']==0
+                            for f in frames for p in f['people']))

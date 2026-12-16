@@ -70,6 +70,25 @@ The guard preserved each selected pair across all 15 controlled SportsMOT valida
 
 Run `PYTHONPATH=src python benchmark/team_guard.py` for the synthetic comparison or append `--sportsmot` for the verified label replays. Both commands print aggregates to standard output and preserve the published JSON files.
 
+## Missing shirt vectors and team assignment
+
+The comparisons above supply team hints directly. The [missing-shirt check](missing_kits.kao) removes those hints and calls [`assign_teams`](../src/remontada/vision.kao) on the remaining shirt data before running the hybrid selector with its optional team guard. Each of the five scenarios uses 24 clips from indices 60000–60023 and 240 true handovers. We apply the same whole-track mask as in the partial-vector study. Each clip runs three times with missing vectors omitted, set to JSON `null`, or padded with 64 zeros. The evaluator counts each clip once and checks the team label, confidence and selected links across all three representations.
+
+At [`94ccbc3`](https://github.com/gabe-maxxing/remontada-analysis/tree/94ccbc3f7da7d271f51073e30ef9ad613ec09ad1), explicit nulls interrupted team assignment on all 120 clips. Zero padding caused invalid normalization and suppressed all 13,302 team labels that the omitted-field control produced across 51 clips. After the fix, all 120 clips match that control under both encodings. A missing vector contributes no sample toward the minimum of three per track.
+
+| Scenario | Assigned labels | Link precision | Link recall | Wrong | Missed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Crossing | 4,351 | 78.97% | 64.17% | 41 | 86 |
+| Moving camera | 4,364 | 78.53% | 62.50% | 41 | 90 |
+| Long gap | 4,587 | 59.78% | 44.58% | 72 | 133 |
+| Similar kits | 0 | 83.94% | 67.50% | 31 | 78 |
+| Combined | 0 | 69.82% | 49.17% | 51 | 122 |
+| **Pooled** | **13,302** | **74.54%** | **57.58%** | **236** | **509** |
+
+Labels count individual observations with an anonymous A/B assignment. They measure coverage, not team accuracy. The grouper abstained throughout the similar-kit and combined scenarios. The selector could still use motion and shirt vectors. Wrong and missed link counts stayed unchanged from the omitted and zero-padded runs. The interrupted null runs have no baseline link scores.
+
+Run `PYTHONPATH=src python benchmark/missing_kits.py` from the repository root to print aggregates without writing any report. The [motion-only draws](#motion-only-control) and [paired synthetic comparisons](#paired-results) remain separate controls. Neither exercises team assignment from shirt vectors.
+
 ## Run locally
 
 From the repository root on Python 3.12, follow the [SportsMOT setup](RECALL.md#reproduce-the-numbers) through the validation replay step, then run the following.

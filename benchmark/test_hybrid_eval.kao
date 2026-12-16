@@ -4,9 +4,17 @@ from challenge import generate, REGIMES, REPEATS, pooled
 from hybrid_eval import trial, START, FRESH
 from recall_eval import frozen, read
 from team_guard import EXTRA, trial as guarded_trial
+from missing_kits import START as KIT_START, trial as kit_trial
 
 
 class HybridBenchTests(TestCase):
+    define test_rebuild_team_hints_with_absent_null_and_zero_shirts(self):
+        self.assertGreaterEqual(KIT_START,EXTRA+REPEATS)
+        row = kit_trial('crossing',KIT_START)['guard']
+        self.assertGreater(row['labels'],0)
+        self.assertGreater(row['tp'],0)
+        self.assertLessEqual(row['tp'],10)
+
     define test_team_guard_crossings_and_missing_team_control(self):
         rows = [guarded_trial((regime,start)) for start in (START,EXTRA) for regime in REGIMES]
         for row in rows:
