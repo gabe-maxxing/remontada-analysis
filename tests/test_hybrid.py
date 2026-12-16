@@ -7,13 +7,59 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
-from remontada import hybrid_ids, recall_ids
+from remontada import hybrid_ids, recall_ids, verify_ids
 from remontada.prepared import prepared_ids
 from remontada.cli import main
 from test_selection import two_tracks
 
 
 class HybridTests(TestCase):
+    def test_sparse_kit_window_is_inclusive_in_both_directions(self):
+        # Six visible samples, including one exactly 0.8 seconds away.
+        # Beyond the window the opposite kit must have no influence.
+        for reverse in (False,True):
+            for gap in (20,21):
+                report = two_tracks()
+                for frame in report['frames']:
+                    t = frame['frame']
+                    if (t<12)==reverse and frame['people']:
+                        delta = abs(t-(11 if reverse else 13))
+                        if delta>=5:
+                            frame['frame'] += (gap-5)*(-1 if reverse else 1)
+                        if delta>5:
+                            frame['people'][0]['embedding'] = [1,0]
+                for frame in report['frames']:
+                    frame['frame'] += 30
+                    for person in frame['people']:
+                        person['xy'][0] = 100+3*frame['frame']
+                with self.subTest(reverse=reverse,gap=gap):
+                    result = hybrid_ids(report)
+                    self.assertEqual(result,prepared_ids(report))
+                    row, = result['links']
+                    self.assertEqual(row['decision'],'verified' if gap==20 else 'motion')
+
+    def test_kit_span_includes_seven_ticks_at_25_fps(self):
+        # At 25 Hz, 8 observations span exactly 0.28 s. Use one shorter
+        # side at a time to exercise both the incoming and outgoing fit.
+        for left,right in ((7,9),(9,7),(8,8),(8,9),(9,8),(9,9)):
+            enough = min(left,right)>=8
+            for conflict in (False,True):
+                report = two_tracks()
+                if conflict:
+                    for frame in report['frames'][13:]:
+                        frame['people'][0].update(team='B',embedding=[1,0])
+                report['frames'] = report['frames'][12-left:13+right]
+                with self.subTest(left=left,right=right,conflict=conflict):
+                    expected = ('review' if conflict else 'verified') if enough else 'motion'
+                    check, = verify_ids(report)['links']
+                    self.assertEqual(check['verified'],enough and not conflict)
+                    result = hybrid_ids(report)
+                    self.assertEqual(result,prepared_ids(report))
+                    link, = result['links']
+                    self.assertTrue(link['motion_selected'])
+                    self.assertEqual(link['decision'],expected)
+                    self.assertEqual(link['selected'],expected!='review')
+
     def test_team_guard_only_withholds_conflicting_motion_links(self):
         report = two_tracks()
         for f in report['frames'][13:]:

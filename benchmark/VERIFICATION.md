@@ -39,6 +39,30 @@ Real footage can contain same-kit substitutions, players changing speed together
 3. Derive the denominator from the ten true handovers in each clip, independently of candidates, and pool counts over clips. The decoy column counts the particular unrelated departure → arrival error once per clip at most.
 4. Resample clips with replacement within regimes for 2,000 paired draws. The central 95% resampling interval for the verifier’s recall is 99.21% to 99.75%. Its F1 advantage over forward motion spans 16.79 to 20.30 percentage points. No clip contains a false verification, so this resampling method cannot estimate the risk of a false match outside these clips.
 
+### Endpoint regression at 25 fps
+
+At 25 fps, eight consecutive observations span seven frame intervals, exactly 0.28 seconds. Multiplying the minimum duration by 25 yielded `7.000000000000001`. The verifier treated those tracks as too short and the hybrid rule could accept a motion match despite conflicting shirts. The verifier now compares elapsed seconds with the same inclusive minimum as the team vote.
+
+In the [paired tests](../tests/test_hybrid.kao), the old rule accepted all three conflicting pairs at this boundary. The fix sends all three for review. All three matching pairs remain selected and now receive visual confirmation. The tests also cover shorter and longer spans, sparse samples at the 0.8-second cutoff and both directions of a track.
+
+Each fit now stops at the first observation outside the window. On a 1,500-observation track at 25 fps, each end inspects at most 22 samples, including the first one outside the window. A local CPU microbenchmark took about 49 µs per pair of fits versus 295 µs previously (Python 3.12, linear motion, two-component shirt vectors, median of 16 alternating batches of 60 pairs). This measures the fit alone. The rest of the pipeline still reads the full track.
+
+#### Paired replay
+
+We reran [the previous revision](https://github.com/gabe-maxxing/remontada-analysis/tree/c6c84dcddaf5ec65866aab8c144efa531657ab4f) and the fix with the same frozen models and thresholds. All seven [SportsMOT draws](HYBRID.md#motion-only-control) reproduced the published counts. The main draw yielded 98.08% precision and 96.89% recall, with 14 wrong links and 23 misses. The 15 validation clips have no shirt vectors. They test the motion fallback.
+
+The [synthetic comparisons](HYBRID.md#paired-results) also matched across revisions. Each cell below gives **precision / recall** and **wrong / missed links** for 240 handovers in sample A per scenario. The optional guard uses team hints when shirt vectors are missing. The columns compare policies on the same clips. No precision or recall gain on these draws is attributable to the boundary fix.
+
+| Scenario | Full vectors | Partial vectors | Partial with guard |
+| --- | ---: | ---: | ---: |
+| Crossing | 100% / 99.58% · 0 / 1 | 78.61% / 65.83% · 43 / 82 | 95.76% / 65.83% · 7 / 82 |
+| Moving camera | 100% / 99.58% · 0 / 1 | 85.43% / 70.83% · 29 / 70 | 98.27% / 70.83% · 3 / 70 |
+| Long gap | 100% / 100% · 0 / 0 | 62.71% / 46.25% · 66 / 129 | 84.09% / 46.25% · 21 / 129 |
+| Similar kits | 100% / 100% · 0 / 0 | 80.93% / 65.42% · 37 / 83 | 81.77% / 65.42% · 35 / 83 |
+| Combined | 100% / 100% · 0 / 0 | 66.67% / 49.17% · 59 / 122 | 67.05% / 49.17% · 58 / 122 |
+
+The 240-clip holdout above reproduced every count and interval. Only the two implementation digests and the resulting verification report digest changed. The [legacy scorecard](suite.json) still misses its precision floor on source `v_2QhNRucNC7E` and on the original selector in both synthetic sets.
+
 ### Reproduce offline
 
 Use the repository root with library dependencies installed.
@@ -52,6 +76,7 @@ git diff -- benchmark/verification.json
 | Frozen item | SHA-256 |
 | --- | --- |
 | Synthetic holdout | `9ed27f7eeb83029cf86a07afd39d60f8606c40cd142d42a536dbfc65c97459bf` |
-| Verifier in Kaoly | `fee42a30296a1a89df58f7aa2462e76532260a5f3176366b84bf770c85e77e9c` |
+| Verifier in Kaoly at `c6c84dc` | `fee42a30296a1a89df58f7aa2462e76532260a5f3176366b84bf770c85e77e9c` |
+| Verifier in Kaoly after the boundary fix | `ffd3673a458164a87364ead855103b4a5e54e33a4a65e24409edf59ebdea1eca` |
 
 Editing workflow inspired by [Compound](https://compound.mov/).

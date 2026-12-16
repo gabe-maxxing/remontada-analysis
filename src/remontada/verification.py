@@ -9,16 +9,21 @@ from .selection import select_ids, _signals, _normal
 
 WINDOW_SECONDS = .8
 MIN_VISIBLE = 6
+MIN_SPAN_SECONDS = .28
 
 
 def _endpoint(points,rate,reverse):
-    # Estimate velocity over a longer window to avoid a noisy final step.
-    seq = points[::-1] if reverse else points
-    frame = seq[0][0]
-    visible = [(t,p,c*(1-cover),e,vote) for t,p,c,(e,vote,cover) in seq
-               if abs(t-frame)<=WINDOW_SECONDS*rate and cover<=.55 and c>=.4]
+    # All callers pass time-ordered observations. Stop at the first sample
+    # beyond this boundary, even when the track lasts an entire shot.
+    frame = points[-1 if reverse else 0][0]
+    visible = []
+    for t,p,c,(e,vote,cover) in (reversed(points) if reverse else points):
+        if abs(t-frame)/rate>WINDOW_SECONDS:
+            break
+        if cover<=.55 and c>=.4:
+            visible.append((t,p,c*(1-cover),e,vote))
     valid = [(w,e) for _,_,w,e,_ in visible if e is not None]
-    if len(valid)<MIN_VISIBLE or abs(visible[-1][0]-visible[0][0])<.28*rate:
+    if len(valid)<MIN_VISIBLE or abs(visible[-1][0]-visible[0][0])/rate<MIN_SPAN_SECONDS:
         return None
     n = sum(w for _,_,w,_,_ in visible)
     t0 = sum(w*(t-frame)/rate for t,_,w,_,_ in visible)/n

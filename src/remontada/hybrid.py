@@ -2,7 +2,7 @@
 from .identity import _groups
 from .recall import recall_ids
 from .selection import _signals
-from .verification import MIN_VISIBLE, WINDOW_SECONDS, _endpoint, verify_ids
+from .verification import MIN_SPAN_SECONDS, MIN_VISIBLE, WINDOW_SECONDS, _endpoint, verify_ids
 
 POLICY = 'remontada-hybrid-0.6.0'
 
@@ -58,7 +58,7 @@ def _team_guard(report,result):
         for direction,_,votes in ends:
             total = sum(v[0] for v in votes.values())
             for team,(count,first,last) in votes.items():
-                if count>=MIN_VISIBLE and 3*count>=2*total and (last-first)/fps>=.28:
+                if count>=MIN_VISIBLE and 3*count>=2*total and (last-first)/fps>=MIN_SPAN_SECONDS:
                     teams[(*key,direction)] = team
     for e in motion:
         a,b = _slots(e)
