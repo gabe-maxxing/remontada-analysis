@@ -72,7 +72,7 @@ Run `PYTHONPATH=src python benchmark/team_guard.py` for the synthetic comparison
 
 ## Missing shirt vectors and team assignment
 
-The comparisons above supply team hints directly. The [missing-shirt check](missing_kits.kao) removes those hints and calls [`assign_teams`](../src/remontada/vision.kao) on the remaining shirt data before running the hybrid selector with its optional team guard. Each of the five scenarios uses 24 clips from indices 60000–60023 and 240 true handovers. We apply the same whole-track mask as in the partial-vector study. Each clip runs three times with missing vectors omitted, set to JSON `null`, or padded with 64 zeros. The evaluator counts each clip once and checks the team label, confidence and selected links across all three representations.
+The comparisons above supply team hints directly. The [missing-shirt check](missing_kits.kao) removes those hints and calls [`assign_teams`](../src/remontada/vision.kao) on the remaining shirt data before running the hybrid selector with its optional team guard. Each of the five scenarios uses 24 clips from indices 60000–60023 and 240 true handovers. We apply the same whole-track mask as in the partial-vector study. The first pass omits missing vectors, the second uses JSON `null` and the third uses 64 zeros. The evaluator counts each clip once and checks the team label, confidence and selected links across all three representations.
 
 At [`94ccbc3`](https://github.com/gabe-maxxing/remontada-analysis/tree/94ccbc3f7da7d271f51073e30ef9ad613ec09ad1), explicit nulls interrupted team assignment on all 120 clips. Zero padding caused invalid normalization and suppressed all 13,302 team labels that the omitted-field control produced across 51 clips. After the fix, all 120 clips match that control under both encodings. A missing vector contributes no sample toward the minimum of three per track.
 
@@ -88,6 +88,14 @@ At [`94ccbc3`](https://github.com/gabe-maxxing/remontada-analysis/tree/94ccbc3f7
 Labels count individual observations with an anonymous A/B assignment. They measure coverage, not team accuracy. The grouper abstained throughout the similar-kit and combined scenarios. The selector could still use motion and shirt vectors. Wrong and missed link counts stayed unchanged from the omitted and zero-padded runs. The interrupted null runs have no baseline link scores.
 
 Run `PYTHONPATH=src python benchmark/missing_kits.py` from the repository root to print aggregates without writing any report. The [motion-only draws](#motion-only-control) and [paired synthetic comparisons](#paired-results) remain separate controls. Neither exercises team assignment from shirt vectors.
+
+### One kit vote per track
+
+Within a shot, the tracker treats `101` and `"101"` as the same ID. Team assignment now uses that same key while preserving the input IDs. Previously, splitting four clear shirt samples into two groups of two could erase a vote. Splitting six into two groups of three could count one track twice.
+
+The [missing-shirt check](missing_kits.kao) now makes a fourth pass over the same 120 clips. After masking, it converts each local ID such as `1.101` to `101` on even frames and `"101"` on odd frames. It maps the selected pairs back to the original keys and compares labels, confidence and pairs against the omitted-field control.
+
+At [`0d364ae`](https://github.com/gabe-maxxing/remontada-analysis/tree/0d364ae19e646e94a5d924337f92f9d3e84b83b8), labels or confidence differed on 60 clips. Across frames, 1,836 observations lost a label, 2,124 gained one and 344 changed between anonymous A and B. With the fix, all 120 clips match exactly. These counts measure consistency across encodings. The team names are arbitrary. Selected links stayed identical in both versions (236 wrong, 509 missed). A separate [sparse-shirt test](../tests/test_hybrid.kao) checks that the optional guard rejects a cross-team handover and keeps a same-team one when only team hints survive.
 
 ## Run locally
 

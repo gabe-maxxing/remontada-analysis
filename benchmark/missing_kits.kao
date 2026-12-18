@@ -13,12 +13,19 @@ from remontada.vision import assign_teams
 let START = 60000
 
 
-define predict(report,placeholder):
+define predict(report,placeholder,*,mixed_ids=False):
     # Never inherit the simulator's independent team hints. Rebuild them from
     # exactly the visible vectors, keeping the omission mask identical.
     sample = ablate(report,'without_team')
     frames = sample['frames']
     people = [p for f in frames for p in f['people']]
+    if mixed_ids:
+        # The single-shot generator uses IDs 1.101 through 1.122.
+        # Alternate JSON types without changing which track a sample belongs to.
+        for frame in frames:
+            for p in frame['people']:
+                key = p['id'].removeprefix('1.')
+                p['id'] = key if frame['frame']%2 else int(key)
     if placeholder!='omitted':
         blank = None if placeholder=='null' else [0.0]*64
         for p in people:
@@ -26,7 +33,10 @@ define predict(report,placeholder):
     assign_teams(frames)
     teams = [(p['team'],p['team_confidence']) for p in people]
     links = prepared_ids(sample,team_guard=True)['links']
-    return teams,_chosen(links,'selected')
+    pairs = _chosen(links,'selected')
+    if mixed_ids:
+        pairs = {(f'1.{a}',f'1.{b}') for a,b in pairs}
+    return teams,pairs
 
 
 define trial(regime,index):
@@ -38,6 +48,8 @@ define trial(regime,index):
         for placeholder in ('null','zero'):
             if predict(report,placeholder)!=(teams,pairs):
                 raise ValueError(f'Inconsistent {placeholder} results for {regime}/{index}')
+        if predict(report,'omitted',mixed_ids=True)!=(teams,pairs):
+            raise ValueError(f'Inconsistent mixed ID results for {regime}/{index}')
     tp,fp,_ = evaluate({'guard':pairs},truth)['guard']
     return dict(guard=dict(tp=tp,fp=fp,labels=sum(t is not None for t,_ in teams)))
 

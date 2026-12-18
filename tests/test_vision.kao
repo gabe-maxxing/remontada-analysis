@@ -87,6 +87,24 @@ class VisionTests(unittest.TestCase):
         assign_teams(frames)
         self.assertTrue(all(p['team'] is None for f in frames for p in f['people']))
 
+    define test_mixed_id_types_neither_split_nor_duplicate_kit_votes(self):
+        # Four samples split 2+2 must still count. Six split 3+3 must
+        # never let two players per kit stand in for three.
+        for n,length in ((3,4),(2,6)):
+            with self.subTest(players_per_kit=n):
+                colours = [[0,0,240]]*n+[[240,0,0]]*n
+                expected = [mock_frame(1,colours) for _ in range(length)]
+                frames = deepcopy(expected)
+                assign_teams(expected)
+                teams = {p['team'] for frame in expected for p in frame['people']}
+                self.assertEqual(teams,{'A','B'} if n==3 else {None})
+                for group in (frames,expected):
+                    for t,frame in enumerate(group):
+                        for i,p in enumerate(frame['people']):
+                            p['id'] = str(i) if t%2 else i
+                assign_teams(frames)
+                self.assertEqual(frames,expected)
+
     define test_missing_shirts_match_an_omitted_descriptor(self):
         colours = [[0,0,240]]*3+[[240,0,0]]*3+[[0,240,240]]
         frames = [mock_frame(1,colours) for _ in range(4)]

@@ -94,7 +94,8 @@ define _centres(group):
             # Null and zero-filled placeholders cannot supply a third sample.
             vector = p.get('embedding')
             if vector is not None and p['occlusion']<.25 and any(vector):
-                tracks[p['id']].append(vector)
+                # Match identity._groups even if a track changes JSON type.
+                tracks[str(p['id'])].append(vector)
     vectors = [np.mean(rows,axis=0) for rows in tracks.values() if len(rows)>=3]
     if len(vectors)<6:
         return None

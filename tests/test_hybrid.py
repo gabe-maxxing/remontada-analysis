@@ -9,11 +9,38 @@ from unittest import TestCase
 from unittest.mock import patch
 from remontada import hybrid_ids, recall_ids, verify_ids
 from remontada.prepared import prepared_ids
+from remontada.vision import assign_teams
 from remontada.cli import main
 from test_selection import two_tracks
 
 
 class HybridTests(TestCase):
+    def test_team_guard_with_mixed_id_types_and_sparse_shirts(self):
+        for conflict in (False,True):
+            with self.subTest(conflict=conflict):
+                report = two_tracks()
+                for frame in report['frames']:
+                    t = frame['frame']
+                    if conflict and t>=13:
+                        frame['people'][0]['embedding'] = [1,0]
+                    # Six continuous tracks supply four clear shirts each.
+                    for i in range(6):
+                        p = dict(id=str(i) if t%2 else i,xy=[100+100*i,400],occlusion=0)
+                        if t<4:
+                            p['embedding'] = [1,0] if i<3 else [0,1]
+                        frame['people'].append(p)
+                assign_teams(report['frames'])
+                # Retain only the team hints for the motion fallback.
+                for frame in report['frames']:
+                    for p in frame['people']:
+                        p.pop('embedding',None)
+                result = hybrid_ids(report,team_guard=True)
+                self.assertEqual(result,prepared_ids(report,team_guard=True))
+                link, = result['links']
+                self.assertTrue(link['motion_selected'])
+                self.assertEqual(link['decision'],'team_conflict' if conflict else 'motion')
+                self.assertEqual(link['selected'],not conflict)
+
     def test_sparse_kit_window_is_inclusive_in_both_directions(self):
         # Six visible samples, including one exactly 0.8 seconds away.
         # Beyond the window the opposite kit must have no influence.
