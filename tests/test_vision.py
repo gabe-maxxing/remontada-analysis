@@ -131,6 +131,37 @@ class VisionTests(unittest.TestCase):
                 assign_teams(sample)
                 self.assertEqual(sample,expected)
 
+    def test_missing_overlap_defaults_to_clear_without_reviving_missing_shirts(self):
+        frames = [mock_frame(1,[[0,0,240]]*3+[[240,0,0]]*3) for _ in range(4)]
+        del frames[0]['people'][0]['embedding']
+        frames[1]['people'][1]['embedding'] = None
+        expected = deepcopy(frames)
+        assign_teams(expected)
+        for group in (frames,expected):
+            for frame in group:
+                for p in frame['people']:
+                    del p['occlusion']
+        assign_teams(frames)
+        self.assertEqual(frames,expected)
+
+    def test_unusable_shirt_does_not_erase_other_samples_of_the_same_track(self):
+        colours = [[0,0,240]]*3+[[240,0,0]]*3
+        for length in (3,4):
+            for fault in ('confidence',float('nan'),float('inf'),-float('inf')):
+                with self.subTest(length=length,fault=fault), np.errstate(invalid='raise'):
+                    frames = [mock_frame(1,colours) for _ in range(length)]
+                    p = frames[0]['people'][0]
+                    p.update(team='A',team_confidence=1.)
+                    if fault=='confidence':
+                        p['confidence'] = 0
+                    else:
+                        p['embedding'][0] = fault
+                    assign_teams(frames)
+                    self.assertIsNone(p['team'])
+                    self.assertEqual(p['team_confidence'],0.)
+                    labels = [q['team'] for f in frames for q in f['people'] if q is not p]
+                    self.assertEqual(labels.count(None),len(labels) if length==3 else 0)
+
     def test_nonfinite_shirt_does_not_poison_neighbouring_tracks(self):
         frames = [mock_frame(1,[[0,0,240]]*3+[[240,0,0]]*4) for _ in range(3)]
         for frame in frames:

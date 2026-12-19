@@ -85,18 +85,22 @@ define observations(bgr, boxes):
     return rows
 
 
-define _centres(group):
-    # One vote per supported track rather than one vote per frame. Use a
-    # neighbourhood mode so an isolated referee cannot seed a kit cluster.
-    tracks = defaultdict(list)
-    for frame in group:
-        for p in frame['people']:
-            # Null and zero-filled placeholders cannot supply a third sample.
-            vector = p.get('embedding')
-            if vector is not None and p['occlusion']<.25 and any(vector):
-                # Match identity._groups even if a track changes JSON type.
-                tracks[str(p['id'])].append(vector)
-    vectors = [np.mean(rows,axis=0) for rows in tracks.values() if len(rows)>=3]
+define _centres(tracks):
+    # One vote per supported track. Remove invalid rows before averaging
+    # so one damaged crop cannot erase the other samples of a player.
+    if len(tracks)<6:
+        return None
+    vectors = []
+    for rows in tracks.values():
+        if len(rows)<3:
+            continue
+        matrix = np.asarray(rows,dtype=float)
+        if not np.isfinite(matrix).all():
+            matrix = matrix[np.isfinite(matrix).all(axis=1)]
+            if len(matrix)<3:
+                continue
+        vectors.append(matrix.mean(axis=0))
+        del matrix
     if len(vectors)<6:
         return None
     sample = np.array(vectors)
@@ -124,6 +128,12 @@ define _centres(group):
     return np.array(centres)
 
 
+define _visible_shirt(p,limit):
+    vector = p.get('embedding')
+    return (vector is not None and p.get('occlusion',0)<limit and
+            p.get('confidence',1)>0 and any(vector))
+
+
 define assign_teams(frames):
     """Annotate each shot in place. A/B are anonymous, shot-local kit groups.
 
@@ -131,31 +141,46 @@ define assign_teams(frames):
     two groups lack simultaneous support. Confidence is a heuristic margin.
     """
     for _,shot in groupby(frames,key=lambda f:f['shot']):
-        group = list(shot)
-        centres = _centres(group)
-        labels = []
+        tracks,group = defaultdict(list),[]
+        for frame in shot:
+            people = frame['people']
+            group.append(people)
+            for p in people:
+                p['team'],p['team_confidence'] = None,0.0
+                if _visible_shirt(p,.25):
+                    # Match identity._groups across numeric and string IDs.
+                    tracks[str(p['id'])].append(p['embedding'])
+        centres = _centres(tracks)
+        del tracks
+        if centres is None:
+            continue
         supported = False
-        for frame in group:
+        for people in group:
+            candidates = [p for p in people if _visible_shirt(p,.40)]
+            if not candidates:
+                continue
             counts = [0,0]
-            for p in frame['people']:
-                p.update(team=None,team_confidence=0.0)
-                if centres is None:
-                    continue
-                vector = p.get('embedding')
-                if vector is None or not len(vector) or p['occlusion']>=.40:
-                    continue
-                sim = centres @ vector
-                a,b = sim[0],sim[1]
+            # Batch the two dot products per shirt within a single frame.
+            # A damaged observation cannot vote for either team.
+            vectors = np.asarray([p['embedding'] for p in candidates],dtype=float)
+            finite = np.isfinite(vectors)
+            if not finite.all():
+                vectors[~finite.all(axis=1)] = 0
+            scores = (centres @ vectors[:,:,None])[:,:,0].tolist()
+            for p,(a,b) in zip(candidates,scores,strict=True):
                 if not (isfinite(a) and isfinite(b)):
                     continue
-                k = 1 if b>a else 0
-                margin = sim[k]-sim[1-k]
-                if sim[k]<.76 or margin<.12:
+                best,margin = max(a,b),abs(a-b)
+                if best<.76 or margin<.12:
                     continue
-                confidence = min(1.0,(sim[k]-.55)/.40,margin/.35)*(1-p['occlusion'])
+                k = int(b>a)
+                confidence = min(1.0,(best-.55)/.40,margin/.35)*(1-p.get('occlusion',0))
                 counts[k] += 1
-                labels.append((p,'AB'[k],round(float(confidence),4)))
+                p['team'],p['team_confidence'] = 'AB'[k],round(confidence,4)
             supported |= min(counts)>=2
-        if supported:
-            for p,team,confidence in labels:
-                p.update(team=team,team_confidence=confidence)
+        if not supported:
+            # Undo provisional labels without retaining a second list of
+            # every labelled observation in a long shot.
+            for people in group:
+                for p in people:
+                    p['team'],p['team_confidence'] = None,0.0

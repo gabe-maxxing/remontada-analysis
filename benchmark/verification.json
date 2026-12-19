@@ -6,7 +6,7 @@
   "library_sha256": {
     "identity.py": "c4c5d80e28b366e712dafef6a1bd8d49b7995a8d7770f4965731eab913461ef0",
     "weights.json": "d26992251f3ef5bd704f434ccf1623b9e8ac5aff1c7b274637888ab87bbb35af",
-    "selection.py": "279d0e1de8e7f42de32b903010ee574862e39859ba1611b144c123e472bf8001",
+    "selection.py": "0ef4efd0a1ed8fc4d96d33d4026b7a7b83d8c1087c93b00c07a23167ebfb0be7",
     "selection.json": "668e9334326481030b2f54339f761ee74fcbeffed95e256fbeffbc34285a90ea",
     "verification.py": "2832b1fa4ff968ae46d55791d8a66dd57ffcbea2a83534b8b79cb6b9b75989bb",
     "verification.kao": "ffd3673a458164a87364ead855103b4a5e54e33a4a65e24409edf59ebdea1eca"

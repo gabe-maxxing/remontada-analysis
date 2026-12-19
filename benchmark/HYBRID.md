@@ -97,6 +97,21 @@ The [missing-shirt check](missing_kits.kao) now makes a fourth pass over the sam
 
 At [`0d364ae`](https://github.com/gabe-maxxing/remontada-analysis/tree/0d364ae19e646e94a5d924337f92f9d3e84b83b8), labels or confidence differed on 60 clips. Across frames, 1,836 observations lost a label, 2,124 gained one and 344 changed between anonymous A and B. With the fix, all 120 clips match exactly. These counts measure consistency across encodings. The team names are arbitrary. Selected links stayed identical in both versions (236 wrong, 509 missed). A separate [sparse-shirt test](../tests/test_hybrid.kao) checks that the optional guard rejects a cross-team handover and keeps a same-team one when only team hints survive.
 
+### Can an unusable shirt change a handover?
+
+The [v0.4 selector](../src/remontada/selection.kao) weights endpoint observations by detection confidence times the uncovered fraction. When all weights vanish, it still estimates motion from the coordinates. Previously it also gave the shirts and team votes equal weight. That let an unsupported colour change a decision. The fallback now uses coordinates alone and preserves the overlap penalty.
+
+The [regression test](../tests/test_selection.kao) moves the second track by 0–100 pixels in one-pixel steps. It sets detection confidence to zero on one side at a time, then compares a matching or opposing kit against omitted shirt and team evidence. All other inputs stay fixed.
+
+| Compared with omitted evidence | Cases | Decisions changed at [`50e7e0c`](https://github.com/gabe-maxxing/remontada-analysis/tree/50e7e0c307066e263e87ecb37f8fe44a2ae10a61) | After fix |
+| --- | ---: | ---: | ---: |
+| Matching shirt and team | 202 | 32 added | 0 |
+| Opposing shirt and team | 202 | 62 removed | 0 |
+
+These are sensitivity checks on one constructed pair. They measure consistency, not accuracy on labelled matches. The hybrid motion decision is separate. Its `previous_score` and `previous_selected` fields report the corrected v0.4 result.
+
+[Team assignment](../src/remontada/vision.kao) also excludes zero-confidence detections and discards non-finite shirt samples before averaging. One damaged sample on a four-sample track now leaves three usable samples. The [vision tests](../tests/test_vision.kao) check both sides of that minimum. On the 120 clips above, every team label and confidence matched the previous version across 70,462 observations, both before and after masking. The frozen verification and suite reports changed only in their implementation and report digests.
+
 ## Run locally
 
 From the repository root on Python 3.12, follow the [SportsMOT setup](RECALL.md#reproduce-the-numbers) through the validation replay step, then run the following.

@@ -21,6 +21,23 @@ class PreparedTests(TestCase):
         self.assertEqual(actual,expected)
         self.assertTrue(json.dumps(actual,allow_nan=False)==json.dumps(expected,allow_nan=False))
 
+    define test_mixed_zero_confidence_and_full_occlusion_do_not_revive_shirts(self):
+        report = two_tracks()
+        for i,frame in enumerate(report['frames'][13:]):
+            p = frame['people'][0]
+            p.update(team='B',embedding=[1,0])
+            if i%2:
+                p['occlusion'] = 1
+            else:
+                p['confidence'] = 0
+        omitted = deepcopy(report)
+        for frame in omitted['frames'][13:]:
+            frame['people'][0].update(team=None,embedding=None)
+        expected = hybrid_ids(omitted,team_guard=True)
+        for predict in (hybrid_ids,prepared_ids):
+            with self.subTest(path=predict.__name__):
+                self.assertEqual(predict(report,team_guard=True),expected)
+
     define test_example_and_empty_inputs(self):
         report = json.loads((ROOT/'examples/tracks.json').read_text())
         self.parity(report)

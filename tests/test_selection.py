@@ -70,6 +70,35 @@ class SelectionTests(unittest.TestCase):
         self.assertLess(static['information_value'],.05)
         self.assertGreater(a['tracks'][0]['information_value'],.25)
 
+    def test_zero_weight_endpoint_keeps_geometry_without_shirt_votes(self):
+        # With no usable detections, stale shirts could both promote a
+        # distant successor and veto a plausible one at the frozen cutoff.
+        for left in (False,True):
+            for offset in range(101):
+                report = two_tracks()
+                for frame in report['frames'][13:]:
+                    frame['people'][0]['xy'][0] += offset
+                side = report['frames'][:12] if left else report['frames'][13:]
+                for frame in side:
+                    frame['people'][0].update(confidence=0,team=None,embedding=None)
+                neutral = select_ids(report)
+                if offset in (20,50):
+                    self.assertEqual(neutral['links'][0]['selected'],offset==20)
+                for team,vector in (('A',[0,1]),('B',[1,0])):
+                    with self.subTest(left=left,offset=offset,team=team):
+                        for frame in side:
+                            frame['people'][0].update(team=team,embedding=vector)
+                        self.assertEqual(select_ids(report),neutral)
+
+    def test_one_supported_observation_still_contributes_shirt_evidence(self):
+        report = two_tracks()
+        for frame in report['frames'][13:]:
+            frame['people'][0].update(confidence=0)
+        report['frames'][13]['people'][0].update(confidence=.93,team='B',embedding=[1,0])
+        link, = select_ids(report)['links']
+        self.assertEqual(link['appearance'],0.)
+        self.assertLess(link['team_agreement'],0)
+
     def test_kit_disagreement_and_shot_boundary(self):
         source = two_tracks()
         agree = verify_ids(source)['links'][0]

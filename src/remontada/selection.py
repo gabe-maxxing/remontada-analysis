@@ -71,7 +71,10 @@ def _end(obs,signals):
     """Weighted local velocity, extrapolated position and visible kit evidence."""
     weights = [(1-cov)*c for (t,z,c,d),(_,vote,cov) in zip(obs,signals)]
     n = sum(weights)
-    if n==0:
+    motion_only = n==0
+    if motion_only:
+        # Uniform weights keep the geometric fit defined, even if every
+        # detection is fully covered or carries zero confidence.
         weights = [1.0]*len(obs)
         n = len(obs)
     t0 = obs[0][0]
@@ -81,6 +84,8 @@ def _end(obs,signals):
     v = sum(w*(o[0]-t0-t)*(o[1]-z) for w,o in zip(weights,obs))/var if var else 0j
     origin = z-v*t
     noise = sum(w*abs(o[1]-origin-v*(o[0]-t0)) for w,o in zip(weights,obs))/n
+    if motion_only:
+        return origin,v,noise,None,0.0,signals[0][2]
     vecs = [(w,e) for w,(e,_,cov) in zip(weights,signals) if e and cov<1 and w]
     color = _normal([sum(w*x for (w,_),x in zip(vecs,col)) for col in zip(*(e for _,e in vecs))]) if vecs else None
     vote = sum(w*s[1] for w,s in zip(weights,signals) if s[2]<1)/n
