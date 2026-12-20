@@ -2,6 +2,7 @@
 from copy import deepcopy
 from importlib.util import module_from_spec,spec_from_file_location
 import json
+from math import nextafter
 from pathlib import Path
 from unittest import TestCase
 
@@ -37,6 +38,27 @@ class PreparedTests(TestCase):
         for predict in (hybrid_ids,prepared_ids):
             with self.subTest(path=predict.__name__):
                 self.assertEqual(predict(report,team_guard=True),expected)
+
+    def test_one_visible_point_keeps_hybrid_decision_stable(self):
+        report = two_tracks()
+        # Adjacent tracks with a 38 px offset from the original trajectory.
+        del report['frames'][12]
+        for frame in report['frames'][12:]:
+            frame['frame'] -= 1
+            frame['people'][0]['xy'][0] = 100+3*frame['frame']+38
+        for frame in report['frames'][4:12]:
+            frame['people'][0]['occlusion'] = int(frame['frame']!=8)
+        links = []
+        for confidence in (nextafter(.8,0),.8):
+            report['frames'][8]['people'][0]['confidence'] = confidence
+            self.parity(report)
+            link, = prepared_ids(report)['links']
+            links.append(link)
+        first,second = links
+        self.assertEqual(first['selected'],second['selected'])
+        self.assertEqual(first['selection_score'],second['selection_score'])
+        for link in links:
+            self.assertAlmostEqual(link['predicted_error']*report['width'],48.5)
 
     def test_example_and_empty_inputs(self):
         report = json.loads((ROOT/'examples/tracks.json').read_text())

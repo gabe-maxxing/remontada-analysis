@@ -112,6 +112,20 @@ These are sensitivity checks on one constructed pair. They measure consistency, 
 
 [Team assignment](../src/remontada/vision.kao) also excludes zero-confidence detections and discards non-finite shirt samples before averaging. One damaged sample on a four-sample track now leaves three usable samples. The [vision tests](../tests/test_vision.kao) check both sides of that minimum. On the 120 clips above, every team label and confidence matched the previous version across 70,462 observations, both before and after masking. The frozen verification and suite reports changed only in their implementation and report digests.
 
+### Can a single visible point imply motion?
+
+One position cannot establish a velocity. With seven covered observations in an eight-frame window, rounding the weighted mean time could leave a tiny positive variance. Dividing by that variance produced up to 60 pixels of vertical motion per frame in a [horizontal example](../tests/test_selection.kao) at confidence 0.8. The [endpoint fit](../src/remontada/selection.kao) now holds the one supported position fixed and keeps its shirt and team evidence. The all-covered fallback and the fit for two or more supported observations are unchanged.
+
+We compared confidence 0.8 with its nearest smaller floating-point neighbour. Starting from `two_tracks()`, we kept one point three frames inside either boundary and covered the other seven. We placed the start of the second track 1–21 frames after the end of the first and set its x coordinate to `100 + 3 * frame + offset`, with offsets from 0 to 200 pixels in steps of two. This gives 2 × 21 × 101 = 4,242 pairs. The [hybrid regression test](../tests/test_prepared.kao) covers the adjacent case with a 38-pixel offset.
+
+| Differences within the 4,242 confidence pairs | [34e8c7a](https://github.com/gabe-maxxing/remontada-analysis/tree/34e8c7a0d35140833820baaad5d52de522b7988b) | Fixed |
+| --- | ---: | ---: |
+| Midpoint distance changed by more than 1e-9 pixels | 4,242 | 0 |
+| v0.4 decision changed | 181 | 0 |
+| Hybrid decision changed | 4 | 0 |
+
+These paired tests measure numerical stability on constructed tracks. They cannot establish a reduction in match ID switches.
+
 ## Run locally
 
 From the repository root on Python 3.12, follow the [SportsMOT setup](RECALL.md#reproduce-the-numbers) through the validation replay step, then run the following.

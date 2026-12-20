@@ -1,6 +1,7 @@
 """Contract for scoring, optional kit evidence and label-independent verification."""
 import copy
 import json
+from math import nextafter
 from pathlib import Path
 import tempfile
 import unittest
@@ -89,6 +90,29 @@ class SelectionTests(unittest.TestCase):
                         for frame in side:
                             frame['people'][0].update(team=team,embedding=vector)
                         self.assertEqual(select_ids(report),neutral)
+
+    define test_one_supported_observation_cannot_predict_velocity(self):
+        # Both tracks move 3 px/frame. The only usable point on the sparse
+        # side is three frames inside its boundary. The other side projects
+        # one frame to the midpoint, leaving 4 * 3 + 32 pixels between them.
+        for left in (True,False):
+            for confidence in (nextafter(.8,0),.8,.97):
+                with self.subTest(left=left,confidence=confidence):
+                    report = two_tracks()
+                    for frame in report['frames'][13:]:
+                        frame['people'][0]['xy'][0] += 32
+                    side = report['frames'][4:12][::-1] if left else report['frames'][13:21]
+                    for i,frame in enumerate(side):
+                        p = frame['people'][0]
+                        if i==3:
+                            p.update(confidence=confidence)
+                        else:
+                            p.update(occlusion=1)
+                    link, = select_ids(report)['links']
+                    self.assertAlmostEqual(link['predicted_error']*report['width'],44)
+                    self.assertTrue(link['selected'])
+                    self.assertAlmostEqual(link['team_agreement'],.64)
+                    self.assertEqual(link['appearance'],1)
 
     define test_one_supported_observation_still_contributes_shirt_evidence(self):
         report = two_tracks()

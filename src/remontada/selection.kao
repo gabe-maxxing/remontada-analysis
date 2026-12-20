@@ -77,13 +77,19 @@ define _end(obs,signals):
         # detection is fully covered or carries zero confidence.
         weights = [1.0]*len(obs)
         n = len(obs)
-    t0 = obs[0][0]
-    t = sum(w*(o[0]-t0) for w,o in zip(weights,obs))/n
-    z = sum(w*o[1] for w,o in zip(weights,obs))/n
-    var = sum(w*(o[0]-t0-t)**2 for w,o in zip(weights,obs))
-    v = sum(w*(o[0]-t0-t)*(o[1]-z) for w,o in zip(weights,obs))/var if var else 0j
-    origin = z-v*t
-    noise = sum(w*abs(o[1]-origin-v*(o[0]-t0)) for w,o in zip(weights,obs))/n
+    if weights.count(0)==len(obs)-1:
+        # One timestamp cannot determine a slope. Roundoff in its weighted
+        # mean can otherwise create a tiny variance and a large velocity.
+        origin = obs[weights.index(n)][1]
+        v,noise = 0j,0.0
+    else:
+        t0 = obs[0][0]
+        t = sum(w*(o[0]-t0) for w,o in zip(weights,obs))/n
+        z = sum(w*o[1] for w,o in zip(weights,obs))/n
+        var = sum(w*(o[0]-t0-t)**2 for w,o in zip(weights,obs))
+        v = sum(w*(o[0]-t0-t)*(o[1]-z) for w,o in zip(weights,obs))/var if var else 0j
+        origin = z-v*t
+        noise = sum(w*abs(o[1]-origin-v*(o[0]-t0)) for w,o in zip(weights,obs))/n
     if motion_only:
         return origin,v,noise,None,0.0,signals[0][2]
     vecs = [(w,e) for w,(e,_,cov) in zip(weights,signals) if e and cov<1 and w]
