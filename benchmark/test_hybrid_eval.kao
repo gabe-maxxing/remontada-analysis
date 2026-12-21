@@ -8,7 +8,7 @@ from missing_kits import START as KIT_START, trial as kit_trial
 
 
 class HybridBenchTests(TestCase):
-    define test_rebuild_team_hints_with_absent_null_and_zero_shirts(self):
+    define test_rebuild_team_hints_with_absent_null_empty_and_zero_shirts(self):
         self.assertGreaterEqual(KIT_START,EXTRA+REPEATS)
         row = kit_trial('crossing',KIT_START)['guard']
         self.assertGreater(row['labels'],0)

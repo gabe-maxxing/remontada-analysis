@@ -22,6 +22,19 @@ These are medians for 30 timed calls per method on one Linux x86-64 host with Py
 
 We also checked exact JSON equality across 15 locally generated [SportsMOT validation replays](../benchmark/RECALL.md), covering 15,750 candidate pairs and 731 selected links. Equality shows that the two implementations agree on these inputs. It does not measure recognition accuracy. Keep the parity tests when updating any selector.
 
+## Memory without camera offsets
+
+The [cue parser](../src/remontada/selection.kao) now reuses a frame when its shot has no camera offsets. The scoring code treats these frames as read-only. Shots with offsets still get new coordinates. The [mixed-shot test](../tests/test_selection.kao) checks both cases in one report and verifies the input stays unchanged.
+
+We compared [`ec9ed6d`](https://github.com/gabe-maxxing/remontada-analysis/tree/ec9ed6d155272d48ab4d201e10a92b4686d9fad5) with this change on the same 15 controlled SportsMOT validation replays. Peak Python allocations fell on all 15 clips. The complete JSON output of `prepared_ids` was byte-identical across revisions for all 15,750 candidates, including 731 selected links.
+
+| Median peak per parsed clip | Before | After | Reduction |
+| --- | ---: | ---: | ---: |
+| Cue preparation alone (`_signals`) | 2,866,944 B | 513,936 B | 82.07% |
+| Entire `prepared_ids` call, including cues | 7,564,868 B | 5,579,976 B | 26.24% |
+
+To reproduce, generate the [validation replays](../benchmark/RECALL.md#reproduce-the-numbers) and read each file's `report` field. On Python 3.12.14 x86-64, warm up `prepared_ids` once per clip. For each row separately, call `gc.collect()`, start `tracemalloc`, run the function once and read `get_traced_memory()[1]` while retaining its result. Stop tracing before the next measurement. Take the median across clips. This measures temporary Python allocations including the result. It excludes input parsing, video processing and memory outside the Python allocator.
+
 ## Repeat the comparison
 
 Run from the repository root with the package dependencies installed.

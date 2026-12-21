@@ -26,30 +26,37 @@ def _normal(values):
 
 
 def _signals(report):
-    """Use a common shot-local coordinate system. Ignore unknown metadata."""
+    """Return read-only shot-local coordinates and validated observation cues."""
     frames,extra = [],defaultdict(list)
     sizes,translated = {},{}
     for frame in report['frames']:
         shot = frame['shot']
-        if translated.setdefault(shot,'camera' in frame)!=('camera' in frame):
+        moving = 'camera' in frame
+        if translated.setdefault(shot,moving)!=moving:
             raise ValueError('Provide camera offsets for the whole shot or none')
-        camera = frame.get('camera',(0,0))
-        if not _valid_vector(camera,2,2):
+        camera = frame.get('camera')
+        if moving and not _valid_vector(camera,2,2):
             raise ValueError('Invalid camera translation')
-        points = []
+        points = [] if moving else None
         for p in frame['people']:
             team,embedding = p.get('team'),p.get('embedding')
             confidence,cover = p.get('team_confidence',0.0),p.get('occlusion',0.0)
             if team not in (None,'A','B') or any(type(x) not in (float,int) or not 0<=x<=1 for x in (confidence,cover)):
                 raise ValueError('Expected A, B or unknown and reliability values in [0,1]')
             if embedding is not None:
-                if not _valid_vector(embedding,2,2048) or sizes.setdefault(shot,len(embedding))!=len(embedding):
+                # An empty descriptor is missing evidence, just as in assign_teams.
+                # It must neither set the shot dimension nor count as a sample.
+                if isinstance(embedding,(list,tuple)) and not embedding:
+                    embedding = None
+                elif not _valid_vector(embedding,2,2048) or sizes.setdefault(shot,len(embedding))!=len(embedding):
                     raise ValueError('Expected consistent finite appearance vectors per shot')
-                embedding = _normal(embedding)
+                else:
+                    embedding = _normal(embedding)
             vote = confidence if team=='A' else -confidence if team=='B' else 0
             extra[shot,str(p['id'])].append((embedding,vote,cover))
-            points.append(dict(p,xy=[x-d for x,d in zip(p['xy'],camera)]))
-        frames.append(dict(frame,people=points))
+            if moving:
+                points.append(dict(p,xy=[x-d for x,d in zip(p['xy'],camera)]))
+        frames.append(dict(frame,people=points) if moving else frame)
     return dict(report,frames=frames),extra
 
 

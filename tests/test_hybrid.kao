@@ -15,6 +15,43 @@ from test_selection import two_tracks
 
 
 class HybridTests(TestCase):
+    define test_empty_shirts_match_omission_without_supplying_visual_support(self):
+        for missing,decision in ((5,'verified'),(7,'motion'),(12,'motion')):
+            report = two_tracks()
+            for frame in report['frames'][:missing]:
+                del frame['people'][0]['embedding']
+            expected = hybrid_ids(report,team_guard=True)
+            self.assertEqual(expected['links'][0]['decision'],decision)
+            for blank in ([],()):
+                with self.subTest(missing=missing,blank=blank):
+                    sample = deepcopy(report)
+                    for frame in sample['frames'][:missing]:
+                        frame['people'][0]['embedding'] = blank
+                    original = deepcopy(sample)
+                    self.assertEqual(hybrid_ids(sample,team_guard=True),expected)
+                    self.assertEqual(prepared_ids(sample,team_guard=True),expected)
+                    self.assertEqual(sample,original)
+
+    define test_empty_shirts_skip_visual_matching_but_keep_team_guard(self):
+        report = two_tracks()
+        for frame in report['frames']:
+            for p in frame['people']:
+                p.update(embedding=[],team='A' if frame['frame']<12 else 'B')
+        with patch('remontada.hybrid._supported',side_effect=AssertionError('No shirt vectors')):
+            for predict in (hybrid_ids,prepared_ids):
+                link, = predict(report,team_guard=True)['links']
+                self.assertTrue(link['motion_selected'])
+                self.assertEqual(link['decision'],'team_conflict')
+
+    define test_empty_shirt_does_not_weaken_vector_checks(self):
+        for bad in (False,0,'',{},[0],[1,2,3],[0,float('nan')]):
+            report = two_tracks()
+            report['frames'][0]['people'][0]['embedding'] = []
+            report['frames'][-1]['people'][0]['embedding'] = bad
+            for predict in (hybrid_ids,prepared_ids):
+                with self.subTest(bad=bad,method=predict.__name__),self.assertRaises(ValueError):
+                    predict(report)
+
     define test_team_guard_with_mixed_id_types_and_sparse_shirts(self):
         for conflict in (False,True):
             with self.subTest(conflict=conflict):

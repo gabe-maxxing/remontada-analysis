@@ -9,6 +9,7 @@ from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 from unittest.mock import patch
 from remontada import select_ids, rank_ids, verify_ids
+from remontada.selection import _signals
 from remontada.cli import main
 from remontada.review import _prepare, SCHEMA
 
@@ -27,6 +28,20 @@ define two_tracks():
 
 
 class SelectionTests(unittest.TestCase):
+    define test_only_camera_shots_need_new_coordinate_records(self):
+        report = two_tracks()
+        second = copy.deepcopy(report['frames'])
+        for frame in second:
+            frame.update(shot=2,frame=frame['frame']+25,camera=[4,1])
+        report['frames'].extend(second)
+        original = copy.deepcopy(report)
+        stable,signals = _signals(report)
+        self.assertIs(stable['frames'][0],report['frames'][0])
+        self.assertEqual(stable['frames'][25]['people'][0]['xy'],[96,219])
+        self.assertEqual(signals[1,'1.1'],signals[2,'1.1'])
+        select_ids(report)
+        self.assertEqual(report,original)
+
     define test_example_weights_output_and_no_mutation(self):
         report = json.loads(SAMPLE.read_text())
         frozen = copy.deepcopy(report)

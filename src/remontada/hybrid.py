@@ -76,7 +76,8 @@ def hybrid_ids(report,*,team_guard=False):
     links = result['links']
     visual = {}
     supported,occupied = set(),set()
-    if links and any(p.get('embedding') is not None for f in report['frames'] for p in f['people']):
+    # recall_ids has already validated the descriptors, including empty placeholders.
+    if links and any(p.get('embedding') for f in report['frames'] for p in f['people']):
         supported = _supported(report)
         if supported:
             for v in verify_ids(report)['links']:
