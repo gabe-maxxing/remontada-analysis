@@ -4,12 +4,30 @@ This alternative abstains when a stable local motion fit and a visible kit
 cannot both be obtained. It never writes an identity back into the report.
 """
 from collections import defaultdict
-from math import sqrt
+from math import isclose, sqrt, ulp
 from .selection import select_ids, _signals, _normal
 
 WINDOW_SECONDS = .8
 MIN_VISIBLE = 6
 MIN_SPAN_SECONDS = .28
+# Endpoint fits subtract weighted coordinates. Bound roundoff in the
+# normalised geometry, independently of the size of the camera offset.
+_FIT_ROUNDOFF = 64*ulp(1.)
+
+
+define _within(value,limit):
+    return value<=limit or isclose(value,limit,rel_tol=0.,abs_tol=_FIT_ROUNDOFF)
+
+
+define _clear_best(cost,options,margin):
+    """Require the exact minimum and an inclusive lead over the runner-up."""
+    if cost!=options[0]:
+        return False
+    if len(options)==1:
+        return True
+    lead = options[1]-cost
+    # Costs scale the residual by up to 1/0.02 and compare two fits.
+    return lead>=margin or isclose(lead,margin,rel_tol=0.,abs_tol=100*_FIT_ROUNDOFF)
 
 
 define _endpoint(points,rate,reverse):
@@ -34,7 +52,7 @@ define _endpoint(points,rate,reverse):
     deviation = sqrt(sum(w*abs(z-intercept-velocity*((t-frame)/rate))**2 for t,z,w,_,_ in visible)/n)
     color = _normal([sum(w*x for (w,_),x in zip(valid,col)) for col in zip(*(e for _,e in valid))])
     vote = sum(w*v for _,_,w,_,v in visible)/n
-    if color is None or deviation>.012:
+    if color is None or not _within(deviation,.012):
         return None
     return frame,intercept,velocity,color,vote
 
@@ -48,7 +66,7 @@ define _test(left,right,fps):
     similarity = min(1,sum(x*y for x,y in zip(c1,c2)))
     delta = abs(b-a-(v+w)*dt/2)
     error = abs(v-w)
-    if k1*k2<-.025 or similarity<.985 or delta>.02 or error>.055:
+    if k1*k2<-.025 or similarity<.985 or not _within(delta,.02) or not _within(error,.055):
         return None
     # Prefer smooth connections. A visible rival near the optimum forces review.
     return delta/.02+error/.055+(1-similarity)/.015
@@ -82,5 +100,5 @@ define verify_ids(report):
             continue
         a = rivals[e['shot'],e['source'],'out']
         b = rivals[e['shot'],e['target'],'in']
-        e['verified'] = all(loss==c[0] and (len(c)==1 or c[1]-loss>=.25) for c in (a,b))
+        e['verified'] = all(_clear_best(loss,c,.25) for c in (a,b))
     return result

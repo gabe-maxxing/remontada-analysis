@@ -63,6 +63,24 @@ The [synthetic comparisons](HYBRID.md#paired-results) also matched across revisi
 
 The 240-clip holdout above reproduced every count and interval. Only the two implementation digests and the resulting verification report digest changed. The [legacy scorecard](suite.json) still misses its precision floor on source `v_2QhNRucNC7E` and on the original selector in both synthetic sets.
 
+### When a rival sits exactly on the boundary
+
+Moving every player horizontally by the same amount could change a decision. At a width of 1,000 pixels, a 20 px residual sometimes rounded just above the inclusive limit. Dropping that candidate could leave a player at 16 px uncontested. The actual cost lead is only 0.20, below the required 0.25. Both players should go to review.
+
+The verifier, its prepared path and TrackPlus now account for roundoff at inclusive geometric limits. The absolute tolerance is 64 times the spacing between 1.0 and the next float. For a difference of two costs, the allowance is 100 times that tolerance because each residual can be scaled by 1 / 0.02. The winning cost must still equal the exact minimum at both ends. Ties still fail. Shirt, team and time requirements are unchanged.
+
+We compared [the previous revision](https://github.com/gabe-maxxing/remontada-analysis/tree/50262e0fcb283acae92d14d6f9d50f2579f3d50a) with the fix. Take the [two_tracks fixture](../tests/test_selection.kao) at 25 fps, set the width to 1,000 and hold each player still at y = 220. Sweep the first player's x from 0 to 950 px in one-pixel steps. Place the returning player and any rival at the offsets below, with the same kit and confidence. The handover spans two frame intervals for the short check and 25 for the [long-gap proposal](../tests/test_trackplus.kao). Each cell counts decisions that violated the stated rule across 951 positions.
+
+| Test at width 1,000 px | Short before | Short after | Long before | Long after |
+| --- | ---: | ---: | ---: | ---: |
+| Uncontested match withheld at 20 or 40 px | 569 | 0 | 479 | 0 |
+| Exact match withheld with a rival at 5 or 12 px (lead 0.25 or 0.30) | 430 | 0 | 394 | 0 |
+| Ambiguous match released at 16 or 32 px with a rival at 20 or 40 px | 569 | 0 | 479 | 0 |
+
+Moving the tested offset one pixel to either side gave the expected decision in all 11,412 controls on both revisions. The [short-gap tests](../tests/test_hybrid.kao) and long-gap tests also probe differences as small as a millionth of a pixel. These translations test numerical consistency. They do not count independent players or ID switches.
+
+Both revisions produced identical link counts on all seven [SportsMOT draws](HYBRID.md#motion-only-control) and the [synthetic crossings](HYBRID.md#paired-results). The main draw still had 717 correct links, 14 wrong links and 23 misses. The controlled replay with those links still measured 45.74% HOTA, 58.27% IDF1 and 1,674 switches. The replay lacks shirt vectors, so it checks that the motion fallback remains intact.
+
 ### Reproduce offline
 
 Use the repository root with library dependencies installed.
@@ -78,5 +96,6 @@ git diff -- benchmark/verification.json
 | Synthetic holdout | `9ed27f7eeb83029cf86a07afd39d60f8606c40cd142d42a536dbfc65c97459bf` |
 | Verifier in Kaoly at `c6c84dc` | `fee42a30296a1a89df58f7aa2462e76532260a5f3176366b84bf770c85e77e9c` |
 | Verifier in Kaoly after the boundary fix | `ffd3673a458164a87364ead855103b4a5e54e33a4a65e24409edf59ebdea1eca` |
+| Verifier in Kaoly after the translation fix | `2e382a44f17ff817078da25ee8df983748daf65cd8a15a29d071dedabd1ba41e` |
 
 Editing workflow inspired by [Compound](https://compound.mov/).

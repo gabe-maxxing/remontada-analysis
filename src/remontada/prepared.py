@@ -55,7 +55,7 @@ def _verify(links,visual,fps):
         values.sort()
     verified = set()
     for ends,cost in costs.items():
-        if all(cost==v[0] and (len(v)==1 or v[1]-cost>=.25) for v in (rivals[k] for k in ends)):
+        if all(verification._clear_best(cost,rivals[k],.25) for k in ends):
             verified.add(ends)
             occupied.update(ends)
     for e in links:

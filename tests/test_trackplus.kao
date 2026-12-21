@@ -74,6 +74,43 @@ define stress():
 
 
 class TrackPlusTests(TestCase):
+    define test_long_gap_speed_and_displacement_limits(self):
+        for origin in (100,350,1000,2000):
+            for step in (-1e-6,0,1e-6):
+                for mode in ('speed','displacement'):
+                    data = report([[] for _ in range(48)])
+                    data['width'] = 5000
+                    # 16 px/frame is 0.08 widths/s. In the other case both
+                    # tracks move at 56 px/frame, or 0.28 widths/s.
+                    speed = 0 if mode=='speed' else 56+step
+                    for i,frame in enumerate(data['frames'][:12]):
+                        frame['people'] = [track(origin+i*speed)]
+                    for i,frame in enumerate(data['frames'][36:]):
+                        x = origin+((i+12.5)*(16+step) if mode=='speed' else (36+i)*speed)
+                        frame['people'] = [track(x,'b')]
+                    with self.subTest(origin=origin,step=step,mode=mode):
+                        self.assertEqual(len(enhance(data)['reid_proposals']),int(step<=0))
+
+    define test_long_gap_cutoffs_are_independent_of_image_position(self):
+        # At one second, a residual of 40 px is admissible at width 1000.
+        # A rival at 12 px from an exact match has a cost of 0.30.
+        for origin in (20,30,100,800):
+            # The rival at 40 px is inside the gate and blocks a 32 px match.
+            for offset,rival,accept in ((32,40,False),(32,40.000001,True),
+                                        (39,None,True),(40,None,True),(40.000001,None,False),
+                                        (0,0,False),(0,11.999999,False),(0,12,True),(0,13,True)):
+                data = report([[] for _ in range(48)])
+                data['width'] = 1000
+                for frame in data['frames'][:12]:
+                    frame['people'] = [track(origin)]
+                for frame in data['frames'][36:]:
+                    frame['people'] = [track(origin+offset,'b')]
+                    if rival is not None:
+                        frame['people'].append(track(origin+rival,'c'))
+                with self.subTest(origin=origin,offset=offset,rival=rival):
+                    pairs = enhance(data)['reid_proposals']
+                    self.assertEqual([e['target'] for e in pairs],['b'] if accept else [])
+
     define test_interpolate_in_stabilised_space_no_mutation(self):
         data = report([[box(100,50)],[],[box(130,50)],[],[],[],[],[box(130,50)]])
         for frame,x in zip(data['frames'],[0,25,10,10,10,10,10,10]):
