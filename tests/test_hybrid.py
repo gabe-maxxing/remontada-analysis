@@ -75,16 +75,47 @@ class HybridTests(TestCase):
                     self.assertEqual(prepared_ids(sample,team_guard=True),expected)
                     self.assertEqual(sample,original)
 
-    def test_empty_shirts_skip_visual_matching_but_keep_team_guard(self):
-        report = two_tracks()
-        for frame in report['frames']:
-            for p in frame['people']:
-                p.update(embedding=[],team='A' if frame['frame']<12 else 'B')
-        with patch('remontada.hybrid._supported',side_effect=AssertionError('No shirt vectors')):
+    def test_zero_padding_does_not_set_the_shirt_dimension(self):
+        for first in (True,False):
+            for missing,decision in ((6,'verified'),(7,'team_conflict')):
+                report = two_tracks()
+                rows = report['frames'][:12] if first else report['frames'][13:]
+                for frame in rows[:missing]:
+                    frame['people'][0].pop('embedding')
+                if missing==7:
+                    for frame in rows:
+                        frame['people'][0]['team'] = 'B'
+                expected = hybrid_ids(report,team_guard=True)
+                self.assertEqual(expected['links'][0]['decision'],decision)
+                for frame in rows[:missing]:
+                    frame['people'][0]['embedding'] = [0.0]*64
+                original = deepcopy(report)
+                for predict in (hybrid_ids,prepared_ids):
+                    with self.subTest(first=first,missing=missing,method=predict.__name__):
+                        self.assertEqual(predict(report,team_guard=True),expected)
+                        self.assertEqual(report,original)
+
+    def test_zero_padding_cannot_hide_malformed_or_mixed_vectors(self):
+        for bad in ([0],[False,0],[0.0]*2049,[0,0,1],[0,0,1e-250],[0,float('nan')]):
+            report = two_tracks()
+            report['frames'][0]['people'][0]['embedding'] = (0,0,0)
+            report['frames'][-1]['people'][0]['embedding'] = bad
             for predict in (hybrid_ids,prepared_ids):
-                link, = predict(report,team_guard=True)['links']
-                self.assertTrue(link['motion_selected'])
-                self.assertEqual(link['decision'],'team_conflict')
+                with self.subTest(size=len(bad),method=predict.__name__),self.assertRaises(ValueError):
+                    predict(report)
+
+    def test_empty_shirts_skip_visual_matching_but_keep_team_guard(self):
+        for blank in ([],[0.0]*64):
+            report = two_tracks()
+            for frame in report['frames']:
+                for p in frame['people']:
+                    p.update(embedding=blank,team='A' if frame['frame']<12 else 'B')
+            with patch('remontada.hybrid._supported',side_effect=AssertionError('No shirt vectors')):
+                for predict in (hybrid_ids,prepared_ids):
+                    with self.subTest(size=len(blank),method=predict.__name__):
+                        link, = predict(report,team_guard=True)['links']
+                        self.assertTrue(link['motion_selected'])
+                        self.assertEqual(link['decision'],'team_conflict')
 
     def test_empty_shirt_does_not_weaken_vector_checks(self):
         for bad in (False,0,'',{},[0],[1,2,3],[0,float('nan')]):

@@ -27,7 +27,7 @@ def predict(report,placeholder,*,mixed_ids=False):
                 key = p['id'].removeprefix('1.')
                 p['id'] = key if frame['frame']%2 else int(key)
     if placeholder!='omitted':
-        blank = {'null':None,'empty':[],'zero':[0.0]*64}[placeholder]
+        blank = {'null':None,'empty':[],'zero':[0.0]*64,'short_zero':[0.0,0.0]}[placeholder]
         for p in people:
             p.setdefault('embedding',blank)
     assign_teams(frames)
@@ -45,7 +45,7 @@ def trial(regime,index):
     with warnings.catch_warnings():
         warnings.simplefilter('error',RuntimeWarning)
         teams,pairs = predict(report,'omitted')
-        for placeholder in ('null','empty','zero'):
+        for placeholder in ('null','empty','zero','short_zero'):
             if predict(report,placeholder)!=(teams,pairs):
                 raise ValueError(f'Inconsistent {placeholder} results for {regime}/{index}')
         if predict(report,'omitted',mixed_ids=True)!=(teams,pairs):

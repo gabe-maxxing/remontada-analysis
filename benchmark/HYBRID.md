@@ -72,7 +72,7 @@ Run `PYTHONPATH=src python benchmark/team_guard.py` for the synthetic comparison
 
 ## Missing shirt vectors and team assignment
 
-The comparisons above supply team hints directly. The [missing-shirt check](missing_kits.kao) removes those hints and calls [`assign_teams`](../src/remontada/vision.kao) on the remaining shirt data before running the hybrid selector with its optional team guard. Each of the five scenarios uses 24 clips from indices 60000–60023 and 240 true handovers. We apply the same whole-track mask as in the partial-vector study. The evaluator compares an omitted field, JSON `null`, an empty array `[]` and 64 zeros. It requires identical team labels, confidence values and selected links, then counts each clip once.
+The comparisons above supply team hints directly. The [missing-shirt check](missing_kits.kao) removes those hints and calls [`assign_teams`](../src/remontada/vision.kao) on the remaining shirt data before running the hybrid selector with its optional team guard. Each of the five scenarios uses 24 clips from indices 60000–60023 and 240 true handovers. We apply the same whole-track mask as in the partial-vector study. The evaluator compares an omitted field, JSON `null`, an empty array `[]`, 64 zeros and two zeros. It requires identical team labels, confidence values and selected links, then counts each clip once.
 
 At [`94ccbc3`](https://github.com/gabe-maxxing/remontada-analysis/tree/94ccbc3f7da7d271f51073e30ef9ad613ec09ad1), explicit nulls interrupted team assignment on all 120 clips. Zero padding caused invalid normalization and suppressed all 13,302 team labels that the omitted-field control produced across 51 clips. After the fix, all 120 clips match that control under both encodings. A missing vector contributes no sample toward the minimum of three per track.
 
@@ -90,6 +90,14 @@ At [`ec9ed6d`](https://github.com/gabe-maxxing/remontada-analysis/tree/ec9ed6d15
 Labels count individual observations with an anonymous A/B assignment. They measure coverage, not team accuracy. The grouper abstained throughout the similar-kit and combined scenarios. The selector could still use motion and shirt vectors. Wrong and missed link counts stayed unchanged from the omitted and zero-padded runs. The interrupted null runs have no baseline link scores.
 
 Run `PYTHONPATH=src python benchmark/missing_kits.py` from the repository root to print aggregates without writing any report. The [motion-only draws](#motion-only-control) and [paired synthetic comparisons](#paired-results) remain separate controls. Neither exercises team assignment from shirt vectors.
+
+### When padding has a different length
+
+At [`0972dc4`](https://github.com/gabe-maxxing/remontada-analysis/tree/0972dc460c0b90953f8b4eac0fc5c8e1d7e02fc5), a placeholder such as `[0, 0]` could set the expected shirt length for an entire shot. One real 64-bin shirt in that shot then interrupted selection. Reversing the order also failed. The [selector](../src/remontada/selection.kao) now validates each nonempty array before dropping all-zero padding. It still rejects nonfinite entries, lengths outside 2–2,048 and inconsistent lengths among nonzero shirts in a shot.
+
+We replaced the 37,158 missing shirt measurements with two zeros each and kept all 33,304 simulated shirt vectors. All 120 clips previously stopped with a validation error. All 120 now match the omitted-field control above in both selection paths. [TrackPlus](../tests/test_trackplus.kao) also returned the same long-gap proposals as that control. The 691 correct, 236 wrong and 509 missed links describe the hybrid selector with its team guard. The interrupted runs had no scores.
+
+When every shirt contains 64 zeros, `hybrid_ids` now skips the visual support pass. On 15 synthetic clips (indices 60000–60002 in each scenario), median CPU time per clip fell from 93.5 to 74.9 ms and from 89.7 to 72.0 ms in a second run. Both runs used Python 3.12.14 on x86-64 with the team guard enabled. We timed four calls per version after warm-up, alternated versions and took the median of the 15 clip medians. The second run reversed clip and version order and used one fixed CPU core. Other benchmarks ran concurrently. Complete, partial and omitted shirt fields showed no consistent speedup. These timings cover selection alone.
 
 ### One kit vote per track
 

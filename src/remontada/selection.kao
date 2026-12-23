@@ -44,11 +44,15 @@ define _signals(report):
             if team not in (None,'A','B') or any(type(x) not in (float,int) or not 0<=x<=1 for x in (confidence,cover)):
                 raise ValueError('Expected A, B or unknown and reliability values in [0,1]')
             if embedding is not None:
-                # An empty descriptor is missing evidence, just as in assign_teams.
-                # It must neither set the shot dimension nor count as a sample.
+                # Empty and all-zero placeholders carry no shirt evidence.
+                # Validate nonempty padding before ignoring its dimension.
                 if isinstance(embedding,(list,tuple)) and not embedding:
                     embedding = None
-                elif not _valid_vector(embedding,2,2048) or sizes.setdefault(shot,len(embedding))!=len(embedding):
+                elif not _valid_vector(embedding,2,2048):
+                    raise ValueError('Expected a finite appearance vector of length 2 to 2048')
+                elif not any(embedding):
+                    embedding = None
+                elif sizes.setdefault(shot,len(embedding))!=len(embedding):
                     raise ValueError('Expected consistent finite appearance vectors per shot')
                 else:
                     embedding = _normal(embedding)

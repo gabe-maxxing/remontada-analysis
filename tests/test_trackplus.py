@@ -138,6 +138,19 @@ class TrackPlusTests(TestCase):
             f['shot'] = 2
         self.assertEqual(enhance(data)['reid_proposals'],[])
 
+    def test_padded_missing_kit_cannot_block_or_confirm_a_return(self):
+        data = occlusion()
+        for frame in data['frames'][37:]:
+            frame['people'][1].pop('embedding')
+        expected = enhance(data)['reid_proposals']
+        self.assertEqual([e['target'] for e in expected],['b'])
+        for frame in data['frames'][37:]:
+            frame['people'][1]['embedding'] = (0.0,)*64
+        self.assertEqual(enhance(data)['reid_proposals'],expected)
+        for frame in data['frames'][37:]:
+            frame['people'][0]['embedding'] = [0]*64
+        self.assertEqual(enhance(data)['reid_proposals'],[])
+
     def test_long_appearance_motion_and_competition(self):
         data = occlusion()
         edge, = enhance(data)['reid_proposals']
