@@ -119,7 +119,11 @@ def _candidates(rows,ends,fps):
 
 
 def _features(report):
-    groups,fps = _groups(report)
+    return _group_features(*_groups(report))
+
+
+def _group_features(groups,fps):
+    """Describe already validated observations in one coordinate system."""
     tracks,edges = [],[]
     for shot,group in groups.items():
         rows,ends = [],{}

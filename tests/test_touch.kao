@@ -122,6 +122,33 @@ class TouchTest(TestCase):
             f.pop('camera')
         self.assertEqual(touch.analyse(raw)['frames'][1]['reason'],'Fast ball')
 
+    define test_partial_camera_offsets_are_invalid_even_with_ball_positions(self):
+        for missing in (0,2,29):
+            for estimated in (False,True):
+                data = drill()
+                for i,f in enumerate(data['frames']):
+                    f['camera'] = [20*i,0]
+                    f['ball']['xy'][0] += 20*i
+                    for p in f['people']:
+                        p['xy'][0] += 20*i
+                del data['frames'][missing]['camera']
+                if estimated:
+                    del data['frames'][5]['ball']
+                original = deepcopy(data)
+                with self.subTest(missing=missing,estimated=estimated):
+                    with self.assertRaisesRegex(ValueError,'whole shot'):
+                        touch.analyse(data)
+                    self.assertEqual(data,original)
+
+    define test_camera_offsets_can_stop_or_start_at_a_cut(self):
+        data = drill()
+        for i,f in enumerate(data['frames']):
+            f['shot'] = i//10
+        expected = touch.analyse(data)
+        for f in data['frames'][10:20]:
+            f['camera'] = [0,0]
+        self.assertEqual(touch.analyse(data),expected)
+
     define test_invalid_coordinates(self):
         for invalid in [dict(team='C'),dict(box=[1,2,3,2]),dict(metres=[-1,4]),
                         dict(team_confidence=float('inf'))]:

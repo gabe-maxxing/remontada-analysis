@@ -4,19 +4,6 @@ from collections import defaultdict
 from . import identity, selection, recall, verification, hybrid
 
 
-def _features(groups,fps):
-    """Apply the original feature functions to already validated observations."""
-    tracks,edges = [],[]
-    for shot,group in groups.items():
-        rows,ends = [],{}
-        for key in sorted(group):
-            row,vec,ends[key] = identity._describe(key,shot,group[key],fps)
-            rows.append(row)
-            tracks.append((row,vec))
-        edges.extend(identity._candidates(rows,ends,fps))
-    return tracks,edges
-
-
 def _context(shot,group,fps,signals,tracks,policy,visual):
     others,ends,info = defaultdict(list),{},{}
     for key,obs in group.items():
@@ -78,16 +65,7 @@ def prepared_ids(report,*,team_guard=False):
     """Return the same fields as hybrid_ids using one shared preparation pass."""
     if type(team_guard)!=bool:
         raise ValueError('Expected a boolean team_guard flag')
-    raw,fps = identity._groups(report)
-    stable,signals = selection._signals(report)
-    # The original ranking uses image coordinates even for stabilised inputs.
-    initial = _features(raw,fps)
-    result = identity._score(initial,identity._model())
-    if any('camera' in frame for frame in report['frames']):
-        groups,_ = identity._groups(stable)
-        rows,edges = _features(groups,fps)
-    else:
-        groups,(rows,edges) = raw,initial
+    result,groups,fps,signals,(rows,edges) = selection._prepare(report,rank=True)
     previous,model = selection._policy(),recall._policy()
     lookup = {(t['shot'],t['id']):t for t in result['tracks']}
     tracks = {(r['shot'],r['id']):(lookup[r['shot'],r['id']],x) for r,x in rows}

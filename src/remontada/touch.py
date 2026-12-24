@@ -2,7 +2,7 @@
 from math import dist
 
 from .identity import _groups
-from .selection import _valid_vector
+from .selection import _camera, _valid_vector
 from .trackplus import enhance
 
 
@@ -77,11 +77,9 @@ def _adjacent(a,b):
 
 
 def _control(frames,source,height,fps):
-    positions,choices = [],[]
+    positions,choices,translated = [],[],{}
     for f,raw in zip(frames,source,strict=True):
-        camera = raw.get('camera',[0,0])
-        if not _valid_vector(camera,2,2):
-            raise ValueError('Expected a finite camera offset')
+        camera = _camera(raw,translated) or (0,0)
         ball = f['ball']
         xy = ball['xy']
         positions.append(complex(*xy)-complex(*camera) if xy is not None else None)

@@ -6,8 +6,8 @@ from math import exp
 from pathlib import Path
 from statistics import median
 
-from .identity import _groups, _select
-from .selection import _design, _signals, select_ids, LINK_INPUTS
+from .identity import _select
+from .selection import _apply, _design_inputs, _policy as _selection_policy, LINK_INPUTS
 
 VERSION = 'remontada-recall-0.5.0'
 WEIGHTS = Path(__file__).with_name('recall.json')
@@ -112,14 +112,18 @@ def _extend(group,edges):
         yield e,x+features+axis
 
 
-def _inputs(report):
-    rows,edges = _design(report)
-    stable,_ = _signals(report)
-    groups,_ = _groups(stable)
+def _motion_inputs(groups,edges):
     buckets = defaultdict(list)
     for item in edges:
         buckets[item[0]['shot']].append(item)
-    return [t for t,_,_ in rows],[item for shot,group in groups.items() for item in _extend(group,buckets[shot])]
+    for shot,group in groups.items():
+        if shot in buckets:
+            yield from _extend(group,buckets[shot])
+
+
+def _inputs(report):
+    _,groups,rows,edges = _design_inputs(report,rank=False)
+    return [t for t,_,_ in rows],list(_motion_inputs(groups,edges))
 
 
 @lru_cache(maxsize=1)
@@ -143,11 +147,10 @@ def _score(x,policy):
 
 def recall_ids(report):
     """Re-score the same candidates. Keep the v0.4 decision for each comparison."""
-    result = select_ids(report)
+    result,groups,edges = _apply(report,_selection_policy())
     policy = _policy()
-    _,edges = _inputs(report)
     pairs = {(e['shot'],e['source'],e['target']):e for e in result['links']}
-    for edge,x in edges:
+    for edge,x in _motion_inputs(groups,edges):
         row = pairs[edge['shot'],edge['source'],edge['target']]
         row.update(previous_selected=row['selected'],previous_score=row['selection_score'],
                    selection_score=_score(x,policy))

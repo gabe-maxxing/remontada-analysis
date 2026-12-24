@@ -75,6 +75,22 @@ The following draws repeat the same clips with different random drops and shifts
 
 In the [120 synthetic crossing clips](CHALLENGE.md), ten players per clip reappear after a gap. Two unrelated players also pass through the same lane. On the same full inputs the [stress test](recall_crossing.kao) recovered 536 of 1,200 true links, up from 349. Recall rose from 29.08% to 44.67% while precision dropped from 60.91% to 56.36%. Wrong links increased from 224 to 415. The motion model chose the unrelated pair in 112 clips. Neither selector reaches the precision target here. The optional recall mode proposes links for review and never merges tracks automatically.
 
+## Shared calculations
+
+The [recall selector](../src/remontada/recall.kao) now reuses the v0.4 candidate features within a call. Both models keep their own scores, thresholds and one-to-one decisions. Shots without candidates skip motion scoring. When the camera moves, the original ID ranking still uses image coordinates and motion features use corrected coordinates. The [regression tests](../tests/test_recall.kao) compare the original ranking with `rank_ids` and count the feature calculations.
+
+On [the sample](../examples/tracks.json), grouping ran once instead of eight times. The 99 candidate pairs required 99 feature calculations instead of 198. One warm `tracemalloc` measurement of `recall_ids` recorded 851,072 bytes of peak Python allocations, down from 1,013,280 bytes at [`4041372`](https://github.com/gabe-maxxing/remontada-analysis/tree/4041372a3f1436ab99082327ceda7f1c4b49c337). This excludes native allocations.
+
+On the 15 validation replays, the full JSON output and motion inputs matched the previous revision for all 15,750 candidates, including the 731 selected links. Median CPU time for `recall_ids` fell from 627.94 to 252.46 ms per clip. Every clip used less CPU time. We warmed up both versions, alternated their order over four calls each per clip and took the median of the 15 clip medians. We used Python 3.12.14 on Linux x86-64 with other benchmarks running concurrently. This measures offline selection on reports already in memory. It excludes video decoding and detection.
+
+We also timed the ordinary `hybrid_ids` call on 15 synthetic clips, indices 60000–60002 in each of the five [crossing scenarios](HYBRID.md), using the same protocol. We applied the existing `mask_tracks` rule for the partial case. Median CPU time per clip fell from 254.07 to 176.81 ms with complete shirts and from 214.19 to 151.00 ms with partial shirts. All 30 outputs matched the previous revision.
+
+### Camera offsets and ball control
+
+The [control estimator](../src/remontada/touch.kao) now enforces the same camera rule even if every ball position is already supplied. Include an offset for every frame of a shot or omit offsets throughout that shot. A cut can start a different mode. An incomplete shot raises `ValueError` before any control decisions are returned.
+
+In the [30-frame drill](../tests/test_touch.kao), we simulated a pan of 20 pixels per frame using the setup in `test_compensated_motion` and removed one offset at a time. The previous version assumed zero at the missing frame. In 20 of the 30 trials this erased at least one possible control decision. All 30 invalid inputs are now rejected. Valid reports retained their decisions. This checks how the estimator handles incomplete inputs. Match possession accuracy remains unmeasured.
+
 ## Reproduce the numbers
 
 Start with Python 3.12 on Linux in a fresh checkout. Review the [SportsMOT dataset terms](https://github.com/MCG-NJU/SportsMOT#license) before fetching annotations. Only fitting needs scikit-learn. The published wheel scores tracks without it.

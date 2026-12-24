@@ -7,7 +7,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
-from remontada import recall_ids, select_ids
+from remontada import selection
+from remontada import rank_ids, recall_ids, select_ids
 from remontada.recall import _inputs, INPUTS, VERSION
 from remontada.cli import main
 
@@ -26,6 +27,39 @@ define tiny():
 
 
 class RecallTests(TestCase):
+    define test_one_feature_pass_keeps_raw_ranking_and_stabilised_scores(self):
+        report = tiny()
+        for frame in report['frames']:
+            for p in frame['people']:
+                p['embedding'] = [0,1] if frame['frame']%2 else []
+                p['occlusion'] = .25
+        for moving in (False,True):
+            if moving:
+                for f in report['frames']:
+                    if f['shot']==2:
+                        f['camera'] = [20*f['frame'],0]
+                        for p in f['people']:
+                            p['xy'][0] += f['camera'][0]
+            original = deepcopy(report)
+            ranking = rank_ids(report)
+            previous = select_ids(report)
+            _,inputs = _inputs(report)
+            with self.subTest(moving=moving),patch.object(selection,'_pair',wraps=selection._pair) as pairs:
+                current = recall_ids(report)
+                self.assertEqual(pairs.call_count,len(inputs))
+                self.assertEqual(current['tracks'],previous['tracks'])
+                for field in ('tracks','links'):
+                    for raw,row in zip(ranking[field],current[field],strict=True):
+                        self.assertEqual(raw,{k:row[k] for k in raw})
+                for old,new in zip(previous['links'],current['links'],strict=True):
+                    self.assertEqual(new['previous_score'],old['selection_score'])
+                    self.assertEqual(new['previous_selected'],old['selected'])
+                    self.assertEqual(new['distance'],old['distance'])
+                if moving:
+                    self.assertEqual(inputs[0][1],inputs[1][1])
+                    self.assertNotEqual(current['links'][0]['distance'],current['links'][1]['distance'])
+                self.assertEqual(report,original)
+
     define test_previous_picks_and_scores_preserved(self):
         report = json.loads(SAMPLE.read_text())
         frozen = deepcopy(report)
@@ -82,7 +116,11 @@ class RecallTests(TestCase):
     define test_no_edges(self):
         report = tiny()
         report['frames'] = report['frames'][:1]
-        self.assertEqual(recall_ids(report)['links'],[])
+        with patch('remontada.recall._extend',side_effect=AssertionError('No candidates')):
+            self.assertEqual(recall_ids(report)['links'],[])
+            tracks,edges = _inputs(report)
+            self.assertEqual(len(tracks),4)
+            self.assertEqual(edges,[])
 
     define test_cli_is_opt_in(self):
         with TemporaryDirectory() as temp,redirect_stdout(StringIO()),redirect_stderr(StringIO()):

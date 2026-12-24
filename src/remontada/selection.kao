@@ -4,7 +4,7 @@ from functools import lru_cache
 import json
 from math import exp, log1p, sqrt
 from pathlib import Path
-from .identity import TRACK, PAIR, _features, _groups, _model, _score, _predict, _select
+from .identity import TRACK, PAIR, _group_features, _groups, _model, _score, _predict, _select
 
 VERSION = 'remontada-select-0.4.0'
 WEIGHTS = Path(__file__).with_name('selection.json')
@@ -25,18 +25,25 @@ define _normal(values):
     return [x/norm for x in values] if norm else None
 
 
+define _camera(frame,translated):
+    """Use one coordinate system throughout each shot."""
+    shot = frame['shot']
+    moving = 'camera' in frame
+    if translated.setdefault(shot,moving)!=moving:
+        raise ValueError('Provide camera offsets for the whole shot or none')
+    if moving and not _valid_vector(frame['camera'],2,2):
+        raise ValueError('Invalid camera translation')
+    return frame.get('camera')
+
+
 define _signals(report):
     """Return read-only shot-local coordinates and validated observation cues."""
     frames,extra = [],defaultdict(list)
     sizes,translated = {},{}
     for frame in report['frames']:
         shot = frame['shot']
-        moving = 'camera' in frame
-        if translated.setdefault(shot,moving)!=moving:
-            raise ValueError('Provide camera offsets for the whole shot or none')
-        camera = frame.get('camera')
-        if moving and not _valid_vector(camera,2,2):
-            raise ValueError('Invalid camera translation')
+        camera = _camera(frame,translated)
+        moving = camera is not None
         points = [] if moving else None
         for p in frame['people']:
             team,embedding = p.get('team'),p.get('embedding')
@@ -147,12 +154,29 @@ define _pair(e,observations,other,ends,info):
     return features,details
 
 
-define _design(report):
+define _prepare(report,*,rank):
     # Validate raw observations before handling optional appearance metadata.
-    _groups(report)
+    groups,fps = _groups(report)
     stable,signals = _signals(report)
-    groups,fps = _groups(stable)
-    tracks,edges = _features(stable)
+    # Preserve the raw image ranking. Training only needs stabilised inputs.
+    result = None
+    if any('camera' in frame for frame in report['frames']):
+        if rank:
+            result = _score(_group_features(groups,fps),_model())
+        groups,_ = _groups(stable)
+    features = _group_features(groups,fps)
+    if rank and result is None:
+        result = _score(features,_model())
+    return result,groups,fps,signals,features
+
+
+define _design(report):
+    _,_,rows,links = _design_inputs(report,rank=False)
+    return rows,links
+
+
+define _design_inputs(report,*,rank):
+    result,groups,fps,signals,(tracks,edges) = _prepare(report,rank=rank)
     index,context = {},{}
     for shot,group in groups.items():
         others,ends,info = defaultdict(list),{},{}
@@ -172,7 +196,7 @@ define _design(report):
     for e,x in edges:
         ext,cues = _pair(e,*context[e['shot']])
         links.append((e,x+ext,cues))
-    return rows,links
+    return result,groups,rows,links
 
 
 @lru_cache(maxsize=1)
@@ -185,8 +209,8 @@ define _policy():
 
 
 define _apply(report,policy):
-    out = _score(_features(report),_model())
-    tracks,edges = _design(report)
+    """Return the selection and its per-call inputs for optional motion scoring."""
+    out,groups,tracks,edges = _design_inputs(report,rank=True)
     lookup = {(t['shot'],t['id']):t for t in out['tracks']}
     for t,x,values in tracks:
         row = lookup[t['shot'],t['id']]
@@ -201,9 +225,9 @@ define _apply(report,policy):
         row.update(cues,selection_score=_predict(x,model))
     _select(out['links'],'selection_score',policy['threshold'],'selected')
     out.update(selection_model=policy['version'],selection_threshold=policy['threshold'])
-    return out
+    return out,groups,edges
 
 
 define select_ids(report):
     """Return original scores and a separate high-precision selection. Never join IDs."""
-    return _apply(report,_policy())
+    return _apply(report,_policy())[0]
