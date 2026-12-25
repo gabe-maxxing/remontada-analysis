@@ -171,11 +171,18 @@ def _prepare(report,*,rank):
 
 
 def _design(report):
-    _,_,rows,links = _design_inputs(report,rank=False)
+    _,_,_,rows,links = _design_inputs(report,rank=False)
     return rows,links
 
 
-def _design_inputs(report,*,rank):
+def _visual_signals(signals,edges):
+    """Keep the aligned shot-local cues only if a shirt could support a link."""
+    if edges and any(c[0] is not None for seq in signals.values() for c in seq):
+        return signals
+    return {}
+
+
+def _design_inputs(report,*,rank,visual=False):
     result,groups,fps,signals,(tracks,edges) = _prepare(report,rank=rank)
     index,context = {},{}
     for shot,group in groups.items():
@@ -189,6 +196,9 @@ def _design_inputs(report,*,rank):
             ends[key] = (_end(obs[:8],cues[:8]),_end(obs[-8:][::-1],cues[-8:][::-1]))
             index[shot,key] = (features,values)
         context[shot] = (group,others,ends,info)
+    # Motion scoring only needs the fitted ends. Avoid retaining per-frame
+    # cues alongside the feature matrix when no visual check can use them.
+    signals = _visual_signals(signals,edges) if visual else {}
     rows,links = [],[]
     for track,x in tracks:
         ext,values = index[track['shot'],track['id']]
@@ -196,7 +206,7 @@ def _design_inputs(report,*,rank):
     for e,x in edges:
         ext,cues = _pair(e,*context[e['shot']])
         links.append((e,x+ext,cues))
-    return result,groups,rows,links
+    return result,groups,signals,rows,links
 
 
 @lru_cache(maxsize=1)
@@ -208,14 +218,15 @@ def _policy():
     return policy
 
 
-def _apply(report,policy):
+def _apply(report,policy,*,visual=False):
     """Return the selection and its per-call inputs for optional motion scoring."""
-    out,groups,tracks,edges = _design_inputs(report,rank=True)
+    out,groups,signals,tracks,edges = _design_inputs(report,rank=True,visual=visual)
     lookup = {(t['shot'],t['id']):t for t in out['tracks']}
     for t,x,values in tracks:
         row = lookup[t['shot'],t['id']]
         row.update(identity_weight=_predict(x,policy['track']),information_value=x[-3],
                    effective_observations=sum(values),observation_weights=values)
+    del lookup,tracks
     for i,t in enumerate(sorted(out['tracks'],key=lambda t:(-t['identity_weight'],t['shot'],t['id'])),1):
         t['identity_rank'] = i
     pairs = {(e['shot'],e['source'],e['target']):e for e in out['links']}
@@ -225,7 +236,7 @@ def _apply(report,policy):
         row.update(cues,selection_score=_predict(x,model))
     _select(out['links'],'selection_score',policy['threshold'],'selected')
     out.update(selection_model=policy['version'],selection_threshold=policy['threshold'])
-    return out,groups,edges
+    return out,groups,signals,edges
 
 
 def select_ids(report):

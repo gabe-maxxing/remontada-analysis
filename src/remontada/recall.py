@@ -122,7 +122,7 @@ def _motion_inputs(groups,edges):
 
 
 def _inputs(report):
-    _,groups,rows,edges = _design_inputs(report,rank=False)
+    _,groups,_,rows,edges = _design_inputs(report,rank=False)
     return [t for t,_,_ in rows],list(_motion_inputs(groups,edges))
 
 
@@ -145,9 +145,9 @@ def _score(x,policy):
     return 1/(1+exp(-score))
 
 
-def recall_ids(report):
-    """Re-score the same candidates. Keep the v0.4 decision for each comparison."""
-    result,groups,edges = _apply(report,_selection_policy())
+def _recall(report,*,visual=False):
+    """Keep the validated shot-local evidence available for visual checks."""
+    result,groups,signals,edges = _apply(report,_selection_policy(),visual=visual)
     policy = _policy()
     pairs = {(e['shot'],e['source'],e['target']):e for e in result['links']}
     for edge,x in _motion_inputs(groups,edges):
@@ -157,4 +157,9 @@ def recall_ids(report):
     _select(result['links'],'selection_score',policy['threshold'],'selected')
     result.update(previous_model=result['selection_model'],previous_threshold=result['selection_threshold'],
                   selection_model=VERSION,selection_threshold=policy['threshold'])
-    return result
+    return result,groups,signals
+
+
+def recall_ids(report):
+    """Re-score the same candidates. Keep the v0.4 decision for each comparison."""
+    return _recall(report)[0]

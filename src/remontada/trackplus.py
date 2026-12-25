@@ -8,7 +8,7 @@ import numpy as np
 
 from .identity import MAX_SECONDS, _groups
 from .selection import _signals, _valid_vector
-from .verification import _clear_best, _endpoint, _within
+from .verification import _at_least, _clear_best, _endpoint, _within
 
 BALL_SPAN = .16
 LONG_SPAN = 3.0
@@ -163,12 +163,12 @@ def _reid(shot,group,signals,fps):
         hi = bisect_right(starts,t+fps*LONG_SPAN)
         for u,b,(_,q,w,right,last) in heads[lo:hi]:
             dt = (u-t)/fps
-            if first*last<-.025 or not _within(abs(q-p),.28*dt) or not _within(abs(v-w),.08):
+            if not _at_least(first*last,-.025) or not _within(abs(q-p),.28*dt) or not _within(abs(v-w),.08):
                 continue
             similarity = min(1,sum(x*y for x,y in zip(left,right,strict=True)))
             delta = abs(q-p-(v+w)*dt/2)
             limit = .025+.015*dt
-            if similarity<.99 or not _within(delta,limit):
+            if not _at_least(similarity,.99) or not _within(delta,limit):
                 continue
             cost = delta/limit+abs(v-w)/.08+(1-similarity)/.01
             rivals[a,'out'].append(cost)

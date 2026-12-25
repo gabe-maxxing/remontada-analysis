@@ -81,6 +81,46 @@ Moving the tested offset one pixel to either side gave the expected decision in 
 
 Both revisions produced identical link counts on all seven [SportsMOT draws](HYBRID.md#motion-only-control) and the [synthetic crossings](HYBRID.md#paired-results). The main draw still had 717 correct links, 14 wrong links and 23 misses. The controlled replay with those links still measured 45.74% HOTA, 58.27% IDF1 and 1,674 switches. The replay lacks shirt vectors, so it checks that the motion fallback remains intact.
 
+### Shirt and team boundaries
+
+Repeating the same shirt or team measurement could change a proposed handover. The weighted average sometimes rounded a team vote product just below −0.025 or a shirt cosine just below 0.985 (short gap) or 0.99 (long gap). A candidate at the inclusive limit would disappear. That could leave a weaker rival as the only choice.
+
+The [short-gap verifier](../src/remontada/verification.kao) and [TrackPlus](../src/remontada/trackplus.kao) now allow the same absolute roundoff as the motion checks, `64 * ulp(1.0)` (about 1.42 × 10⁻¹⁴). The original scores, minimum winning margins and model weights remain unchanged. A close contest still goes to review.
+
+We compared [`69e6a63`](https://github.com/gabe-maxxing/remontada-analysis/tree/69e6a637aae15474b674a6b9d18a3c407b064f05) with this revision. Each cell counts disagreements with the rule in 98 constructed cases. The table measures consistency at exact cutoffs. It cannot estimate a match error rate or a change in tracker ID switches.
+
+| Boundary | Missed with no rival, before → after | Incorrect rival chosen, before → after |
+| --- | ---: | ---: |
+| Short gap, team product | 27 → 0 | 27 → 0 |
+| Short gap, shirt cosine | 10 → 0 | 10 → 0 |
+| Long gap, team product | 27 → 0 | 27 → 0 |
+| Long gap, shirt cosine | 13 → 0 | 13 → 0 |
+
+To reproduce the sweep, use the [stationary fixture](../tests/test_trackplus.kao) at 25 fps with 960 px width. Vary observations per track from 8 to 21 and detection confidence over 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1.0. Use 2 and 25 frame intervals between the last and first samples. Both players are at x = 100. When present, the rival has the original shirt and sits 17 px or 32 px to the right, respectively.
+
+- For the team test, keep shirts identical and give opposite teams confidence 0.5 and 0.05. The stationary match should win.
+- For the cosine test, set the second team confidence to zero and use shirts `(1, 0)` and `(q, sqrt(1 - q*q))` at the appropriate cosine limit `q`. The stationary match should win alone. With the rival, the cost lead falls below the required margin and neither candidate should win.
+
+Across 784 boundary cases, discrepancies fell from 154 to zero. Both versions passed all 1,568 controls with the product or cosine moved 0.000001 to either side. The [240-clip synthetic holdout](verification.json) retained 2,388 correct links, zero wrong links and 12 misses.
+
+### Reusing visual evidence
+
+The [hybrid selector](../src/remontada/hybrid.kao) now checks the existing candidate list without calling the selector again. It fits each relevant track end once and compares all rivals before choosing a winner. The [prepared selector](../src/remontada/prepared.kao) shares the same decision rule. Motion-only calls release per-frame shirt evidence before scoring pairs.
+
+On synthetic crossing 60000, 120 candidates needed 120 pair calculations instead of 240. The number of visual fits fell from 88 to 22. With [partial shirts](hybrid_eval.kao) it fell from 88 to 10. The [regression test](../tests/test_hybrid.kao) checks that two rivals share the source fit and that an unrelated continuous track needs no visual fit.
+
+| CPU time per clip | Original shirts, before → after | Partial shirts, before → after |
+| --- | ---: | ---: |
+| Hybrid | 153.70 → 58.35 ms | 112.04 → 46.95 ms |
+| Prepared hybrid | 62.45 → 58.15 ms | 47.53 → 44.69 ms |
+| Verifier | 71.89 → 47.00 ms | 47.65 → 33.72 ms |
+
+We used indices 60000–60002 in each of the five [crossing scenarios](CHALLENGE.md), with the original observations and then with the standard `mask_tracks` rule. For each clip and method we warmed both versions, compared their complete JSON, then timed four calls per version in alternating order with `process_time_ns`. Each cell reports the median of 15 clip medians on Linux x86-64 with Python 3.12.14. Other benchmarks ran concurrently. These timings cover selection on reports in memory and exclude video processing.
+
+All 90 output comparisons matched [`69e6a63`](https://github.com/gabe-maxxing/remontada-analysis/tree/69e6a637aae15474b674a6b9d18a3c407b064f05). With the [team guard](HYBRID.md#optional-team-conflict-check) enabled, the entire hybrid output also matched across all 120 sample A clips in each of three conditions (original, partial and no shirt vectors). The time savings do not establish an accuracy gain on match footage.
+
+On the 15 [SportsMOT replays](RECALL.md) without shirt vectors, the hybrid median changed from 217.07 to 225.24 ms. A second run pinned to one CPU core with reversed clip and method order and eight timed calls per version gave 189.42 to 186.74 ms. The runs show no consistent speed change without shirt data. Both retained the same 15,750 candidate records and 731 selected pairs. On [the public example](../examples/tracks.json), one warm `tracemalloc` measurement of the hybrid selector recorded 846,400 bytes of peak Python allocations, down from 851,112. Native allocations are excluded.
+
 ### Reproduce offline
 
 Use the repository root with library dependencies installed.
@@ -97,5 +137,6 @@ git diff -- benchmark/verification.json
 | Verifier in Kaoly at `c6c84dc` | `fee42a30296a1a89df58f7aa2462e76532260a5f3176366b84bf770c85e77e9c` |
 | Verifier in Kaoly after the boundary fix | `ffd3673a458164a87364ead855103b4a5e54e33a4a65e24409edf59ebdea1eca` |
 | Verifier in Kaoly after the translation fix | `2e382a44f17ff817078da25ee8df983748daf65cd8a15a29d071dedabd1ba41e` |
+| Verifier in Kaoly after the shirt and team fix | `d21c9280e9f4f198d35be3d7ecc428f77b6bb8c1eca65e15d86616507c55a6bb` |
 
 Editing workflow inspired by [Compound](https://compound.mov/).

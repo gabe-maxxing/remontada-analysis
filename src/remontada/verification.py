@@ -5,7 +5,7 @@ cannot both be obtained. It never writes an identity back into the report.
 """
 from collections import defaultdict
 from math import isclose, sqrt, ulp
-from .selection import select_ids, _signals, _normal
+from .selection import _apply, _policy, _normal
 
 WINDOW_SECONDS = .8
 MIN_VISIBLE = 6
@@ -17,6 +17,12 @@ _FIT_ROUNDOFF = 64*ulp(1.)
 
 def _within(value,limit):
     return value<=limit or isclose(value,limit,rel_tol=0.,abs_tol=_FIT_ROUNDOFF)
+
+
+def _at_least(value,limit):
+    # Averaging repeated votes and normalising shirts can round an exact
+    # boundary down. Use the same absolute allowance as for motion fits.
+    return _within(limit,value)
 
 
 def _clear_best(cost,options,margin):
@@ -66,39 +72,59 @@ def _test(left,right,fps):
     similarity = min(1,sum(x*y for x,y in zip(c1,c2)))
     delta = abs(b-a-(v+w)*dt/2)
     error = abs(v-w)
-    if k1*k2<-.025 or similarity<.985 or not _within(delta,.02) or not _within(error,.055):
+    if (not _at_least(k1*k2,-.025) or not _at_least(similarity,.985)
+            or not _within(delta,.02) or not _within(error,.055)):
         return None
     # Prefer smooth connections. A visible rival near the optimum forces review.
     return delta/.02+error/.055+(1-similarity)/.015
 
 
-def verify_ids(report):
-    """Add a distinct mutual-best, visual-only-with-motion decision to each pair."""
-    result = select_ids(report)
-    stable,signals = _signals(report)
-    by_id = defaultdict(list)
-    fps,width = stable['fps'],stable['width']
-    for frame in stable['frames']:
-        for p in frame['people']:
-            key = frame['shot'],str(p['id'])
-            row = by_id[key]
-            row.append((frame['frame'],complex(*p['xy'])/width,p.get('confidence',1),signals[key][len(row)]))
-    ends = {key:(_endpoint(seq,fps,False),_endpoint(seq,fps,True)) for key,seq in by_id.items()}
+def _slots(e):
+    return ((e['shot'],e['source'],'out'),(e['shot'],e['target'],'in'))
+
+
+def _supported(links,groups,signals,fps):
+    """Fit each required end once, including those shared by rival links."""
+    needed = defaultdict(set)
+    for e in links:
+        for shot,key,direction in _slots(e):
+            needed[shot,key].add(direction)
+    ends = {}
+    for (shot,key),directions in needed.items():
+        cues = signals[shot,key]
+        if len(cues)<MIN_VISIBLE or not any(c[0] is not None for c in cues):
+            continue
+        obs = groups[shot][key]
+        seq = [(t,p,c,s) for (t,p,c,_),s in zip(obs,cues,strict=True)]
+        for direction in directions:
+            end = _endpoint(seq,fps,direction=='out')
+            if end is not None:
+                ends[shot,key,direction] = end
+    return ends
+
+
+def _verify(links,ends,fps):
+    """Mark mutual winners only after collecting every eligible rival."""
     rivals = defaultdict(list)
-    for e in result['links']:
-        shot,a,b = e['shot'],e['source'],e['target']
-        loss = _test(ends[shot,a][1],ends[shot,b][0],fps)
+    for e in links:
+        a,b = _slots(e)
+        loss = _test(ends.get(a),ends.get(b),fps)
         e.update(verified=False,verification_cost=loss)
         if loss is not None:
-            rivals[shot,a,'out'].append(loss)
-            rivals[shot,b,'in'].append(loss)
+            rivals[a].append(loss)
+            rivals[b].append(loss)
     for costs in rivals.values():
         costs.sort()
-    for e in result['links']:
+    for e in links:
         loss = e['verification_cost']
-        if loss is None:
-            continue
-        a = rivals[e['shot'],e['source'],'out']
-        b = rivals[e['shot'],e['target'],'in']
-        e['verified'] = all(_clear_best(loss,c,.25) for c in (a,b))
+        if loss is not None:
+            e['verified'] = all(_clear_best(loss,rivals[k],.25) for k in _slots(e))
+
+
+def verify_ids(report):
+    """Add a distinct mutual-best, visual-only-with-motion decision to each pair."""
+    result,groups,signals,_ = _apply(report,_policy(),visual=True)
+    links,fps = result['links'],report['fps']
+    ends = _supported(links,groups,signals,fps) if signals else {}
+    _verify(links,ends,fps)
     return result

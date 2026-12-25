@@ -1,10 +1,10 @@
 """Shared per-call inputs for the frozen v0.6 hybrid decision policy."""
 from collections import defaultdict
 
-from . import identity, selection, recall, verification, hybrid
+from . import identity, selection, recall, hybrid
 
 
-define _context(shot,group,fps,signals,tracks,policy,visual):
+define _context(shot,group,fps,signals,tracks,policy):
     others,ends,info = defaultdict(list),{},{}
     for key,obs in group.items():
         for t,z,_,_ in obs:
@@ -17,48 +17,7 @@ define _context(shot,group,fps,signals,tracks,policy,visual):
         track.update(identity_weight=identity._predict(base+features,policy['track']),
                      information_value=features[0],effective_observations=sum(values),
                      observation_weights=values)
-        if any(c[0] is not None for c in cues):
-            seq = [(t,p,c,s) for (t,p,c,_),s in zip(obs,cues,strict=True)]
-            for direction,reverse in (('in',False),('out',True)):
-                end = verification._endpoint(seq,fps,reverse)
-                if end is not None:
-                    visual[shot,key,direction] = end
     return group,others,ends,info
-
-
-define _verify(links,visual,fps):
-    """Share each endpoint fit between the support check and the visual test."""
-    costs,rivals,occupied = {},defaultdict(list),set()
-    for e in links:
-        ends = hybrid._slots(e)
-        if all(slot in visual for slot in ends):
-            a,b = ends
-            cost = verification._test(visual[a],visual[b],fps)
-            if cost is not None:
-                costs[ends] = cost
-                for slot in ends:
-                    rivals[slot].append(cost)
-    for values in rivals.values():
-        values.sort()
-    verified = set()
-    for ends,cost in costs.items():
-        if all(verification._clear_best(cost,rivals[k],.25) for k in ends):
-            verified.add(ends)
-            occupied.update(ends)
-    for e in links:
-        ends = hybrid._slots(e)
-        if ends in verified:
-            reason = 'verified'
-        elif not occupied.isdisjoint(ends):
-            reason = 'reserved'
-        elif all(slot in visual for slot in ends):
-            reason = 'review'
-        elif e['selected']:
-            reason = 'motion'
-        else:
-            reason = 'rejected'
-        e.update(motion_selected=e['selected'],verified=ends in verified,
-                 verification_cost=costs.get(ends),decision=reason,selected=reason in ('verified','motion'))
 
 
 define prepared_ids(report,*,team_guard=False):
@@ -70,12 +29,12 @@ define prepared_ids(report,*,team_guard=False):
     lookup = {(t['shot'],t['id']):t for t in result['tracks']}
     tracks = {(r['shot'],r['id']):(lookup[r['shot'],r['id']],x) for r,x in rows}
     pairs = {hybrid._slots(e):e for e in result['links']}
-    buckets,visual = defaultdict(list),{}
+    buckets = defaultdict(list)
     for edge,x in edges:
         buckets[edge['shot']].append((edge,x))
     motion = {}
     for shot,group in groups.items():
-        context = _context(shot,group,fps,signals,tracks,previous,visual)
+        context = _context(shot,group,fps,signals,tracks,previous)
         batch = []
         for edge,x in buckets[shot]:
             extra,cues = selection._pair(edge,*context)
@@ -84,8 +43,9 @@ define prepared_ids(report,*,team_guard=False):
             params = dict(previous['pair'],bias=previous['pair']['bias']+cues['visual_adjustment'])
             row.update(cues,selection_score=identity._predict(vector,params))
             batch.append((edge,vector,cues))
-        for edge,x in recall._extend(group,batch):
-            motion[hybrid._slots(edge)] = recall._score(x,model)
+        if batch:
+            for edge,x in recall._extend(group,batch):
+                motion[hybrid._slots(edge)] = recall._score(x,model)
     ordered = sorted(result['tracks'],key=lambda t:(-t['identity_weight'],t['shot'],t['id']))
     for pos,t in enumerate(ordered,1):
         t['identity_rank'] = pos
@@ -98,5 +58,5 @@ define prepared_ids(report,*,team_guard=False):
     result.update(selection_model=model['version'],selection_threshold=model['threshold'],
                   previous_model=previous['version'],previous_threshold=previous['threshold'],
                   decision_policy=hybrid.POLICY)
-    _verify(links,visual,fps)
+    hybrid._decide(links,groups,selection._visual_signals(signals,links),fps)
     return hybrid._team_guard(report,result) if team_guard else result

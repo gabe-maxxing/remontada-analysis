@@ -1,28 +1,8 @@
 """Prefer mutually supported kit and motion matches, retain the motion audit."""
-from .identity import _groups
-from .recall import recall_ids
-from .selection import _signals
-from .verification import MIN_SPAN_SECONDS, MIN_VISIBLE, WINDOW_SECONDS, _endpoint, verify_ids
+from .recall import _recall
+from .verification import MIN_SPAN_SECONDS, MIN_VISIBLE, WINDOW_SECONDS, _slots, _supported, _verify
 
 POLICY = 'remontada-hybrid-0.6.0'
-
-
-def _supported(report):
-    """Distinguish insufficient samples from a failed comparison of two good ends."""
-    stable,signals = _signals(report)
-    groups,fps = _groups(stable)
-    slots = set()
-    for shot,group in groups.items():
-        for key,obs in group.items():
-            seq = [(t,p,c,s) for (t,p,c,_),s in zip(obs,signals[shot,key],strict=True)]
-            for direction,reverse in (('in',False),('out',True)):
-                if _endpoint(seq,fps,reverse) is not None:
-                    slots.add((shot,key,direction))
-    return slots
-
-
-def _slots(e):
-    return ((e['shot'],e['source'],'out'),(e['shot'],e['target'],'in'))
 
 
 def _team_guard(report,result):
@@ -67,29 +47,20 @@ def _team_guard(report,result):
     return result
 
 
-def hybrid_ids(report,*,team_guard=False):
-    """Preserve the motion score. Apply an explicit decision rule for each link."""
-    if type(team_guard)!=bool:
-        raise ValueError('Expected a boolean team_guard flag')
-    result = recall_ids(report)
-    result['decision_policy'] = POLICY
-    links = result['links']
-    visual = {}
-    supported,occupied = set(),set()
-    # recall_ids has validated the descriptors. Skip the visual pass for padding.
-    if links and any(p.get('embedding') and any(p['embedding']) for f in report['frames'] for p in f['people']):
-        supported = _supported(report)
+def _decide(links,groups,signals,fps):
+    """Distinguish missing evidence from a failed comparison of two good ends."""
+    for e in links:
+        e.update(motion_selected=e['selected'],verified=False,verification_cost=None)
+    supported,occupied = {},set()
+    if links and signals:
+        supported = _supported(links,groups,signals,fps)
         if supported:
-            for v in verify_ids(report)['links']:
-                key = _slots(v)
-                visual[key] = v
-                if v['verified']:
-                    occupied.update(key)
+            _verify(links,supported,fps)
+            for e in links:
+                if e['verified']:
+                    occupied.update(_slots(e))
     for e in links:
         ends = _slots(e)
-        match = visual.get(ends,{})
-        e.update(motion_selected=e['selected'],verified=match.get('verified',False),
-                 verification_cost=match.get('verification_cost'))
         if e['verified']:
             decision = 'verified'
         elif not occupied.isdisjoint(ends):
@@ -101,4 +72,13 @@ def hybrid_ids(report,*,team_guard=False):
         else:
             decision = 'rejected'
         e.update(decision=decision,selected=decision in ('verified','motion'))
+
+
+def hybrid_ids(report,*,team_guard=False):
+    """Preserve the motion score. Apply an explicit decision rule for each link."""
+    if type(team_guard)!=bool:
+        raise ValueError('Expected a boolean team_guard flag')
+    result,groups,signals = _recall(report,visual=True)
+    result['decision_policy'] = POLICY
+    _decide(result['links'],groups,signals,report['fps'])
     return _team_guard(report,result) if team_guard else result

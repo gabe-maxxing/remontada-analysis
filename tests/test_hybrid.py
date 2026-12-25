@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
-from remontada import hybrid_ids, recall_ids, verify_ids
+from remontada import hybrid_ids, recall_ids, selection, verification, verify_ids
 from remontada.prepared import prepared_ids
 from remontada.vision import assign_teams
 from remontada.cli import main
@@ -15,6 +15,35 @@ from test_selection import two_tracks
 
 
 class HybridTests(TestCase):
+    def test_motion_only_scoring_releases_visual_inputs(self):
+        report = two_tracks()
+        policy = selection._policy()
+        self.assertFalse(selection._apply(report,policy)[2])
+        self.assertTrue(selection._apply(report,policy,visual=True)[2])
+        for frame in report['frames']:
+            for p in frame['people']:
+                p['embedding'] = [0,0]
+        self.assertFalse(selection._apply(report,policy,visual=True)[2])
+        self.assertFalse(verify_ids(report)['links'][0]['verified'])
+
+    def test_fit_each_candidate_end_once_even_with_competing_links(self):
+        report = two_tracks()
+        for frame in report['frames']:
+            if frame['frame']>=13:
+                frame['people'].append(dict(frame['people'][0],id='rival'))
+            frame['people'].append(dict(id='continuous',xy=[500,50],embedding=[1,0]))
+        original = deepcopy(report)
+        for predict in (hybrid_ids,verify_ids):
+            with self.subTest(method=predict.__name__), \
+                    patch.object(selection,'_pair',wraps=selection._pair) as pairs, \
+                    patch.object(verification,'_endpoint',wraps=verification._endpoint) as fits:
+                result = predict(report)
+                self.assertEqual(len(result['links']),2)
+                self.assertFalse(any(e['verified'] for e in result['links']))
+                self.assertEqual(pairs.call_count,2)
+                self.assertEqual(fits.call_count,3)
+                self.assertEqual(report,original)
+
     def test_motion_fit_limits_remain_inclusive_after_translation(self):
         for origin in (100,350,2500,4000):
             for mode in ('speed','deviation'):

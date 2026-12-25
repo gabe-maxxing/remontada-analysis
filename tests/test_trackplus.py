@@ -2,10 +2,12 @@
 from collections import Counter
 from copy import deepcopy
 import json
-from math import hypot, sin
+from math import hypot, sin, sqrt
 from random import Random
 from unittest import TestCase
 
+from remontada import hybrid_ids, verify_ids
+from remontada.prepared import prepared_ids
 from remontada.trackplus import calibrate, enhance
 
 
@@ -74,6 +76,39 @@ def stress():
 
 
 class TrackPlusTests(TestCase):
+    def test_inclusive_shirt_and_team_limits_with_and_without_a_rival(self):
+        # Use the same stationary players on either side of the short-gap limit.
+        # At the cosine cutoff b costs 1. A rival c costs 17/19.2 or 32/38.4,
+        # too close for either player to win. Dropping b would release c.
+        for gap,limit,offset in ((2,.985,17),(25,.99,32)):
+            for cue,n in (('vote',8),('shirt',9 if gap==2 else 11)):
+                for rival in (False,True):
+                    for step in (-1e-6,0,1e-6):
+                        data = report([[] for _ in range(2*n+gap-1)])
+                        q = limit+step
+                        kit = (q,sqrt(1-q*q)) if cue=='shirt' else (1,0)
+                        vote = 2*(.025-step) if cue=='vote' else 0
+                        for frame in data['frames'][:n]:
+                            frame['people'] = [dict(track(100),confidence=.8,team='A',team_confidence=.5)]
+                        for frame in data['frames'][-n:]:
+                            frame['people'] = [dict(track(100,'b',kit),confidence=.8,team='B',team_confidence=vote)]
+                            if rival:
+                                frame['people'].append(dict(track(100+offset,'c'),confidence=.8))
+                        if step<0:
+                            expected = ['c'] if rival else []
+                        else:
+                            expected = [] if rival and cue=='shirt' else ['b']
+                        with self.subTest(gap=gap,cue=cue,rival=rival,step=step):
+                            if gap==25:
+                                picks = [e['target'] for e in enhance(data)['reid_proposals']]
+                            else:
+                                result = hybrid_ids(data)
+                                self.assertEqual(result,prepared_ids(data))
+                                confirmed = [e['target'] for e in verify_ids(data)['links'] if e['verified']]
+                                self.assertEqual(confirmed,expected)
+                                picks = [e['target'] for e in result['links'] if e['selected']]
+                            self.assertEqual(picks,expected)
+
     def test_long_gap_speed_and_displacement_limits(self):
         for origin in (100,350,1000,2000):
             for step in (-1e-6,0,1e-6):
