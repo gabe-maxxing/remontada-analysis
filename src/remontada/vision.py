@@ -5,7 +5,7 @@ templates are inferred. Camera offsets are estimates for translation only.
 """
 from collections import defaultdict
 from itertools import groupby, product
-from math import isfinite
+from math import ceil, floor, isfinite
 
 import numpy as np
 
@@ -32,11 +32,24 @@ def camera_offset(previous, homography, width, height):
     return (offset+np.median(motion,axis=0)).round(6).tolist()
 
 
-def kit_embedding(bgr, box):
+def _visible_pixels(left,top,right,bottom,blockers,pad):
+    mask = None
+    for x0,y0,x1,y1 in blockers:
+        if x1+pad<=left or y1+pad<=top or x0-pad>=right or y0-pad>=bottom:
+            continue
+        if mask is None:
+            mask = np.ones((bottom-top,right-left),dtype=bool)
+        mask[max(0,floor(y0)-top-pad):ceil(y1)-top+pad,
+             max(0,floor(x0)-left-pad):ceil(x1)-left+pad] = False
+    return mask
+
+
+def kit_embedding(bgr, box, *, blockers=()):
     """64-D unit vector of square-rooted soft RGB counts in the centre torso.
 
-    Trilinear binning avoids abrupt changes at colour boundaries. Small or
-    out-of-view crops have no descriptor. No image is stored in the report.
+    Exclude pixels touched by other player boxes before trilinear binning.
+    Require a 3-by-3 or larger crop and at least nine unmasked pixels.
+    No image is stored in the report.
     """
     x,y,x2,y2 = box
     w,h = x2-x,y2-y
@@ -44,7 +57,23 @@ def kit_embedding(bgr, box):
     top,bottom = max(0,round(y+.25*h)),min(bgr.shape[0],round(y+.55*h))
     if right-left<3 or bottom-top<3:
         return None
-    rgb = bgr[top:bottom,left:right,::-1].reshape(-1,3).astype(float)*(3/255)
+    # Allow for one pixel of localisation error along each box edge.
+    visible = _visible_pixels(left,top,right,bottom,blockers,1)
+    if visible is not None and np.count_nonzero(visible)<9:
+        # Never recover a shirt if the original centre itself was hidden.
+        centre = _visible_pixels(left,top,right,bottom,blockers,0)
+        if centre is not None and np.count_nonzero(centre)<9:
+            return None
+        # Recover the same one-pixel margin inside this player's own box.
+        left,right = max(0,ceil(x),left-1),min(bgr.shape[1],floor(x2),right+1)
+        top,bottom = max(0,ceil(y),top-1),min(bgr.shape[0],floor(y2),bottom+1)
+        visible = _visible_pixels(left,top,right,bottom,blockers,1)
+        if np.count_nonzero(visible)<9:
+            return None
+    crop = bgr[top:bottom,left:right,::-1]
+    if visible is not None:
+        crop = crop[visible]
+    rgb = crop.reshape(-1,3).astype(float)*(3/255)
     lower = np.minimum(rgb.astype(int),2)
     fraction = rgb-lower
     histogram = np.zeros(64)
@@ -60,6 +89,7 @@ def observations(bgr, boxes):
 
     Occlusion is the largest fraction of this person's box covered by another
     box. It measures overlap risk, without assuming which person is in front.
+    The shirt histogram excludes the union of all overlapping player boxes.
     """
     if not len(boxes):
         return []
@@ -78,7 +108,8 @@ def observations(bgr, boxes):
         risk = float(covered.max()/areas[i])
         row = dict(occlusion=round(risk,4),team=None,team_confidence=0.0)
         if risk<.60:
-            descriptor = kit_embedding(bgr,box)
+            blockers = boxes[covered>0] if risk else ()
+            descriptor = kit_embedding(bgr,box,blockers=blockers)
             if descriptor is not None:
                 row['embedding'] = descriptor
         rows.append(row)

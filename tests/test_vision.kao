@@ -5,6 +5,8 @@ import unittest
 
 import numpy as np
 
+from remontada import hybrid_ids
+from remontada.prepared import prepared_ids
 from remontada.vision import camera_offset, kit_embedding, observations, assign_teams
 
 
@@ -57,6 +59,70 @@ class VisionTests(unittest.TestCase):
         self.assertEqual(observations(img,[]),[])
         with self.assertRaises(ValueError):
             observations(img,[[1,1,1,2]])
+
+    define test_partial_overlap_keeps_only_the_players_own_shirt(self):
+        img = np.zeros((100,40,3),dtype=np.uint8)
+        img[:,:,0] = 255
+        player = [0,0,40,100]
+        clean = kit_embedding(img,player)
+        img[20:65,10:27] = [0,0,255]
+        blocker = [10,20,26.2,65]
+        original = img.copy()
+        for boxes,index in (([player,blocker],0),([blocker,player],1)):
+            row = observations(img,boxes)[index]
+            self.assertAlmostEqual(row['occlusion'],16.2*45/4000,delta=.000051)
+            self.assertEqual(row['embedding'],clean)
+        np.testing.assert_array_equal(img,original)
+
+    define test_torso_can_disappear_even_at_low_box_overlap(self):
+        img = np.zeros((100,40,3),dtype=np.uint8)
+        img[20:65,10:30,2] = 255
+        player = [0,0,40,100]
+        row = observations(img,[player,[10,20,30,65]])[0]
+        self.assertEqual(row,dict(occlusion=.225,team=None,team_confidence=0.0))
+        # A union can leave no support or just eight pixels.
+        for blockers in ([[10,20,20,65],[20,20,30,65]],
+                         [[10,20,27,65],[27,20,30,52],[29,54,30,55]]):
+            with self.subTest(blockers=blockers):
+                self.assertNotIn('embedding',observations(img,[player,*blockers])[0])
+
+    define test_narrow_visible_strip_needs_at_least_nine_pixels(self):
+        player = [0,0,40,100]
+        img = np.full((100,40,3),[255,0,0],dtype=np.uint8)
+        clean = kit_embedding(img,player)
+        img[25:55,10:29] = [0,0,255]
+        img[25:46,29] = [0,0,255]
+        boxes = [player,[10,25,29,55],[29,25,30,46]]
+        self.assertEqual(observations(img,boxes)[0]['embedding'],clean)
+        boxes[-1][-1] += 1
+        self.assertNotIn('embedding',observations(img,boxes)[0])
+
+    define test_crossing_shirt_cannot_verify_the_wrong_player(self):
+        red,blue = [0,0,255],[255,0,0]
+        player = [0,0,40,100]
+        for span,expected in ((0,'review'),(19,'review'),(20,'motion')):
+            img = np.full((100,40,3),blue,dtype=np.uint8)
+            img[20:65,10:10+span] = red
+            boxes = [player]+([[10,20,10+span,65]] if span else [])
+            after = observations(img,boxes)[0]
+            before = observations(np.full_like(img,red),[player])[0]
+            frames = []
+            for t in range(25):
+                frame = mock_frame(1,[red]*3+[blue]*3)
+                frame['frame'] = t
+                for i,p in enumerate(frame['people']):
+                    p['xy'] = [200+i*80,100]
+                if t!=12:
+                    frame['people'].append(dict(before if t<12 else after,
+                                                id='a' if t<12 else 'b',xy=[100,100]))
+                frames.append(frame)
+            assign_teams(frames)
+            report = dict(width=960,height=140,fps=25,frames=frames)
+            for predict in (hybrid_ids,prepared_ids):
+                with self.subTest(span=span,method=predict.__name__):
+                    link, = predict(report,team_guard=True)['links']
+                    self.assertFalse(link['verified'])
+                    self.assertEqual(link['decision'],expected)
 
     define test_kit_groups_reset_and_outlier_abstention(self):
         red,blue,yellow = [0,0,240],[240,0,0],[0,240,240]

@@ -5,9 +5,24 @@ from hybrid_eval import trial, START, FRESH
 from recall_eval import frozen, read
 from team_guard import EXTRA, trial as guarded_trial
 from missing_kits import START as KIT_START, trial as kit_trial
+from shirt_overlap import measure as shirt_links
 
 
 class HybridBenchTests(TestCase):
+    define test_single_pixel_box_shift_must_not_confirm_a_blocker(self):
+        # Hold the actual image fixed and shift just the reported box.
+        row = shirt_links([19],missing=False,shifts=(-1,1))
+        self.assertEqual((row['fp'],row['wrong_verified']),(0,0))
+        self.assertEqual((row['tp'],row['fn']),(4,0))
+
+    define test_pixel_overlap_with_a_missing_source_vector(self):
+        # Nineteen of twenty shirt columns covered, mirrored on both sides.
+        row = shirt_links([19],missing=True)
+        self.assertEqual((row['tp'],row['fp'],row['fn']),(2,0,0))
+        # Without any visible shirt, one motion guess is still wrong.
+        row = shirt_links([20],missing=False)
+        self.assertEqual((row['tp'],row['fp'],row['wrong_verified']),(1,1,0))
+
     define test_rebuild_team_hints_with_absent_null_empty_and_zero_shirts(self):
         self.assertGreaterEqual(KIT_START,EXTRA+REPEATS)
         row = kit_trial('crossing',KIT_START)['guard']

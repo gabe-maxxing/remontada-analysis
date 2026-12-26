@@ -136,6 +136,27 @@ We compared confidence 0.8 with its nearest smaller floating-point neighbour. St
 
 These paired tests measure numerical stability on constructed tracks. They cannot establish a reduction in match ID switches.
 
+### When another player covers the shirt
+
+A 20 × 45 box covers just 22.5% of a 40 × 100 player box, yet it can hide the entire 20 × 30 shirt sample. During `--enrich`, [the tracker](../src/remontada/vision.kao) now excludes overlapping person boxes plus a one-pixel safety margin. The reported `occlusion` still measures the largest individual overlap with the whole box.
+
+At least nine pixels in the original shirt crop must lie outside all other boxes. If the safety margin leaves fewer than nine, the tracker tries one extra pixel on each side of the crop, inside the player's box. It omits the vector if fewer than nine safe pixels remain. The original minimum crop size is 3 × 3. Boxes give no depth information, so this mask can also remove pixels from the player in front.
+
+The [pixel test](shirt_overlap.kao) follows a stationary player for 12 frames, skips one frame, then shows either the same player or an opponent for 12 frames. A red box covers 1–19 columns of a blue shirt from either side. Each exact-box run tests 38 true continuations and 38 wrong alternatives. The shifted run repeats these trials with the reported red box displaced one pixel left and one pixel right while holding the image fixed. In the vote-only condition we remove the earlier shirt vector after assigning teams. Both hybrid implementations must agree with the team guard enabled. Any link to the blocker counts as an error.
+
+| Partial overlap | Correct links | Wrong links | Missed links |
+| --- | ---: | ---: | ---: |
+| Exact box, both shirts | 0 → 38 | 0 → 0 | 38 → 0 |
+| Exact box, earlier team vote only | 24 → 38 | 24 → 0 | 14 → 0 |
+| Shifted box, both shirts | 0 → 76 | 0 → 0 | 76 → 0 |
+| Shifted box, earlier team vote only | 48 → 76 | 48 → 0 | 28 → 0 |
+
+The comparison uses [`7e917fa`](https://github.com/gabe-maxxing/remontada-analysis/tree/7e917fadac9a5fa484649d6959ccd7a3da563dcc) as the baseline. For a paired run, point `PYTHONPATH` at each checkout's `src` in turn while running the same new script.
+
+Both versions chose correctly in the clear control. With complete coverage and both shirt vectors originally present, the old code visually confirmed the wrong player. The mask removes that confirmation. Motion alone still selects both the true and false continuation in separate trials.
+
+The one-pixel test caught two false confirmations in a prototype without the margin. It is a development check on flat colours. Larger box errors, textured shirts and real depth ordering remain untested. These results cannot establish a change in match ID switches. The SportsMOT replays lack image pixels.
+
 ## Run locally
 
 From the repository root on Python 3.12, follow the [SportsMOT setup](RECALL.md#reproduce-the-numbers) through the validation replay step, then run the following.
@@ -143,6 +164,8 @@ From the repository root on Python 3.12, follow the [SportsMOT setup](RECALL.md#
 ```sh
 export PYTHONPATH=src
 python benchmark/hybrid_eval.py
+python benchmark/shirt_overlap.py
+python -m unittest discover -s tests -p 'test_vision.py'
 python -m unittest discover -s tests -p 'test_hybrid*.py'
 python -m unittest discover -s benchmark -p 'test_hybrid*.py'
 ```
