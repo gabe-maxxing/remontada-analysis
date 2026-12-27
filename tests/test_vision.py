@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 import unittest
+from itertools import product
 
 import numpy as np
 
@@ -73,6 +74,42 @@ class VisionTests(unittest.TestCase):
             self.assertAlmostEqual(row['occlusion'],16.2*45/4000,delta=.000051)
             self.assertEqual(row['embedding'],clean)
         np.testing.assert_array_equal(img,original)
+
+    def test_blocker_stream_survives_mask_retries(self):
+        img = np.full((100,40,3),[255,0,0],dtype=np.uint8)
+        player = [0,0,40,100]
+        clean = kit_embedding(img,player)
+        img[20:65,10:29] = [0,0,255]
+        for right,expected in ((29,clean),(30,None)):
+            boxes = [[10,20,20,65],[20,20,right,65]]
+            for blockers in (boxes,iter(boxes),(iter(row) for row in boxes)):
+                self.assertEqual(kit_embedding(img,player,blockers=blockers),expected)
+
+    def test_integer_blockers_do_not_wrap_at_frame_edges(self):
+        img = np.full((100,40,3),[255,0,0],dtype=np.uint8)
+        player = [0,0,40,100]
+        clean = kit_embedding(img,player)
+        img[20:65,10:29] = [0,0,255]
+        with np.errstate(over='raise'):
+            for dtype in (np.uint8,np.uint16,np.int16):
+                bound = np.iinfo(dtype).max
+                for right,expected in ((29,clean),(bound,None)):
+                    blockers = np.array([[0,0,right,bound]],dtype=dtype)
+                    self.assertEqual(kit_embedding(img,player,blockers=blockers),expected)
+
+    def test_shirt_bins_match_trilinear_reference(self):
+        # Exercise every byte value and each bin edge, including saturated white.
+        ramp = np.arange(256,dtype=np.uint8).reshape(16,16)
+        crop = np.stack((ramp,ramp.T,255-ramp),axis=-1)
+        crop[0,0] = 255
+        image = np.zeros((54,30,3),dtype=np.uint8)
+        image[14:30,7:23] = crop
+        colours = crop[:,:,::-1].reshape(-1,3).astype(float)*(3/255)
+        expected = []
+        for centre in product(range(4),repeat=3):
+            weights = np.maximum(0,1-np.abs(colours-centre)).prod(axis=1)
+            expected.append(round(float(np.sqrt(weights.mean())),6))
+        self.assertEqual(kit_embedding(image,[0,0,30,54]),expected)
 
     def test_torso_can_disappear_even_at_low_box_overlap(self):
         img = np.zeros((100,40,3),dtype=np.uint8)

@@ -6,9 +6,20 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase,skipUnless
 from runtime import SAMPLE,TOLERANCE,WEIGHTS,run,check_scores,log_local
+from shirt_runtime import scenes
+from remontada.vision import observations
 
 
 class RuntimeTests(TestCase):
+    def test_shirt_runtime_covers_both_clear_and_crowded_frames(self):
+        cases = {}
+        for name,image,boxes in scenes():
+            people = observations(image,boxes)
+            self.assertEqual(len(people),22)
+            self.assertTrue(all(len(p['embedding'])==64 for p in people))
+            cases[name] = sum(p['occlusion']>0 for p in people)
+        self.assertEqual(cases,dict(small=0,normal=0,crowded=20,large=0))
+
     def test_python_fixture_and_published_contract(self):
         stored = json.loads(Path(__file__).with_name('runtime.json').read_text())
         result,blob = run(1)

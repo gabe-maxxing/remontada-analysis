@@ -155,7 +155,17 @@ The comparison uses [`7e917fa`](https://github.com/gabe-maxxing/remontada-analys
 
 Both versions chose correctly in the clear control. With complete coverage and both shirt vectors originally present, the old code visually confirmed the wrong player. The mask removes that confirmation. Motion alone still selects both the true and false continuation in separate trials.
 
-The one-pixel test caught two false confirmations in a prototype without the margin. It is a development check on flat colours. Larger box errors, textured shirts and real depth ordering remain untested. These results cannot establish a change in match ID switches. The SportsMOT replays lack image pixels.
+The one-pixel test caught two false confirmations in a prototype without the margin. It is a development check on flat colours. Textured shirts and real depth ordering remain untested. These results cannot establish a change in match ID switches. The SportsMOT replays lack image pixels.
+
+### Shirt extraction cost and input consistency
+
+The [shirt benchmark](shirt_runtime.kao) times `observations` on four seeded 1280 × 720 frames with 22 boxes each. The small, normal and large boxes measure 16 × 40, 40 × 100 and 90 × 240 pixels. The crowded scene uses the normal size with ten overlapping pairs. It reports median and P95 time per frame, peak traced allocation and a checksum of the evidence rows. It excludes decoding, detection, team assignment and linking.
+
+To compare with [`290bf87`](https://github.com/gabe-maxxing/remontada-analysis/tree/290bf87178b671d6ba156f390f26d66469816b4f), run the same new script twice with `PYTHONPATH` pointing to each checkout's `src`. Compare the hashes before comparing times. The histogram now reuses each pixel's base bin and red–green weights across neighbouring bins. All 88 rows matched the baseline exactly.
+
+Direct callers of `kit_embedding` can pass a single-use stream of overlapping boxes. We keep the rounded rectangles for mask retries and use Python integers before adding the margin. The [regression tests](../tests/test_vision.kao) cover exhausted iterators, fixed-width coordinate overflow and a reference histogram. The video path already passed reusable floating-point arrays.
+
+One stress test went beyond the one-pixel margin. Calling `shirt_overlap.measure((18, 19), missing, (-2, 2))` shifted the reported blocker by two pixels while only one or two columns of shirt remained visible. Both versions made four wrong visual confirmations with both vectors available. With only the earlier team vote, both made six wrong links. This test uses flat colours and deliberately severe overlap.
 
 ## Run locally
 
@@ -165,6 +175,7 @@ From the repository root on Python 3.12, follow the [SportsMOT setup](RECALL.md#
 export PYTHONPATH=src
 python benchmark/hybrid_eval.py
 python benchmark/shirt_overlap.py
+python benchmark/shirt_runtime.py --repeats 101
 python -m unittest discover -s tests -p 'test_vision.py'
 python -m unittest discover -s tests -p 'test_hybrid*.py'
 python -m unittest discover -s benchmark -p 'test_hybrid*.py'

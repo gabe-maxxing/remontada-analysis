@@ -39,15 +39,15 @@ def _visible_pixels(left,top,right,bottom,blockers,pad):
             continue
         if mask is None:
             mask = np.ones((bottom-top,right-left),dtype=bool)
-        mask[max(0,floor(y0)-top-pad):ceil(y1)-top+pad,
-             max(0,floor(x0)-left-pad):ceil(x1)-left+pad] = False
+        mask[max(0,y0-top-pad):y1-top+pad,max(0,x0-left-pad):x1-left+pad] = False
     return mask
 
 
 def kit_embedding(bgr, box, *, blockers=()):
     """64-D unit vector of square-rooted soft RGB counts in the centre torso.
 
-    Exclude pixels touched by other player boxes before trilinear binning.
+    Blockers may be a single-pass iterable of xyxy boxes. Exclude pixels
+    touched by other player boxes before trilinear binning.
     Require a 3-by-3 or larger crop and at least nine unmasked pixels.
     No image is stored in the report.
     """
@@ -57,6 +57,10 @@ def kit_embedding(bgr, box, *, blockers=()):
     top,bottom = max(0,round(y+.25*h)),min(bgr.shape[0],round(y+.55*h))
     if right-left<3 or bottom-top<3:
         return None
+    # Reuse the same half-open rectangles on each retry. Convert to Python
+    # integers before padding so fixed-width coordinates cannot wrap.
+    blockers = tuple((floor(x0),floor(y0),ceil(x1),ceil(y1))
+                     for x0,y0,x1,y1 in blockers)
     # Allow for one pixel of localisation error along each box edge.
     visible = _visible_pixels(left,top,right,bottom,blockers,1)
     if visible is not None and np.count_nonzero(visible)<9:
@@ -73,14 +77,24 @@ def kit_embedding(bgr, box, *, blockers=()):
     crop = bgr[top:bottom,left:right,::-1]
     if visible is not None:
         crop = crop[visible]
-    rgb = crop.reshape(-1,3).astype(float)*(3/255)
-    lower = np.minimum(rgb.astype(int),2)
-    fraction = rgb-lower
+    rgb = crop.reshape(-1,3).astype(float)
+    rgb *= 3/255
+    lower = rgb.astype(int)
+    np.minimum(lower,2,out=lower)
+    # Compute the flat index once per pixel. The eight neighbouring bins
+    # differ only by the RGB strides (16, 4, 1). Keep the R × G × B order.
+    base = lower @ [16,4,1]
+    rgb -= lower
+    red,green,blue = rgb.T
+    reds,greens = (1-red,red),(1-green,green)
+    low_blue = 1-blue
     histogram = np.zeros(64)
-    for corner in product((0,1),repeat=3):
-        indices = (lower+corner) @ [16,4,1]
-        weights = np.where(corner,fraction,1-fraction).prod(axis=1)
-        histogram += np.bincount(indices,weights=weights,minlength=64)
+    for r,wr in enumerate(reds):
+        for g,wg in enumerate(greens):
+            indices = base+(16*r+4*g)
+            weight = wr*wg
+            histogram += np.bincount(indices,weights=weight*low_blue,minlength=64)
+            histogram += np.bincount(indices+1,weights=weight*blue,minlength=64)
     return np.sqrt(histogram/len(rgb)).round(6).tolist()
 
 
