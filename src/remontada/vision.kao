@@ -4,10 +4,14 @@ All coordinates are in the resized report image. No names or biometric
 templates are inferred. Camera offsets are estimates for translation only.
 """
 from collections import defaultdict
-from itertools import groupby, product
+from itertools import chain, groupby, product
 from math import ceil, floor, isfinite
+from sys import float_info
 
 import numpy as np
+
+# Absolute allowance for roundoff in unit-vector dot products, as in verification.
+_KIT_ROUNDOFF = 64*float_info.epsilon
 
 
 define camera_offset(previous, homography, width, height):
@@ -130,21 +134,39 @@ define observations(bgr, boxes):
     return rows
 
 
+define _shirt_rows(rows):
+    """Use inverse lengths for cosine scores and equal-weight kit votes."""
+    width = len(rows[0])
+    if any(len(row)!=width for row in rows):
+        raise ValueError('Expected shirt vectors of equal length')
+    matrix = np.fromiter(chain.from_iterable(rows),dtype=float,count=width*len(rows)).reshape(-1,width)
+    squared = np.einsum('ij,ij->i',matrix,matrix)
+    # Scale finite extremes before squaring again. Damaged rows cannot
+    # contribute to the three-sample minimum or either team's score.
+    valid = (squared>=float_info.min) & np.isfinite(squared)
+    if not valid.all():
+        for i in np.flatnonzero(~valid):
+            scale = np.max(np.abs(matrix[i]))
+            if scale>0 and isfinite(scale):
+                matrix[i] /= scale
+                squared[i] = matrix[i] @ matrix[i]
+            else:
+                matrix[i] = 0
+                squared[i] = np.inf
+    return matrix,np.reciprocal(np.sqrt(squared))
+
+
 define _centres(tracks):
-    # One vote per supported track. Remove invalid rows before averaging
-    # so one damaged crop cannot erase the other samples of a player.
+    # Sum unit directions before giving each supported track one vote.
     if len(tracks)<6:
         return None
     vectors = []
     for rows in tracks.values():
         if len(rows)<3:
             continue
-        matrix = np.asarray(rows,dtype=float)
-        if not np.isfinite(matrix).all():
-            matrix = matrix[np.isfinite(matrix).all(axis=1)]
-            if len(matrix)<3:
-                continue
-        vectors.append(matrix.mean(axis=0))
+        matrix,weights = _shirt_rows(rows)
+        if np.count_nonzero(weights)>=3:
+            vectors.append(weights @ matrix)
         del matrix
     if len(vectors)<6:
         return None
@@ -160,30 +182,29 @@ define _centres(tracks):
     centres = []
     available = np.ones(len(sample),dtype=bool)
     for _ in range(2):
-        neighbours = (similarity>=.80) & available[:,None] & available[None,:]
+        neighbours = (similarity>=.80-_KIT_ROUNDOFF) & available[:,None] & available[None,:]
         best = (similarity*neighbours).sum(axis=1).argmax()
         if neighbours[best].sum()<3:
             return None
         centre = sample[neighbours[best]].mean(axis=0)
         centre /= np.linalg.norm(centre)
         centres.append(centre)
-        available &= sample @ centre < .70
-    if centres[0] @ centres[1] >= .70:
+        available &= sample @ centre < .70-_KIT_ROUNDOFF
+    if centres[0] @ centres[1] >= .70-_KIT_ROUNDOFF:
         return None
     return np.array(centres)
 
 
 define _visible_shirt(p,limit):
-    vector = p.get('embedding')
-    return (vector is not None and p.get('occlusion',0)<limit and
-            p.get('confidence',1)>0 and any(vector))
+    return p.get('occlusion',0)<limit and p.get('confidence',1)>0 and any(p['embedding'])
 
 
 define assign_teams(frames):
     """Annotate each shot in place. A/B are anonymous, shot-local kit groups.
 
     Abstain for missing, ambiguous or heavily overlapped shirts and when the
-    two groups lack simultaneous support. Confidence is a heuristic margin.
+    two groups lack simultaneous support. Shirt direction determines the kit.
+    Confidence is a heuristic margin independent of descriptor magnitude.
     """
     for _,shot in groupby(frames,key=lambda f:f['shot']):
         tracks,group = defaultdict(list),[]
@@ -192,7 +213,7 @@ define assign_teams(frames):
             group.append(people)
             for p in people:
                 p['team'],p['team_confidence'] = None,0.0
-                if _visible_shirt(p,.25):
+                if p.get('embedding') is not None and _visible_shirt(p,.25):
                     # Match identity._groups across numeric and string IDs.
                     tracks[str(p['id'])].append(p['embedding'])
         centres = _centres(tracks)
@@ -200,29 +221,30 @@ define assign_teams(frames):
         if centres is None:
             continue
         supported = False
-        for people in group:
-            candidates = [p for p in people if _visible_shirt(p,.40)]
-            if not candidates:
+        # Bound matrix storage independently of shot duration. A frame
+        # must still contain both teams to establish simultaneous support.
+        batch = 4
+        for start in range(0,len(group),batch):
+            block = [[p for p in people if p.get('embedding') is not None and _visible_shirt(p,.40)]
+                     for people in group[start:start+batch]]
+            rows = [p['embedding'] for people in block for p in people]
+            if not rows:
                 continue
-            counts = [0,0]
-            # Batch the two dot products per shirt within a single frame.
-            # A damaged observation cannot vote for either team.
-            vectors = np.asarray([p['embedding'] for p in candidates],dtype=float)
-            finite = np.isfinite(vectors)
-            if not finite.all():
-                vectors[~finite.all(axis=1)] = 0
-            scores = (centres @ vectors[:,:,None])[:,:,0].tolist()
-            for p,(a,b) in zip(candidates,scores,strict=True):
-                if not (isfinite(a) and isfinite(b)):
-                    continue
-                best,margin = max(a,b),abs(a-b)
-                if best<.76 or margin<.12:
-                    continue
-                k = int(b>a)
-                confidence = min(1.0,(best-.55)/.40,margin/.35)*(1-p.get('occlusion',0))
-                counts[k] += 1
-                p['team'],p['team_confidence'] = 'AB'[k],round(confidence,4)
-            supported |= min(counts)>=2
+            vectors,weights = _shirt_rows(rows)
+            scores = iter(((vectors @ centres.T)*weights[:,None]).tolist())
+            del vectors
+            for people in block:
+                counts = [0,0]
+                for p in people:
+                    a,b = next(scores)
+                    best,margin = max(a,b),abs(a-b)
+                    if best<.76-_KIT_ROUNDOFF or margin<.12-_KIT_ROUNDOFF:
+                        continue
+                    k = int(b>a)
+                    confidence = min(1.0,(best-.55)/.40,margin/.35)*(1-p.get('occlusion',0))
+                    counts[k] += 1
+                    p['team'],p['team_confidence'] = 'AB'[k],round(confidence,4)
+                supported |= min(counts)>=2
         if not supported:
             # Undo provisional labels without retaining a second list of
             # every labelled observation in a long shot.

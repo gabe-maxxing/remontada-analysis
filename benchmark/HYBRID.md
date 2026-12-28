@@ -107,6 +107,30 @@ The [missing-shirt check](missing_kits.kao) now makes a fourth pass over the sam
 
 At [`0d364ae`](https://github.com/gabe-maxxing/remontada-analysis/tree/0d364ae19e646e94a5d924337f92f9d3e84b83b8), labels or confidence differed on 60 clips. Across frames, 1,836 observations lost a label, 2,124 gained one and 344 changed between anonymous A and B. With the fix, all 120 clips match exactly. These counts measure consistency across encodings. The team names are arbitrary. Selected links stayed identical in both versions (236 wrong, 509 missed). A separate [sparse-shirt test](../tests/test_hybrid.kao) checks that the optional guard rejects a cross-team handover and keeps a same-team one when only team hints survive.
 
+### Does shirt magnitude change a team vote?
+
+Multiplying every component of a shirt vector by a positive number preserves the colour proportions. Previously a large sample could dominate the track average and a small sample could miss the team threshold. [Team assignment](../src/remontada/vision.kao) now sums unit directions per track and scores each observation by cosine similarity. It leaves the input vectors intact. We use the verifier's roundoff allowance at the inclusive similarity and margin boundaries. Simultaneous support is still checked within one frame.
+
+The [scale test](shirt_scale.kao) reuses the 120 missing-kit simulations above, with 1,200 true handovers. We remove the simulator's team hints and compare the original vectors with two changes. In the quarter run we divide all available vectors by four. In the mixed run we cycle through factors 0.25, 4 and 1 in observation order. Positions, identities and missing observations stay fixed within each comparison.
+
+In the **vote-only** run we infer teams from all available shirt samples and then discard the vectors before linking. This isolates the effect of team hints on the motion fallback. The baseline is [`be49446`](https://github.com/gabe-maxxing/remontada-analysis/tree/be49446b82fb3d2384dd740ab1d2135b0d88b9c9).
+
+| Vote-only input | Assigned observations | Wrong links | Precision | Recall | Missed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 37,414 → 37,414 | 234 → 234 | 68.92% → 68.92% | 43.25% | 681 |
+| Quarter | 0 → 37,414 | 414 → 234 | 55.63% → 68.92% | 43.25% | 681 |
+| Mixed | 19,382 → 37,414 | 282 → 234 | 64.79% → 68.92% | 43.25% | 681 |
+
+All six runs selected 519 correct links. With quarter-scale input, wrong links fell from 64 to 22 at crossings, 63 to 17 with camera motion and 142 to 50 after long gaps. Similar kits and combined stress still produced no team votes and retained 51 and 94 wrong links respectively.
+
+In the **partial** run we mask whole tracks before grouping and retain the remaining vectors for linking. All three scales now reproduce the same 13,302 labels, confidence values and selected pairs. Both revisions returned 691 correct, 236 wrong and 509 missed links at every scale (74.54% precision, 57.58% recall).
+
+We repeated the comparison after fixing the code on 120 additional draws from the same simulator (indices 80000–80023 per scenario). With only team votes, wrong links stayed at 239 on original inputs, fell from 402 to 239 at quarter scale and from 267 to 239 at mixed scales. All runs recovered 552 of 1,200 links (46% recall). With partial shirts, all runs recovered 716 links with 210 errors.
+
+These are paired input-consistency checks. The built-in extractor already returns approximately unit-length vectors. On original inputs the team assignments and selected links stayed the same. Some confidence values changed by one unit in the fourth decimal place. Counts of anonymous labels measure coverage. SportsMOT replays contain no shirt evidence.
+
+To reproduce, run the same new script with `PYTHONPATH` pointing to each revision's `src` in turn. It prints totals and per-scenario counts. The `changed_votes` and `changed_links` fields compare against the original scale within the same revision. For the additional draws, set the module's `START` to `80000` before calling `run(False)` and `run(True)`.
+
 ### Can an unusable shirt change a handover?
 
 The [v0.4 selector](../src/remontada/selection.kao) weights endpoint observations by detection confidence times the uncovered fraction. When all weights vanish, it still estimates motion from the coordinates. Previously it also gave the shirts and team votes equal weight. That let an unsupported colour change a decision. The fallback now uses coordinates alone and preserves the overlap penalty.
@@ -174,6 +198,7 @@ From the repository root on Python 3.12, follow the [SportsMOT setup](RECALL.md#
 ```sh
 export PYTHONPATH=src
 python benchmark/hybrid_eval.py
+python benchmark/shirt_scale.py
 python benchmark/shirt_overlap.py
 python benchmark/shirt_runtime.py --repeats 101
 python -m unittest discover -s tests -p 'test_vision.py'

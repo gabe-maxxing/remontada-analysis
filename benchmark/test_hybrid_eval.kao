@@ -6,6 +6,7 @@ from recall_eval import frozen, read
 from team_guard import EXTRA, trial as guarded_trial
 from missing_kits import START as KIT_START, trial as kit_trial
 from shirt_overlap import measure as shirt_links
+from shirt_scale import trial as scale_trial
 
 
 class HybridBenchTests(TestCase):
@@ -29,6 +30,13 @@ class HybridBenchTests(TestCase):
         self.assertGreater(row['labels'],0)
         self.assertGreater(row['tp'],0)
         self.assertLessEqual(row['tp'],10)
+
+    define test_shirt_scale_preserves_votes_and_links(self):
+        for votes_only in (False,True):
+            rows = scale_trial('crossing',KIT_START,votes_only=votes_only)
+            self.assertGreater(rows['original']['labels'],0)
+            for name in ('quarter','mixed'):
+                self.assertEqual(rows[name],rows['original'])
 
     define test_team_guard_crossings_and_missing_team_control(self):
         rows = [guarded_trial((regime,start)) for start in (START,EXTRA) for regime in REGIMES]

@@ -181,6 +181,28 @@ class HybridTests(TestCase):
                 self.assertEqual(link['decision'],'team_conflict' if conflict else 'motion')
                 self.assertEqual(link['selected'],not conflict)
 
+    def test_rescaled_shirts_preserve_team_veto_when_only_votes_survive(self):
+        for conflict in (False,True):
+            report = two_tracks()
+            for frame in report['frames']:
+                people = frame['people']
+                if people:
+                    opponent = conflict and frame['frame']>=13
+                    people[0]['embedding'] = [.25,0] if opponent else [0,.25]
+                for i in range(6):
+                    people.append(dict(id=i,xy=[100+100*i,400],
+                                       embedding=[.25,0] if i<3 else [0,.25]))
+            assign_teams(report['frames'])
+            for frame in report['frames']:
+                for p in frame['people']:
+                    del p['embedding']
+            for predict in (hybrid_ids,prepared_ids):
+                with self.subTest(conflict=conflict,method=predict.__name__):
+                    link, = predict(report,team_guard=True)['links']
+                    self.assertTrue(link['motion_selected'])
+                    self.assertEqual(link['decision'],'team_conflict' if conflict else 'motion')
+                    self.assertEqual(link['selected'],not conflict)
+
     def test_sparse_kit_window_is_inclusive_in_both_directions(self):
         # Six visible samples, including one exactly 0.8 seconds away.
         # Beyond the window the opposite kit must have no influence.

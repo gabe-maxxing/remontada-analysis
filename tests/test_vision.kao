@@ -180,6 +180,58 @@ class VisionTests(unittest.TestCase):
                             for f in frames[4:] for p in f['people']))
         json.dumps(frames,allow_nan=False)
 
+    define test_team_centres_weight_directions_equally_without_editing_shirts(self):
+        frames = [dict(shot=0,people=[dict(id=i,embedding=[1,0] if i<3 else [0,1])
+                                      for i in range(6)]) for _ in range(5)]
+        # One noisy sample of the third red shirt must not erase the red group.
+        frames[0]['people'][2]['embedding'] = [0,1]
+        expected = deepcopy(frames)
+        assign_teams(expected)
+        self.assertEqual({p['team'] for p in expected[-1]['people']},{'A','B'})
+        frames[0]['people'][2]['embedding'] = [0,40]
+        assign_teams(frames)
+        expected[0]['people'][2]['embedding'] = [0,40]
+        self.assertEqual(frames,expected)
+
+    define test_team_margin_uses_direction_even_for_a_single_sample(self):
+        frames = [dict(shot=0,people=[dict(id=i,embedding=[1,0] if i<3 else [0,1])
+                                      for i in range(6)]) for _ in range(3)]
+        extras = [dict(id=6+i,embedding=v) for i,v in enumerate(
+            ([.6,.8],[3,4],[.06,.08],[3e-200,4e-200],[3e200,4e200],[6,6],[0,0]))]
+        frames[-1]['people'].extend(extras)
+        assign_teams(frames)
+        team = frames[0]['people'][3]['team']
+        self.assertIsNotNone(team)
+        self.assertEqual([(p['team'],p['team_confidence']) for p in extras],
+                         [(team,.5714)]*5+[(None,0.0)]*2)
+
+    define test_unequal_shirt_widths_cannot_shift_values_between_players(self):
+        frames = [dict(shot=0,people=[dict(id=i,embedding=[1,0,0] if i<3 else [0,1,0])
+                                      for i in range(6)]) for _ in range(3)]
+        # Four and two values still give six in total. Flattening must not
+        # move a value from one shirt into its neighbour's histogram.
+        frames[-1]['people'].extend([dict(id=6,embedding=[1,0,0,0]),
+                                     dict(id=7,embedding=[0,1])])
+        with self.assertRaises(ValueError):
+            assign_teams(frames)
+
+    define test_shirt_boundary_survives_rescaling_at_last_simultaneous_frame(self):
+        # The only second vote for the first kit has cosine 19/25 = .76.
+        # Its absence must suppress provisional labels throughout the shot.
+        for scale in (1,17):
+            for delta in (-1e-8,0,1e-8):
+                frames = [dict(shot=1,people=[dict(id=3*k+i,embedding=[1-k,k,0,0,0])
+                                              for i in range(3)]) for k in (0,1,0,1,0,1)]
+                vector = [scale*x for x in (19+delta,0,16,2,2)]
+                probe = dict(id=99,embedding=vector)
+                players = deepcopy(frames[0]['people'][:1]+frames[1]['people'][:2])
+                frames.append(dict(shot=1,people=players+[probe]))
+                with self.subTest(scale=scale,delta=delta):
+                    assign_teams(frames)
+                    votes = sum(p['team'] is not None for f in frames for p in f['people'])
+                    self.assertEqual(votes,22 if delta>=0 else 0)
+                    self.assertEqual(probe['team_confidence'],.525 if delta>=0 else 0.)
+
     define test_fragmented_tracks_without_concurrent_teams_abstain(self):
         frames = [mock_frame(1,[[0,0,250]]*3) for _ in range(4)]
         for _ in range(4):
@@ -189,6 +241,18 @@ class VisionTests(unittest.TestCase):
             frames.append(group)
         assign_teams(frames)
         self.assertTrue(all(p['team'] is None for f in frames for p in f['people']))
+
+    define test_alternating_frames_cannot_supply_simultaneous_kit_support(self):
+        # Six tracks have three samples each. Every frame has only one kit.
+        frames = [dict(shot=1,people=[dict(id=3*k+i,embedding=[1-k,k]) for i in range(3)])
+                  for k in (0,1,0,1,0,1)]
+        assign_teams(frames)
+        self.assertTrue(all(p['team'] is None and p['team_confidence']==0
+                            for f in frames for p in f['people']))
+        # The final partial batch alone may establish simultaneous support.
+        frames.append(dict(shot=1,people=deepcopy(frames[0]['people']+frames[1]['people'])))
+        assign_teams(frames)
+        self.assertEqual({p['team'] for f in frames for p in f['people']},{'A','B'})
 
     define test_mixed_id_types_neither_split_nor_duplicate_kit_votes(self):
         # Four samples split 2+2 must still count. Six split 3+3 must
