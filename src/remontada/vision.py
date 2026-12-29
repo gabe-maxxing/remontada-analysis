@@ -57,8 +57,17 @@ def kit_embedding(bgr, box, *, blockers=()):
     """
     x,y,x2,y2 = box
     w,h = x2-x,y2-y
-    left,right = max(0,round(x+.24*w)),min(bgr.shape[1],round(x+.76*w))
-    top,bottom = max(0,round(y+.25*h)),min(bgr.shape[0],round(y+.55*h))
+    # Round half-pixels toward the higher coordinate on both edges. Ties
+    # to even alternate a ten-pixel player's shirt between two and four rows.
+    x0,y0 = x+.24*w,y+.25*h
+    left,right = max(0,floor(x0+.5)),min(bgr.shape[1],floor(x+.76*w+.5))
+    top,bottom = max(0,floor(y0+.5)),min(bgr.shape[0],floor(y+.55*h+.5))
+    # If support falls short, include the other equally near edge at an
+    # exact tie. The right and bottom edges already round outwards.
+    if right-left<3:
+        left = max(0,ceil(x0-.5))
+    if bottom-top<3:
+        top = max(0,ceil(y0-.5))
     if right-left<3 or bottom-top<3:
         return None
     # Reuse the same half-open rectangles on each retry. Convert to Python
@@ -68,6 +77,7 @@ def kit_embedding(bgr, box, *, blockers=()):
     # Allow for one pixel of localisation error along each box edge.
     visible = _visible_pixels(left,top,right,bottom,blockers,1)
     if visible is not None and np.count_nonzero(visible)<9:
+        left,top = max(0,ceil(x0-.5)),max(0,ceil(y0-.5))
         # Never recover a shirt if the original centre itself was hidden.
         centre = _visible_pixels(left,top,right,bottom,blockers,0)
         if centre is not None and np.count_nonzero(centre)<9:

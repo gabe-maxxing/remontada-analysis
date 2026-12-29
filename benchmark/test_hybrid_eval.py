@@ -5,11 +5,17 @@ from hybrid_eval import trial, START, FRESH
 from recall_eval import frozen, read
 from team_guard import EXTRA, trial as guarded_trial
 from missing_kits import START as KIT_START, trial as kit_trial
-from shirt_overlap import measure as shirt_links
+from shirt_overlap import measure as shirt_links, translations
 from shirt_scale import trial as scale_trial
 
 
 class HybridBenchTests(TestCase):
+    def test_small_player_translation_keeps_opponents_apart(self):
+        for missing in (False,True):
+            with self.subTest(missing=missing):
+                row = translations(10,missing)
+                self.assertEqual((row['tp'],row['fp'],row['fn']),(8,0,0))
+
     def test_single_pixel_box_shift_must_not_confirm_a_blocker(self):
         # Hold the actual image fixed and shift just the reported box.
         row = shirt_links([19],missing=False,shifts=(-1,1))

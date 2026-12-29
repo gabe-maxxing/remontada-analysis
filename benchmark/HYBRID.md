@@ -181,6 +181,22 @@ Both versions chose correctly in the clear control. With complete coverage and b
 
 The one-pixel test caught two false confirmations in a prototype without the margin. It is a development check on flat colours. Textured shirts and real depth ordering remain untested. These results cannot establish a change in match ID switches. The SportsMOT replays lack image pixels.
 
+### When a small player moves by one pixel
+
+For a ten-pixel player, the shirt starts 2.5 pixels below the top of the box and ends at 5.5 pixels. Rounding ties to even gave four rows at one position and two rows a pixel lower. The second crop failed the three-row minimum. With no colour evidence, motion could link an opponent to the previous player.
+
+The crop now rounds half-pixels towards the higher coordinate on both edges. If the minimum size or pixel support is at risk, an exact tie at the top or left can use the equally close outer edge. The 3 × 3 minimum, nine visible pixels and one-pixel blocker margin still apply.
+
+Run the current [pixel test](shirt_overlap.kao) with each checkout's `src` on `PYTHONPATH`. The source is 8 × 11 pixels. After one missing frame, either the same kit or an opponent appears with the same foot position. Each row tests eight vertical positions with both alternatives. Both hybrid selectors must agree with the team guard enabled.
+
+| Returning height and source evidence | Correct links | Wrong links | Missed links |
+| --- | ---: | ---: | ---: |
+| 10 px, both vectors allowed | 8 → 8 | 4 → 0 | 0 → 0 |
+| 10 px, source team vote only | 8 → 8 | 4 → 0 | 0 → 0 |
+| 9 or 11 px, each height and evidence setting | 8 → 8 | 0 → 0 | 0 → 0 |
+
+Compared with [`0692a71`](https://github.com/gabe-maxxing/remontada-analysis/tree/0692a71733c7f97a6d452a891166fe2bc444dd52), precision in the ten-pixel cases rose from 66.67% to 100% at 100% recall. These paired synthetic checks reuse the same geometry and flat colours. They measure a rounding error. The SportsMOT replay has no shirt pixels and cannot show whether this changes ID switches in real footage.
+
 ### Shirt extraction cost and input consistency
 
 The [shirt benchmark](shirt_runtime.kao) times `observations` on four seeded 1280 × 720 frames with 22 boxes each. The small, normal and large boxes measure 16 × 40, 40 × 100 and 90 × 240 pixels. The crowded scene uses the normal size with ten overlapping pairs. It reports median and P95 time per frame, peak traced allocation and a checksum of the evidence rows. It excludes decoding, detection, team assignment and linking.

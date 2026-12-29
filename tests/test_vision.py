@@ -51,6 +51,38 @@ class VisionTests(unittest.TestCase):
         self.assertIsNone(kit_embedding(raw,[-3,0,0,10]))
         self.assertIsNone(kit_embedding(raw,[1,1,3,3]))
 
+    def test_small_shirt_moves_with_the_image(self):
+        # At a height of ten, both crop edges land exactly between pixels.
+        # Only rows 3 through 5 contain shirt colour.
+        image = np.zeros((10,8,3),dtype=np.uint8)
+        image[3:6,:,2] = 255
+        expected = [0.0]*64
+        expected[48] = 1.0
+        for top in range(4):
+            shifted = np.pad(image,((top,0),(0,0),(0,0)))
+            box = [0,top,8,top+10]
+            with self.subTest(top=top):
+                self.assertEqual(observations(shifted,[box])[0].get('embedding'),expected)
+                self.assertIsNone(kit_embedding(shifted,[0,top,8,top+8]))
+
+    def test_half_pixel_edges_keep_small_visible_shirts(self):
+        blue,red = (255,0,0),(0,0,255)
+        expected = kit_embedding(np.full((20,8,3),blue,dtype=np.uint8),[0,0,8,20])
+        self.assertIsNotNone(expected)
+        # A five-pixel box can also have a tied left edge at x = 1.5.
+        self.assertEqual(kit_embedding(np.full((20,8,3),blue,dtype=np.uint8),
+                                      [.3,0,5.3,20]),expected)
+        for y in (0,1):
+            image = np.full((20,8,3),blue,dtype=np.uint8)
+            # The top at y + 2.5 admits two equally near crop boundaries.
+            self.assertEqual(kit_embedding(image,[0,y+.25,8,y+9.25]),expected)
+            image[y+5:] = red
+            player = [0,y,8,y+10]
+            blocker = [0,y+5,8,y+10]
+            self.assertEqual(observations(image,[player,blocker])[0].get('embedding'),expected)
+            blocker[1] -= 1
+            self.assertNotIn('embedding',observations(image,[player,blocker])[0])
+
     def test_overlap_risk_and_abstention(self):
         img = np.zeros((80,80,3),dtype=np.uint8)
         rows = observations(img,[[0,0,40,40],[5,5,25,25],[50,0,70,20]])
