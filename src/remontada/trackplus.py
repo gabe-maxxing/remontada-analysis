@@ -2,13 +2,13 @@
 from bisect import bisect_right
 from collections import defaultdict, deque
 from copy import deepcopy
-from math import hypot
+from math import ceil, hypot
 
 import numpy as np
 
 from .identity import MAX_SECONDS, _groups
 from .selection import _signals, _valid_vector
-from .verification import _at_least, _clear_best, _endpoint, _within
+from .verification import MIN_VISIBLE, WINDOW_SECONDS, _at_least, _clear_best, _endpoint, _within
 
 BALL_SPAN = .16
 LONG_SPAN = 3.0
@@ -148,8 +148,17 @@ def _ball(frames,width,fps):
 def _reid(shot,group,signals,fps):
     # Include short links as competitors, even though only longer ones are output.
     heads,tails = [],[]
+    window = 1+ceil(fps*WINDOW_SECONDS)
     for key,obs in group.items():
-        seq = [(t,p,c,s) for (t,p,c,_),s in zip(obs,signals[shot,key],strict=True)]
+        cues = signals[shot,key]
+        # At most one observation per ID per frame. Preserve motion samples
+        # without shirts within either endpoint's time window.
+        if len(obs)>2*window:
+            obs = obs[:window]+obs[-window:]
+            cues = cues[:window]+cues[-window:]
+        if len(cues)<MIN_VISIBLE or not any(c[0] is not None for c in cues):
+            continue
+        seq = [(t,p,c,s) for (t,p,c,_),s in zip(obs,cues,strict=True)]
         for reverse,bucket in ((False,heads),(True,tails)):
             end = _endpoint(seq,fps,reverse)
             if end is not None:
@@ -158,11 +167,16 @@ def _reid(shot,group,signals,fps):
     starts = [item[0] for item in heads]
     rivals = defaultdict(list)
     candidates = []
+    # Keep the search bound integral. Adding a fractional span to an
+    # absolute frame index can round an out-of-window rival into the race.
+    span = ceil(fps*LONG_SPAN)
     for t,a,(_,p,v,left,first) in tails:
         lo = bisect_right(starts,t)
-        hi = bisect_right(starts,t+fps*LONG_SPAN)
+        hi = bisect_right(starts,t+span)
         for u,b,(_,q,w,right,last) in heads[lo:hi]:
             dt = (u-t)/fps
+            if dt>LONG_SPAN:
+                continue
             if not _at_least(first*last,-.025) or not _within(abs(q-p),.28*dt) or not _within(abs(v-w),.08):
                 continue
             similarity = min(1,sum(x*y for x,y in zip(left,right,strict=True)))
@@ -187,10 +201,22 @@ def _reid(shot,group,signals,fps):
 
 def enhance(report):
     """Preserve detections and IDs. Add per-frame ball estimates and review proposals."""
-    _groups(report)
+    groups,fps = _groups(report)
     stable,signals = _signals(report)
-    groups,fps = _groups(stable)
-    result = deepcopy(report)
+    if any('camera' in frame for frame in report['frames']):
+        del groups
+        groups,_ = _groups(stable)
+    del stable
+    # _signals validated every nonempty shirt as a flat numeric vector.
+    # Copy plain lists in bulk and preserve aliases in arbitrary metadata.
+    memo = {}
+    for frame in report['frames']:
+        for person in frame['people']:
+            shirt = person.get('embedding')
+            if type(shirt) is list and id(shirt) not in memo:
+                memo[id(shirt)] = shirt.copy()
+    result = deepcopy(report,memo)
+    del memo
     shots = defaultdict(list)
     for f in result['frames']:
         shots[f['shot']].append(f)

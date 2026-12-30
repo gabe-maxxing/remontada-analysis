@@ -2,11 +2,13 @@
 from collections import Counter
 from copy import deepcopy
 import json
-from math import hypot, sin, sqrt
+from math import hypot, nextafter, sin, sqrt
 from random import Random
 from unittest import TestCase
+from unittest.mock import patch
 
 from remontada import hybrid_ids, verify_ids
+from remontada import trackplus
 from remontada.prepared import prepared_ids
 from remontada.trackplus import calibrate, enhance
 
@@ -76,6 +78,86 @@ define stress():
 
 
 class TrackPlusTests(TestCase):
+    define test_three_second_limit_is_independent_of_start_frame(self):
+        # The final candidate starts 75 frames after a ends. A late arrival
+        # must neither win alone nor suppress an earlier, valid return.
+        for offset in (0,1000,2**52):
+            for fps in (24.95,nextafter(25.,0.),25.,nextafter(25.,26.)):
+                for earlier in (False,True):
+                    data = report([[] for _ in range(98)])
+                    data['fps'] = fps
+                    for i,f in enumerate(data['frames']):
+                        f['frame'] += offset
+                        if i<12:
+                            f['people'].append(track(100))
+                        if earlier and i>=37:
+                            f['people'].append(track(100,'b'))
+                        if i>=86:
+                            f['people'].append(track(100,'c'))
+                    if fps<25:
+                        expected = ['b'] if earlier else []
+                    else:
+                        expected = [] if earlier else ['c']
+                    with self.subTest(offset=offset,fps=fps,earlier=earlier):
+                        edges = enhance(data)['reid_proposals']
+                        self.assertEqual([e['target'] for e in edges],expected)
+                        self.assertTrue(all(e['gap_seconds']<=3 for e in edges))
+
+    define test_motion_only_reuses_validated_groups(self):
+        data = occlusion()
+        for frame in data['frames']:
+            for p in frame['people']:
+                p.pop('embedding')
+        with patch.object(trackplus,'_groups',wraps=trackplus._groups) as groups, \
+                patch.object(trackplus,'_endpoint',wraps=trackplus._endpoint) as endpoint:
+            self.assertEqual(enhance(data)['reid_proposals'],[])
+            groups.assert_called_once_with(data)
+            endpoint.assert_not_called()
+        data['frames'][0]['people'][0]['occlusion'] = 2
+        with self.assertRaises(ValueError):
+            enhance(data)
+
+    define test_sparse_kit_at_exact_window_edge_keeps_motion_samples(self):
+        data = report([[] for _ in range(146)])
+        # Each endpoint has five adjacent shirts plus one at exactly 0.8 s.
+        # All other samples still contribute to the motion fit.
+        for i,f in enumerate(data['frames']):
+            if 60<=i<86:
+                continue
+            p = track(100+i,'a' if i<60 else 'b')
+            if i not in (39,55,56,57,58,59,86,87,88,89,90,106):
+                p.pop('embedding')
+            f['people'] = [p]
+        edge, = enhance(data)['reid_proposals']
+        self.assertEqual((edge['source'],edge['target']),('a','b'))
+        data['frames'][106]['people'][0].pop('embedding')
+        self.assertEqual(enhance(data)['reid_proposals'],[])
+
+    define test_result_owns_copies_of_shared_shirt_vectors(self):
+        data = occlusion()
+        shared = [1.,0.]
+        data['metadata'] = dict(colour=shared)
+        for f in data['frames'][:12]:
+            f['people'][0]['embedding'] = shared
+        result = enhance(data)
+        copied = result['frames'][0]['people'][0]['embedding']
+        self.assertIs(copied,result['metadata']['colour'])
+        self.assertIs(copied,result['frames'][1]['people'][0]['embedding'])
+        copied[0] = .25
+        self.assertEqual(shared,[1.,0.])
+        shared[1] = .75
+        self.assertEqual(copied,[.25,0.])
+
+    define test_validate_raw_and_stabilised_coordinates(self):
+        data = occlusion()
+        for f in data['frames']:
+            f['camera'] = [-100,0]
+        p = data['frames'][0]['people'][0]
+        for x in (-1e10-1,1e10):
+            p['xy'][0] = x
+            with self.assertRaises(ValueError):
+                enhance(data)
+
     define test_inclusive_shirt_and_team_limits_with_and_without_a_rival(self):
         # Use the same stationary players on either side of the short-gap limit.
         # At the cosine cutoff b costs 1. A rival c costs 17/19.2 or 32/38.4,

@@ -29,6 +29,21 @@ The ordinary candidate window ends at 0.84 seconds. The extra review list consid
 
 Each proposal records the shot, source ID, target ID, elapsed seconds, cosine similarity, motion residual in image widths and matching cost. Shirt similarities cannot establish a player's name. When teammates look alike or a player changes direction, the estimate can be wrong.
 
+### Three-second boundary
+
+TrackPlus searches integer frame numbers and checks the elapsed time before scoring a rival. Previously, adding a fractional frame interval to the last frame number could round the upper bound up. A player arriving just after three seconds could then appear in the review list or suppress an earlier return. The cutoff now uses the frame difference divided by the frame rate. A return at exactly three seconds still counts.
+
+The [boundary test](../tests/test_trackplus.kao) places a candidate 75 frames after the source ends, alone or alongside an earlier return at 26 frames. It runs at 24.95 fps, 25 fps and the adjacent floating-point values on both sides of 25. Each case starts at frame 0, 1,000 and 2⁵². An equally good eligible rival requires abstention.
+
+| 24 synthetic boundary cases | Correct proposals | Wrong proposals | Missed proposals |
+| --- | ---: | ---: | ---: |
+| [`bf20552`](https://github.com/gabe-maxxing/remontada-analysis/tree/bf20552f93110e50eee9305cce45386a09e3ca65) | 9 | 3 | 3 |
+| Elapsed-time check | 12 | 0 | 0 |
+
+These cases test the timing rule at numerical extremes. They do not estimate how often the error occurs in match footage.
+
+TrackPlus also reuses the validated positions when no frame supplies a camera offset. It only builds motion fits for tracks with shirt evidence near either end. The 0.8-second windows still include positions with missing shirts, and reports with camera offsets still undergo both raw and stabilised coordinate checks.
+
 ## Check a pitch projection
 
 Supply corresponding image pixels and known 105 × 68 metre landmarks on the same frame. A normalized direct linear transform estimates the homography and checks for degeneracy, a horizon inside the pitch and reprojection errors. Include separate landmarks to measure error beyond the fit. Four anchors alone can give near-zero fit error on a wrong correspondence.
