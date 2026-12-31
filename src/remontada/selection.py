@@ -4,6 +4,7 @@ from functools import lru_cache
 import json
 from math import exp, log1p, sqrt
 from pathlib import Path
+from sys import float_info
 from .identity import TRACK, PAIR, _group_features, _groups, _model, _score, _predict, _select
 
 VERSION = 'remontada-select-0.4.0'
@@ -21,8 +22,17 @@ def _valid_vector(values,lo,hi):
 
 
 def _normal(values):
-    norm = sqrt(sum(x*x for x in values))
-    return [x/norm for x in values] if norm else None
+    squared = sum(x*x for x in values)
+    if squared<float_info.min:
+        # Squaring can lose precision or erase every nonzero component.
+        # Rescale before taking the norm, even for subnormal inputs.
+        scale = max(map(abs,values),default=0.)
+        if not scale:
+            return None
+        values = [x/scale for x in values]
+        squared = sum(x*x for x in values)
+    norm = sqrt(squared)
+    return [x/norm for x in values]
 
 
 def _camera(frame,translated):

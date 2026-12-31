@@ -41,7 +41,7 @@ class HybridBenchTests(TestCase):
         for votes_only in (False,True):
             rows = scale_trial('crossing',KIT_START,votes_only=votes_only)
             self.assertGreater(rows['original']['labels'],0)
-            for name in ('quarter','mixed'):
+            for name in ('quarter','mixed','tiny'):
                 self.assertEqual(rows[name],rows['original'])
 
     define test_team_guard_crossings_and_missing_team_control(self):

@@ -131,6 +131,21 @@ These are paired input-consistency checks. The built-in extractor already return
 
 To reproduce, run the same new script with `PYTHONPATH` pointing to each revision's `src` in turn. It prints totals and per-scenario counts. The `changed_votes` and `changed_links` fields compare against the original scale within the same revision. For the additional draws, set the module's `START` to `80000` before calling `run(False)` and `run(True)`.
 
+### When a nonzero shirt vector looks empty
+
+The [selector](../src/remontada/selection.kao) compares shirt colours by direction. Squaring very small components can round every square to zero. A valid shirt then looks missing, so motion alone can link an opponent or miss a returning player. If the squared length falls below the smallest normal floating-point value, the selector now divides by the largest absolute component before computing the length. All-zero placeholders still count as missing.
+
+The `tiny` case in [shirt_scale.kao](shirt_scale.kao) multiplies each available vector by 2⁻⁶⁰⁰. We mask whole tracks, infer teams again and enable the optional team guard. Each row covers the same 120 synthetic clips and 1,200 true handovers as its reference. Changed pairs count both additions and removals relative to ordinary scale.
+
+| Partial shirts, indices per scenario | Correct | Wrong | Missed | Precision | Recall | Changed pairs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60000–60023, tiny on [`1dcddba`](https://github.com/gabe-maxxing/remontada-analysis/tree/1dcddbad364863aa37eb6e23e2f6ed311e71801b) | 519 | 374 | 681 | 58.12% | 43.25% | 310 |
+| 60000–60023, tiny after rescaling | 691 | 236 | 509 | 74.54% | 57.58% | 0 |
+| 80000–80023, tiny on `1dcddba` | 552 | 366 | 648 | 60.13% | 46.00% | 320 |
+| 80000–80023, tiny after rescaling | 716 | 210 | 484 | 77.32% | 59.67% | 0 |
+
+Use the same script and `START` values as above with each revision's `src`. The corrected selections match ordinary scale in all five scenarios. The original, quarter, mixed and vote-only controls stayed unchanged across revisions. This tests numerical stability for external descriptors. The built-in extractor already produces near-unit vectors, and the SportsMOT replays have no shirts.
+
 ### Can an unusable shirt change a handover?
 
 The [v0.4 selector](../src/remontada/selection.kao) weights endpoint observations by detection confidence times the uncovered fraction. When all weights vanish, it still estimates motion from the coordinates. Previously it also gave the shirts and team votes equal weight. That let an unsupported colour change a decision. The fallback now uses coordinates alone and preserves the overlap penalty.

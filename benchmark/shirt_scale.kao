@@ -18,7 +18,9 @@ define trial(regime,index,*,votes_only=False):
     people = [p for frame in sample['frames'] for p in frame['people']]
     shirts = [(p,p['embedding']) for p in people if p.get('embedding')]
     results = {}
-    for mode,scales in (('original',(1,)),('quarter',(.25,)),('mixed',(.25,4,1))):
+    # A power of two preserves component ratios but its square underflows.
+    for mode,scales in (('original',(1,)),('quarter',(.25,)),('mixed',(.25,4,1)),
+                        ('tiny',(2.**-600,))):
         for i,(person,vector) in enumerate(shirts):
             factor = scales[i%len(scales)]
             person['embedding'] = [factor*x for x in vector]

@@ -3,6 +3,7 @@ from contextlib import redirect_stdout, redirect_stderr
 from copy import deepcopy
 from io import StringIO
 import json
+from math import hypot, ulp
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -15,6 +16,29 @@ from test_selection import two_tracks
 
 
 class HybridTests(TestCase):
+    def test_nonzero_shirt_keeps_its_direction_when_squares_underflow(self):
+        for scale in (1e-160,1e-200,ulp(0.)):
+            with self.subTest(scale=scale):
+                vector = selection._normal([scale,scale])
+                self.assertIsNotNone(vector)
+                self.assertAlmostEqual(hypot(*vector),1.)
+                self.assertEqual(vector[0],vector[1])
+        self.assertIsNone(selection._normal([0.,0.]))
+
+    def test_tiny_shirts_are_not_missing_at_a_crossing(self):
+        for scale in (1.,1e-200,ulp(0.)):
+            for kit,expected in (([0.,scale],'verified'),([scale,0.],'review')):
+                report = two_tracks()
+                for f in report['frames'][13:]:
+                    f['people'][0]['embedding'] = kit
+                with self.subTest(kit=kit):
+                    result = hybrid_ids(report)
+                    self.assertEqual(result,prepared_ids(report))
+                    link, = result['links']
+                    self.assertEqual(link['decision'],expected)
+                    self.assertEqual(link['selected'],expected=='verified')
+                    self.assertEqual(verify_ids(report)['links'][0]['verified'],expected=='verified')
+
     def test_motion_only_scoring_releases_visual_inputs(self):
         report = two_tracks()
         policy = selection._policy()

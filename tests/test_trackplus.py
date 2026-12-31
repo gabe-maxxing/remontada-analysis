@@ -78,6 +78,16 @@ def stress():
 
 
 class TrackPlusTests(TestCase):
+    def test_tiny_shirts_support_a_return_but_zero_padding_does_not(self):
+        data = occlusion()
+        expected, = enhance(data)['reid_proposals']
+        for scale in (1e-200,0.):
+            # Exactly six visible descriptors, half of them rescaled.
+            strengths = [1.]*3+[scale]*3+[0.]*6
+            for frame,strength in zip(data['frames'][37:],strengths,strict=True):
+                frame['people'][0]['embedding'] = [strength,0.]
+            self.assertEqual(enhance(data)['reid_proposals'],[expected] if scale else [])
+
     def test_three_second_limit_is_independent_of_start_frame(self):
         # The final candidate starts 75 frames after a ends. A late arrival
         # must neither win alone nor suppress an earlier, valid return.
