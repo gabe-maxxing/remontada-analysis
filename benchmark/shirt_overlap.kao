@@ -96,6 +96,8 @@ if __name__=='__main__':
                for name,missing in [('full',False),('missing',True)]}
     for name in results:
         results[name]['shifted'] = measure(groups['partial'],name=='missing',(-1,1))
+        results[name]['shifted_2px'] = measure(groups['partial'],name=='missing',(-2,2))
+        results[name]['narrow_2px'] = measure((18,19),name=='missing',(-2,2))
         for height in (9,10,11):
             results[name][f'height_{height}'] = translations(height,name=='missing')
     show(json.dumps(results,indent=2,allow_nan=False))

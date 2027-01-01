@@ -177,9 +177,9 @@ These paired tests measure numerical stability on constructed tracks. They canno
 
 ### When another player covers the shirt
 
-A 20 × 45 box covers just 22.5% of a 40 × 100 player box, yet it can hide the entire 20 × 30 shirt sample. During `--enrich`, [the tracker](../src/remontada/vision.kao) now excludes overlapping person boxes plus a one-pixel safety margin. The reported `occlusion` still measures the largest individual overlap with the whole box.
+A 20 × 45 box covers just 22.5% of a 40 × 100 player box, yet it can hide the entire 20 × 30 shirt sample. During `--enrich`, [the tracker](../src/remontada/vision.kao) excludes overlapping person boxes and leaves a safety margin around them. The reported `occlusion` still measures the largest individual overlap with the whole box.
 
-At least nine pixels in the original shirt crop must lie outside all other boxes. If the safety margin leaves fewer than nine, the tracker tries one extra pixel on each side of the crop, inside the player's box. It omits the vector if fewer than nine safe pixels remain. The original minimum crop size is 3 × 3. Boxes give no depth information, so this mask can also remove pixels from the player in front.
+At least nine pixels in the original shirt crop must lie outside all other boxes. The tracker first masks a two-pixel margin. If fewer than nine pixels remain, it tries extending the crop by one pixel, then two, within the frame and the player's box. If necessary it falls back to the original one-pixel margin with at most one pixel of extension. It omits the vector if support still falls short. The minimum crop size is 3 × 3. Boxes give no depth information, so this mask can also remove pixels from the player in front.
 
 The [pixel test](shirt_overlap.kao) follows a stationary player for 12 frames, skips one frame, then shows either the same player or an opponent for 12 frames. A red box covers 1–19 columns of a blue shirt from either side. Each exact-box run tests 38 true continuations and 38 wrong alternatives. The shifted run repeats these trials with the reported red box displaced one pixel left and one pixel right while holding the image fixed. In the vote-only condition we remove the earlier shirt vector after assigning teams. Both hybrid implementations must agree with the team guard enabled. Any link to the blocker counts as an error.
 
@@ -200,7 +200,7 @@ The one-pixel test caught two false confirmations in a prototype without the mar
 
 For a ten-pixel player, the shirt starts 2.5 pixels below the top of the box and ends at 5.5 pixels. Rounding ties to even gave four rows at one position and two rows a pixel lower. The second crop failed the three-row minimum. With no colour evidence, motion could link an opponent to the previous player.
 
-The crop now rounds half-pixels towards the higher coordinate on both edges. If the minimum size or pixel support is at risk, an exact tie at the top or left can use the equally close outer edge. The 3 × 3 minimum, nine visible pixels and one-pixel blocker margin still apply.
+The crop now rounds half-pixels towards the higher coordinate on both edges. If the minimum size or pixel support is at risk, an exact tie at the top or left can use the equally close outer edge. The 3 × 3 minimum, nine visible pixels and at least one pixel of clearance still apply.
 
 Run the current [pixel test](shirt_overlap.kao) with each checkout's `src` on `PYTHONPATH`. The source is 8 × 11 pixels. After one missing frame, either the same kit or an opponent appears with the same foot position. Each row tests eight vertical positions with both alternatives. Both hybrid selectors must agree with the team guard enabled.
 
@@ -220,7 +220,20 @@ To compare with [`290bf87`](https://github.com/gabe-maxxing/remontada-analysis/t
 
 Direct callers of `kit_embedding` can pass a single-use stream of overlapping boxes. We keep the rounded rectangles for mask retries and use Python integers before adding the margin. The [regression tests](../tests/test_vision.kao) cover exhausted iterators, fixed-width coordinate overflow and a reference histogram. The video path already passed reusable floating-point arrays.
 
-One stress test went beyond the one-pixel margin. Calling `shirt_overlap.measure((18, 19), missing, (-2, 2))` shifted the reported blocker by two pixels while only one or two columns of shirt remained visible. Both versions made four wrong visual confirmations with both vectors available. With only the earlier team vote, both made six wrong links. This test uses flat colours and deliberately severe overlap.
+### Two pixels of box error
+
+When the reported box misses a strip of the opposing shirt, that strip can dominate the colour comparison. We kept the image fixed and moved the reported box two pixels left or right. We ran the current [pixel test](shirt_overlap.kao) with `PYTHONPATH` set to each revision's `src`, starting from [`7907c48`](https://github.com/gabe-maxxing/remontada-analysis/tree/7907c4830f859c1e1221848c0ce4e035f1c20158). Both selectors use the team guard.
+
+| Earlier evidence and covered columns | Correct | Wrong | Missed | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Both vectors, 1–19 | 0 → 76 | 6 → 0 | 76 → 0 | 0% → 100% | 0% → 100% |
+| Earlier team vote only, 1–19 | 70 → 76 | 10 → 0 | 6 → 0 | 87.50% → 100% | 92.11% → 100% |
+| Both vectors, 18–19 | 0 → 8 | 4 → 0 | 8 → 0 | 0% → 100% | 0% → 100% |
+| Earlier team vote only, 18–19 | 4 → 8 | 6 → 0 | 4 → 0 | 40% → 100% | 50% → 100% |
+
+The last two rows (`narrow_2px`) are subsets of the first two (`shifted_2px`). All six wrong links with both vectors had passed visual verification. Exact boxes, one-pixel shifts and the small-player controls kept their previous results. With the shirt fully hidden, motion still makes one wrong link per evidence setting.
+
+These are constructed flat-colour tests. A wider crop may include sleeves or background. Small players, several blockers or the frame edge can limit clearance to one pixel. A [six-pixel-wide player](../tests/test_vision.kao) would lose usable evidence with a mandatory two-pixel margin. The experiment does not establish a gain on match footage or cover larger detector errors.
 
 ## Run locally
 

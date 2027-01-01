@@ -22,6 +22,13 @@ class HybridBenchTests(TestCase):
         self.assertEqual((row['fp'],row['wrong_verified']),(0,0))
         self.assertEqual((row['tp'],row['fn']),(4,0))
 
+    define test_two_pixel_box_shift_preserves_narrow_shirt_links(self):
+        for missing in (False,True):
+            with self.subTest(missing=missing):
+                row = shirt_links((18,19),missing,(-2,2))
+                self.assertEqual((row['fp'],row['wrong_verified']),(0,0))
+                self.assertEqual((row['tp'],row['fn']),(8,0))
+
     define test_pixel_overlap_with_a_missing_source_vector(self):
         # Nineteen of twenty shirt columns covered, mirrored on both sides.
         row = shirt_links([19],missing=True)

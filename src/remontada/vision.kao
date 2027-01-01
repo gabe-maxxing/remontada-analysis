@@ -12,6 +12,8 @@ import numpy as np
 
 # Absolute allowance for roundoff in unit-vector dot products, as in verification.
 _KIT_ROUNDOFF = 64*float_info.epsilon
+# Box edges can miss the actual occluder in the resized image.
+_BLOCKER_PAD = 2
 
 
 define camera_offset(previous, homography, width, height):
@@ -74,19 +76,25 @@ define kit_embedding(bgr, box, *, blockers=()):
     # integers before padding so fixed-width coordinates cannot wrap.
     blockers = tuple((floor(x0),floor(y0),ceil(x1),ceil(y1))
                      for x0,y0,x1,y1 in blockers)
-    # Allow for one pixel of localisation error along each box edge.
-    visible = _visible_pixels(left,top,right,bottom,blockers,1)
+    visible = _visible_pixels(left,top,right,bottom,blockers,_BLOCKER_PAD)
     if visible is not None and np.count_nonzero(visible)<9:
         left,top = max(0,ceil(x0-.5)),max(0,ceil(y0-.5))
         # Never recover a shirt if the original centre itself was hidden.
         centre = _visible_pixels(left,top,right,bottom,blockers,0)
         if centre is not None and np.count_nonzero(centre)<9:
             return None
-        # Recover the same one-pixel margin inside this player's own box.
-        left,right = max(0,ceil(x),left-1),min(bgr.shape[1],floor(x2),right+1)
-        top,bottom = max(0,ceil(y),top-1),min(bgr.shape[0],floor(y2),bottom+1)
-        visible = _visible_pixels(left,top,right,bottom,blockers,1)
-        if np.count_nonzero(visible)<9:
+        # Extend the sample inside the player's box before relaxing the
+        # clearance. On tiny players only the original margin may fit.
+        x_min,x_max = max(0,ceil(x)),min(bgr.shape[1],floor(x2))
+        y_min,y_max = max(0,ceil(y)),min(bgr.shape[0],floor(y2))
+        for pad,extra in ((_BLOCKER_PAD,1),(_BLOCKER_PAD,2),(1,0),(1,1)):
+            x_lo,x_hi = max(x_min,left-extra),min(x_max,right+extra)
+            y_lo,y_hi = max(y_min,top-extra),min(y_max,bottom+extra)
+            visible = _visible_pixels(x_lo,y_lo,x_hi,y_hi,blockers,pad)
+            if visible is None or np.count_nonzero(visible)>=9:
+                left,top,right,bottom = x_lo,y_lo,x_hi,y_hi
+                break
+        else:
             return None
     crop = bgr[top:bottom,left:right,::-1]
     if visible is not None:

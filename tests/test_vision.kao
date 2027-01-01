@@ -107,6 +107,36 @@ class VisionTests(unittest.TestCase):
             self.assertEqual(row['embedding'],clean)
         np.testing.assert_array_equal(img,original)
 
+    define test_two_pixel_blocker_error_keeps_only_the_visible_kit(self):
+        player = [0,0,40,100]
+        clean = np.full((100,40,3),[255,0,0],dtype=np.uint8)
+        expected = kit_embedding(clean,player)
+        self.assertIsNotNone(expected)
+        # Only the reported blocker moves. Keep the actual pixels fixed.
+        for rect,offset in (((10,20,29,65),(2,0)),((11,20,30,65),(-2,0)),
+                            ((5,25,35,54),(0,2)),((5,26,35,55),(0,-2))):
+            x,y,x2,y2 = rect
+            image = clean.copy()
+            image[y:y2,x:x2] = [0,0,255]
+            for direction in (-1,1):
+                dx,dy = (direction*d for d in offset)
+                blockers = iter([[x+dx,y+dy,x2+dx,y2+dy]])
+                with self.subTest(rect=rect,shift=(dx,dy)):
+                    self.assertEqual(kit_embedding(image,player,blockers=blockers),expected)
+
+    define test_tiny_player_can_still_use_one_pixel_clearance(self):
+        # With a six-pixel player there may be no room for a second
+        # pixel of clearance. Use the original margin on both sides.
+        player = [0,0,6,10]
+        clean = np.full((10,6,3),[255,0,0],dtype=np.uint8)
+        expected = kit_embedding(clean,player)
+        self.assertIsNotNone(expected)
+        for actual,reported in ((1,2),(4,3)):
+            image = clean.copy()
+            image[:,actual] = [0,0,255]
+            blocker = [reported,0,reported+1,10]
+            self.assertEqual(kit_embedding(image,player,blockers=[blocker]),expected)
+
     define test_blocker_stream_survives_mask_retries(self):
         img = np.full((100,40,3),[255,0,0],dtype=np.uint8)
         player = [0,0,40,100]
