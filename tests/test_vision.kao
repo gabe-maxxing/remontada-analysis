@@ -124,6 +124,52 @@ class VisionTests(unittest.TestCase):
                 with self.subTest(rect=rect,shift=(dx,dy)):
                     self.assertEqual(kit_embedding(image,player,blockers=blockers),expected)
 
+    define test_recovery_avoids_unrelated_rows_and_columns(self):
+        player = [0,0,40,100]
+        blue,red,green = (255,0,0),(0,0,255),(0,255,0)
+        clean = np.full((100,40,3),blue,dtype=np.uint8)
+        expected = kit_embedding(clean,player)
+        self.assertIsNotNone(expected)
+        # Keep just one row or column in the original crop. The other
+        # axis has a different colour immediately outside the crop.
+        for rect in ((10,20,29,65),(11,20,30,65),(5,25,35,54),(5,26,35,55)):
+            image = clean.copy()
+            x,y,x2,y2 = rect
+            if y==20:
+                image[:25] = image[55:] = green
+            else:
+                image[:,:10] = image[:,30:] = green
+            image[y:y2,x:x2] = red
+            with self.subTest(rect=rect):
+                self.assertEqual(kit_embedding(image,player,blockers=iter([rect])),expected)
+
+    define test_three_pixel_error_never_samples_the_reported_neighbour(self):
+        player = [0,0,40,100]
+        image = np.full((100,40,3),[255,0,0],dtype=np.uint8)
+        expected = kit_embedding(image,player)
+        image[20:65,10:29] = [0,0,255]
+        for dx in (-3,3):
+            with self.subTest(dx=dx):
+                box = [10+dx,20,29+dx,65]
+                self.assertEqual(kit_embedding(image,player,blockers=[box]),expected)
+
+    define test_short_strip_needs_more_shirt_before_adding_background(self):
+        # The nearest strip is seven or eight pixels long. Extending both
+        # axes by one reaches nine pixels only by including the green edge.
+        for width,height,rect in ((40,24,(10,0,27,24)),(14,100,(0,25,14,52))):
+            player = [0,0,width,height]
+            image = np.full((height,width,3),[255,0,0],dtype=np.uint8)
+            expected = kit_embedding(image,player)
+            self.assertIsNotNone(expected)
+            if height==24:
+                image[:6] = image[13:] = (0,255,0)
+            else:
+                image[:,:3] = image[:,11:] = (0,255,0)
+            x,y,x2,y2 = rect
+            image[y:y2,x:x2] = (0,0,255)
+            with self.subTest(player=player):
+                self.assertEqual(kit_embedding(image,player,blockers=[rect]),expected)
+
     define test_tiny_player_can_still_use_one_pixel_clearance(self):
         # With a six-pixel player there may be no room for a second
         # pixel of clearance. Use the original margin on both sides.

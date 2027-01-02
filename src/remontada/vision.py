@@ -13,7 +13,7 @@ import numpy as np
 # Absolute allowance for roundoff in unit-vector dot products, as in verification.
 _KIT_ROUNDOFF = 64*float_info.epsilon
 # Box edges can miss the actual occluder in the resized image.
-_BLOCKER_PAD = 2
+_BLOCKER_PAD = 3
 
 
 def camera_offset(previous, homography, width, height):
@@ -47,6 +47,44 @@ def _visible_pixels(left,top,right,bottom,blockers,pad):
             mask = np.ones((bottom-top,right-left),dtype=bool)
         mask[max(0,y0-top-pad):y1-top+pad,max(0,x0-left-pad):x1-left+pad] = False
     return mask
+
+
+def _recover_shirt(centre,bounds,blockers):
+    """Keep the largest feasible clearance, preferring a single-axis extension."""
+    left,top,right,bottom = centre
+    x_min,y_min,x_max,y_max = bounds
+    for pad in range(_BLOCKER_PAD,0,-1):
+        # Reuse the outer mask for all smaller crops at this clearance.
+        x0,y0 = max(x_min,left-pad),max(y_min,top-pad)
+        x1,y1 = min(x_max,right+pad),min(y_max,bottom+pad)
+        mask = _visible_pixels(x0,y0,x1,y1,blockers,pad)
+        if mask is None:
+            return left,top,right,bottom,None
+        if np.count_nonzero(mask)<9:
+            continue
+        original = mask[top-y0:bottom-y0,left-x0:right-x0]
+        if np.count_nonzero(original)>=9:
+            return left,top,right,bottom,original
+        # A wider sample can preserve the shirt rows, and a taller one
+        # can preserve its columns. Try both before admitting corner pixels.
+        fallback = None
+        for extra in range(1,pad+1):
+            x_lo,x_hi = max(x0,left-extra),min(x1,right+extra)
+            y_lo,y_hi = max(y0,top-extra),min(y1,bottom+extra)
+            wide = mask[top-y0:bottom-y0,x_lo-x0:x_hi-x0]
+            tall = mask[y_lo-y0:y_hi-y0,left-x0:right-x0]
+            nw,nt = np.count_nonzero(wide),np.count_nonzero(tall)
+            if nw>=9 and nw>=nt:
+                return x_lo,top,x_hi,bottom,wide
+            if nt>=9:
+                return left,y_lo,right,y_hi,tall
+            if fallback is None:
+                both = mask[y_lo-y0:y_hi-y0,x_lo-x0:x_hi-x0]
+                if np.count_nonzero(both)>=9:
+                    fallback = x_lo,y_lo,x_hi,y_hi,both
+        if fallback is not None:
+            return fallback
+    return None
 
 
 def kit_embedding(bgr, box, *, blockers=()):
@@ -83,19 +121,11 @@ def kit_embedding(bgr, box, *, blockers=()):
         centre = _visible_pixels(left,top,right,bottom,blockers,0)
         if centre is not None and np.count_nonzero(centre)<9:
             return None
-        # Extend the sample inside the player's box before relaxing the
-        # clearance. On tiny players only the original margin may fit.
-        x_min,x_max = max(0,ceil(x)),min(bgr.shape[1],floor(x2))
-        y_min,y_max = max(0,ceil(y)),min(bgr.shape[0],floor(y2))
-        for pad,extra in ((_BLOCKER_PAD,1),(_BLOCKER_PAD,2),(1,0),(1,1)):
-            x_lo,x_hi = max(x_min,left-extra),min(x_max,right+extra)
-            y_lo,y_hi = max(y_min,top-extra),min(y_max,bottom+extra)
-            visible = _visible_pixels(x_lo,y_lo,x_hi,y_hi,blockers,pad)
-            if visible is None or np.count_nonzero(visible)>=9:
-                left,top,right,bottom = x_lo,y_lo,x_hi,y_hi
-                break
-        else:
+        bounds = (max(0,ceil(x)),max(0,ceil(y)),min(bgr.shape[1],floor(x2)),min(bgr.shape[0],floor(y2)))
+        recovered = _recover_shirt((left,top,right,bottom),bounds,blockers)
+        if recovered is None:
             return None
+        left,top,right,bottom,visible = recovered
     crop = bgr[top:bottom,left:right,::-1]
     if visible is not None:
         crop = crop[visible]

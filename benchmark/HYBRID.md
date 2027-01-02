@@ -179,7 +179,7 @@ These paired tests measure numerical stability on constructed tracks. They canno
 
 A 20 × 45 box covers just 22.5% of a 40 × 100 player box, yet it can hide the entire 20 × 30 shirt sample. During `--enrich`, [the tracker](../src/remontada/vision.kao) excludes overlapping person boxes and leaves a safety margin around them. The reported `occlusion` still measures the largest individual overlap with the whole box.
 
-At least nine pixels in the original shirt crop must lie outside all other boxes. The tracker first masks a two-pixel margin. If fewer than nine pixels remain, it tries extending the crop by one pixel, then two, within the frame and the player's box. If necessary it falls back to the original one-pixel margin with at most one pixel of extension. It omits the vector if support still falls short. The minimum crop size is 3 × 3. Boxes give no depth information, so this mask can also remove pixels from the player in front.
+At least nine pixels in the original shirt crop must lie outside all other boxes. The tracker tries a three-pixel margin around those boxes, then two pixels, then one. At each margin it first checks the original crop. If fewer than nine pixels remain, it tries extending the crop horizontally or vertically by up to the margin on each side, within the frame and the player's box. At equal extension it picks the axis with more usable pixels. It extends both axes only if neither alone suffices. It omits the vector if every margin fails. The minimum crop size is 3 × 3. Boxes give no depth information, so this mask can also remove pixels from the player in front.
 
 The [pixel test](shirt_overlap.kao) follows a stationary player for 12 frames, skips one frame, then shows either the same player or an opponent for 12 frames. A red box covers 1–19 columns of a blue shirt from either side. Each exact-box run tests 38 true continuations and 38 wrong alternatives. The shifted run repeats these trials with the reported red box displaced one pixel left and one pixel right while holding the image fixed. In the vote-only condition we remove the earlier shirt vector after assigning teams. Both hybrid implementations must agree with the team guard enabled. Any link to the blocker counts as an error.
 
@@ -234,6 +234,23 @@ When the reported box misses a strip of the opposing shirt, that strip can domin
 The last two rows (`narrow_2px`) are subsets of the first two (`shifted_2px`). All six wrong links with both vectors had passed visual verification. Exact boxes, one-pixel shifts and the small-player controls kept their previous results. With the shirt fully hidden, motion still makes one wrong link per evidence setting.
 
 These are constructed flat-colour tests. A wider crop may include sleeves or background. Small players, several blockers or the frame edge can limit clearance to one pixel. A [six-pixel-wide player](../tests/test_vision.kao) would lose usable evidence with a mandatory two-pixel margin. The experiment does not establish a gain on match footage or cover larger detector errors.
+
+### Three pixels of box error
+
+Two errors can change a player's apparent shirt colour. An inaccurate box can leave a strip of the opponent's shirt in the sample. Expanding the crop in both directions can bring in the collar or shorts even with an accurate box. The [regression tests](../tests/test_vision.kao) cover both orientations, including strips shorter than nine pixels.
+
+We ran the same [pixel test](shirt_overlap.kao) with `PYTHONPATH` pointing first to the `src` directory at [`9c0d59e`](https://github.com/gabe-maxxing/remontada-analysis/tree/9c0d59e41b85b343cbf91eab0cfeb72919038955) and then to the updated code. In each scene a red strip covers 1–19 of 20 central blue columns from either side. The shifted runs move only the reported box three pixels left or right. The band runs add contrasting green rows above and below the shirt. Both hybrid implementations must agree with the team guard enabled.
+
+| Scene and earlier evidence | Correct | Wrong | Missed | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Exact box, band, both vectors | 34 → 38 | 0 → 0 | 4 → 0 | 100% → 100% | 89.47% → 100% |
+| Exact box, band, team vote only | 38 → 38 | 0 → 0 | 0 → 0 | 100% → 100% | 100% → 100% |
+| Shifted, both vectors | 0 → 76 | 10 → 0 | 76 → 0 | 0% → 100% | 0% → 100% |
+| Shifted, team vote only | 66 → 76 | 14 → 0 | 10 → 0 | 82.50% → 100% | 86.84% → 100% |
+
+The two shifted scenes (`shifted_3px` and `band_3px`) gave identical counts **per scene**. All ten wrong picks with both vectors had passed visual verification. The earlier one- and two-pixel controls kept their counts. Full coverage still produced one wrong motion pick per evidence setting.
+
+These trials use solid colours. A narrow strip can miss part of a patterned kit, and extra pixels can still include background. The [SportsMOT replay](RECALL.md) contains no image pixels and cannot show whether the change reduces ID switches in match footage.
 
 ## Run locally
 

@@ -13,7 +13,7 @@ from remontada.vision import assign_teams, observations
 RED,BLUE = (0,0,255),(255,0,0)
 
 
-def scene(colour=None,span=0,right=False,shift=0,*,player=(80,0,120,100)):
+def scene(colour=None,span=0,right=False,shift=0,*,player=(80,0,120,100),band=False):
     image = np.zeros((140,960,3),dtype=np.uint8)
     # Three persistent players in each kit support the two anonymous teams.
     boxes = []
@@ -25,6 +25,11 @@ def scene(colour=None,span=0,right=False,shift=0,*,player=(80,0,120,100)):
         left,top,right_edge,bottom = player
         boxes.append(list(player))
         image[top:bottom,left:right_edge] = colour
+        if band:
+            # Keep the shirt on the original rows, with a contrasting
+            # collar and shorts. Only horizontal recovery is clean.
+            image[top:25,left:right_edge] = (0,255,0)
+            image[55:bottom,left:right_edge] = (0,255,0)
         if span:
             x = 110-span if right else 90
             boxes.append([x+shift,20,x+span+shift,65])
@@ -52,8 +57,8 @@ def handover(start,end,missing):
     return result['links']
 
 
-def trial(span,right,same,missing,shift):
-    return handover(scene(BLUE if same else RED),scene(BLUE,span,right,shift),missing)
+def trial(span,right,same,missing,shift,*,band=False):
+    return handover(scene(BLUE if same else RED),scene(BLUE,span,right,shift,band=band),missing)
 
 
 def translations(height,missing):
@@ -73,14 +78,14 @@ def translations(height,missing):
     return counts(tp,fp,eligible)
 
 
-def measure(spans,missing,shifts=(0,)):
+def measure(spans,missing,shifts=(0,),*,band=False):
     tp = fp = eligible = wrong_verified = 0
     for span,right,same,shift in product(spans,(False,True),(False,True),shifts):
         # Mirroring clear and fully covered shirts gives identical images.
         if right and span in (0,20):
             continue
         eligible += same
-        for link in trial(span,right,same,missing,shift):
+        for link in trial(span,right,same,missing,shift,band=band):
             # The blocker is a distractor. Count a link to it as a mistake.
             if same and link['source']=='first' and link['target']=='6':
                 tp += link['selected']
@@ -98,6 +103,9 @@ if __name__=='__main__':
         results[name]['shifted'] = measure(groups['partial'],name=='missing',(-1,1))
         results[name]['shifted_2px'] = measure(groups['partial'],name=='missing',(-2,2))
         results[name]['narrow_2px'] = measure((18,19),name=='missing',(-2,2))
+        results[name]['shifted_3px'] = measure(groups['partial'],name=='missing',(-3,3))
+        results[name]['band'] = measure(groups['partial'],name=='missing',band=True)
+        results[name]['band_3px'] = measure(groups['partial'],name=='missing',(-3,3),band=True)
         for height in (9,10,11):
             results[name][f'height_{height}'] = translations(height,name=='missing')
     print(json.dumps(results,indent=2,allow_nan=False))
